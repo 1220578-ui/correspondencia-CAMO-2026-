@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CAMO</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#10263a;--rojo:#a52a35;--verde:#245c45;--oro:#e8c474;--crema:#fdf6e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);color:var(--crema);font:16px/1.6 'Pixelify Sans',monospace;text-align:center}
+h1,h2,h3{font-family:'Pixelify Sans',monospace;margin:.3em 0;line-height:1.2}
+h1{font-size:4rem;color:var(--oro)} h2{font-size:2rem}
+main{max-width:640px;margin:auto;padding:24px 16px}
+section{margin:40px 0}
+button,input,.boton{font:inherit;border-radius:0;border:2px solid var(--oro);padding:8px 16px}
+button,.boton{background:var(--rojo);color:#fff;cursor:pointer;display:inline-block;text-decoration:none}
+button:disabled{opacity:.4;cursor:default}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.puerta{min-height:110px;font-weight:700}
+.puerta.abierta{background:var(--verde)}
+.tarjeta{background:var(--crema);color:#2b2b2b;border-radius:0;padding:16px;margin:12px 0}
+dialog{width:min(560px,94vw);max-height:90vh;border:4px double var(--rojo);border-radius:0;background:var(--crema);color:#2b2b2b;padding:20px;text-align:center}
+dialog::backdrop{background:#000b}
+img{max-width:100%;border-radius:0}
+.foto{border:2px dashed #999;border-radius:0;padding:24px 8px;color:#777}
+table{width:100%;border-collapse:collapse;font-size:.9rem} td,th{border:1px solid #bbb;padding:6px}
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.memo button{aspect-ratio:1;font-size:1.8rem;padding:0}
+.nieve{position:fixed;top:-20px;pointer-events:none;animation:caer linear infinite;opacity:.6}
+@keyframes caer{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){.nieve{display:none}}
+svg text{fill:var(--crema);font-size:14px}
+iframe{border:0;width:100%;height:352px;border-radius:12px}
+#pueblo{width:100%;max-width:480px;image-rendering:pixelated;border:6px solid #8a5a2b;outline:3px solid #4a2d14;touch-action:manipulation;cursor:pointer}
+dialog{border:6px solid #8a5a2b;outline:3px solid #4a2d14}
+button,.boton{box-shadow:0 4px 0 #4a2d14}
+.pagina[hidden],#intro[hidden]{display:none}
+nav{position:sticky;top:0;z-index:2;background:#4a2d14;padding:10px;display:flex;gap:8px;justify-content:center}
+nav a{color:#fdf6e9;text-decoration:none;padding:6px 12px;border:2px solid #e8c474}
+nav a[aria-current]{background:var(--rojo)}
+#intro{position:fixed;inset:0;z-index:5;background:linear-gradient(#0b1830,#27496b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px}
+#intro h1{font-size:5rem;text-shadow:0 6px 0 #4a2d14}
+#dialogo{width:min(440px,100%);min-height:110px;background:var(--crema);color:#2b2b2b;border:6px solid #8a5a2b;outline:3px solid #4a2d14;padding:14px}
+#galeria{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+figure{margin:0;background:var(--crema);color:#2b2b2b;padding:8px;border:4px solid #8a5a2b}
+</style>
+</head>
+<body>
+<div id="intro">
+  <h1>CAMO</h1>
+  <p>Una historia de invierno</p>
+  <div id="dialogo" aria-live="polite" hidden></div>
+  <button id="jugar">▶ Comenzar</button>
+  <button id="saltar">Saltar intro</button>
+</div>
+<nav><a href="#villa">🏡 Villa</a><a href="#playlist">🎵 Playlist</a><a href="#galeria-p">📷 Galería</a></nav>
+<main>
+<div id="villa" class="pagina">
+<header>
+  <h1>CAMO</h1>
+  <p>Doce cartas, doce capítulos de nosotros.</p>
+  <h2 id="cuenta"></h2>
+</header>
+<section><h2>Nuestros capítulos</h2><p>Toca una casita para caminar hasta ella (o usa las flechas).</p><canvas id="pueblo" width="480" height="640" aria-label="Pueblo nevado"></canvas><p id="aviso" role="status"></p><details><summary>Ver lista de capítulos</summary><div id="puertas" class="rejilla"></div></details></section>
+<section><h2>La distancia</h2><div id="mapa"></div></section>
+</div>
+<div id="playlist-p" class="pagina" hidden><h1>Playlist</h1><p>Canciones para escucharnos de lejos.</p><div id="playlist"></div></div>
+<div id="galeria-p" class="pagina" hidden><h1>Galería</h1><p>Nosotros, en fotitos.</p><div id="galeria"></div></div>
+</main>
+<dialog id="ventana"><h2 id="titulo"></h2><div id="cuerpo"></div><p><button id="cerrar">Cerrar</button></p></dialog>
+
+<script>
+/* ================= EDITA AQUÍ ================= */
+const CONFIG = {
+  el: "Mi amor", ella: "Yo",
+  // Coordenadas: en Google Maps, clic derecho sobre el lugar
+  ciudadElla: {nombre:"Ciudad de México", lat:19.43, lon:-99.13},
+  ciudadEl:   {nombre:"Su ciudad", lat:4.71, lon:-74.07},
+  // Spotify: Compartir > Insertar playlist > copia solo la dirección que va en src="..."
+  playlist: "",
+  // Cómo se ve su personaje
+  personaje: {piel:"#f0c29a", pelo:"#4a2d1a", ropa:"#2f6b4f", pantalon:"#2b2b55", gorro:"#a52a35", lentes:false}
+};
+
+/* Galería general: sube las fotos junto a index.html */
+const GALERIA = [
+ {foto:"", pie:"Nuestra primera foto"},
+ {foto:"", pie:"Un día que me encanta"},
+ {foto:"", pie:"Septiembre"},
+ {foto:"", pie:"Los primeros tés"}
+];
+
+/* Lo que se dice en la intro */
+const INTRO = [
+ "Ha empezado a nevar en la villa CAMO...",
+ "Hay doce casitas, y cada una guarda un pedacito de nosotros.",
+ "Cada carta trae una palabra secreta. Úsala para encender los recuerdos.",
+ "¿Listo, mi amor?"
+];
+
+/* "clave" es la palabra que escribes en la carta física.
+   "fotos" son nombres de archivos subidos junto a este, ej. ["sep1.jpg"] */
+const CAPITULOS = [
+ {dia:13, nombre:"Así empezó CAMO", clave:"camo", texto:"Bienvenido a CAMO. Cada carta que recibas abre una parte de este lugar.", fotos:[]},
+ {dia:14, nombre:"Nuestra boda de kermés", clave:"acepto", tipo:"certificado", texto:"Se certifica que estas dos personas se casaron en una kermés, con todas las de la ley (de la kermés)."},
+ {dia:15, nombre:"Cápsula del noviazgo", clave:"novios", texto:"Pequeños recuerdos que quiero guardar para siempre.", fotos:[]},
+ {dia:16, nombre:"Mi compañerito de facu", clave:"facu", tipo:"horario", texto:"Nuestro horario de encuentros especiales.",
+   horario:[["Lunes","8:00","Verte llegar"],["Miércoles","11:00","Desayuno juntos"],["Viernes","14:00","Caminar sin prisa"]]},
+ {dia:17, nombre:"Colombia", clave:"colombia", tipo:"lugares", texto:"Lugares y recuerdos.",
+   lugares:[["Lugar 1","Escribe aquí el recuerdo"],["Lugar 2","Otro recuerdo"]]},
+ {dia:18, nombre:"Nuestro Mundial", clave:"golazo", tipo:"marcador", texto:"Los partidos que compartimos.",
+   partidos:[["Equipo A 0 - 0 Equipo B","Dónde y cómo lo vimos"]]},
+ {dia:19, nombre:"Reconocimiento oficial", clave:"cumple", tipo:"certificado", texto:"Por cumplir años siendo la persona más bonita que conozco."},
+ {dia:20, nombre:"Para días difíciles", clave:"abrazo", tipo:"animo", texto:"Toca el botón cuando necesites ánimo.",
+   mensajes:["Estoy contigo, aunque sea de lejos.","Has podido con días difíciles antes. Descansa un poquito.","Te quiero en tus días buenos y en los otros."]},
+ {dia:21, nombre:"Septiembre", clave:"album", texto:"El álbum de ese día.", fotos:[]},
+ {dia:22, nombre:"Los primeros tés", clave:"te", tipo:"lugares", texto:"Nuestro archivo de tés.",
+   lugares:[["Primer té","Sabor, lugar y qué platicamos"],["Segundo té","..."]]},
+ {dia:23, nombre:"Tú eres mi regalo", clave:"regalo", tipo:"memorama", texto:"Encuentra los pares de nuestras primeras veces.",
+   iconos:["🫖","💐","🎬","🤝","💋","🎁"], final:"Cada primera vez contigo ha sido un regalo."},
+ {dia:24, nombre:"Feliz Navidad, 9 meses", clave:"nueve", tipo:"trivia", texto:"Una última prueba antes de tu mensaje.",
+   preguntas:[["¿Cuántos meses celebramos?",["Siete","Nueve","Doce"],1],["¿Cómo se llama este lugar?",["CAMO","MOCA","COMA"],0]],
+   final:"Feliz Navidad, mi amor. Nueve meses y quiero muchos más."}
+];
+/* ============================================== */
+
+const $ = id => document.getElementById(id);
+const PRUEBA = location.search.includes("prueba");
+const leer = () => { try { return JSON.parse(localStorage.getItem("camo")) || []; } catch(e) { return []; } };
+let abiertos = leer();
+function el(tag, texto, clase){ const e=document.createElement(tag); if(texto!==undefined)e.textContent=texto; if(clase)e.className=clase; return e; }
+
+function contar(){
+  const f = new Date(2026,11,25) - new Date();
+  $("cuenta").textContent = f>0 ? `Faltan ${Math.floor(f/864e5)} d ${Math.floor(f/36e5)%24} h ${Math.floor(f/6e4)%60} min para Navidad` : "¡Feliz Navidad!";
+}
+contar(); setInterval(contar, 30000);
+
+function puertas(){
+  $("puertas").replaceChildren(...CAPITULOS.map(c=>{
+    const lista = abiertos.includes(c.dia), aun = !PRUEBA && new Date() < new Date(2026,11,c.dia);
+    const b = el("button", aun ? `🔒 ${c.dia} dic` : lista ? `${c.dia} · ${c.nombre}` : `🎁 ${c.dia} dic`, "puerta"+(lista?" abierta":""));
+    b.disabled = aun; b.onclick = () => abrir(c);
+    return b;
+  }));
+}
+
+function abrir(c){
+  const caja = $("cuerpo"); caja.replaceChildren();
+  $("titulo").textContent = abiertos.includes(c.dia) || PRUEBA ? c.nombre : "Carta del " + c.dia;
+  if(abiertos.includes(c.dia) || PRUEBA) pintar(c, caja);
+  else {
+    const f = el("form"), i = el("input"), aviso = el("p");
+    i.placeholder = "Palabra secreta"; i.setAttribute("aria-label","Palabra secreta");
+    f.append(el("p","Busca la palabra secreta en tu carta."), i, " ", el("button","Abrir"), aviso);
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      const limpia = s => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+      if(limpia(i.value)!==limpia(c.clave)) { aviso.textContent="Casi... revisa tu carta."; return; }
+      abiertos.push(c.dia);
+      try { localStorage.setItem("camo", JSON.stringify(abiertos)); } catch(e) {}
+      puertas(); abrir(c);
+    };
+    caja.append(f);
+  }
+  if(!$("ventana").open) $("ventana").showModal();
+}
+
+function pintar(c, caja){
+  caja.append(el("p", c.texto));
+  (c.fotos||[]).forEach(src=>{ const i=el("img"); i.src=src; i.alt="Recuerdo"; caja.append(i); });
+  if(c.fotos && !c.fotos.length) caja.append(el("div","📷 Aquí van sus fotos","foto"));
+  if(c.tipo==="certificado"){
+    const t=el("div",undefined,"tarjeta"); t.style.border="6px double #a52a35";
+    t.append(el("h3","Certificado oficial"), el("h2",`${CONFIG.el} y ${CONFIG.ella}`), el("p","Firmado con amor por CAMO ❤️"));
+    caja.append(t);
+  }
+  if(c.horario){
+    const t=el("table");
+    [["Día","Hora","Encuentro"],...c.horario].forEach(f=>{ const r=t.insertRow(); f.forEach(x=>r.insertCell().textContent=x); });
+    caja.append(t);
+  }
+  (c.lugares||c.partidos||[]).forEach(([a,b])=>{ const t=el("div",undefined,"tarjeta"); t.style.border="1px solid #ccc"; t.append(el("h3",a), el("p",b)); caja.append(t); });
+  if(c.mensajes){
+    const p=el("h3"), b=el("button","Necesito ánimo"); let n=0;
+    b.onclick=()=>p.textContent=c.mensajes[n++ % c.mensajes.length];
+    caja.append(b,p);
+  }
+  if(c.tipo==="memorama") memorama(c, caja);
+  if(c.tipo==="trivia") trivia(c, caja);
+}
+
+function memorama(c, caja){
+  const g=el("div",undefined,"memo"), fin=el("h3"); let vistas=[], pares=0;
+  [...c.iconos,...c.iconos].sort(()=>Math.random()-.5).forEach(ic=>{
+    const b=el("button","❄");
+    b.onclick=()=>{
+      if(vistas.length===2 || b.textContent!=="❄") return;
+      b.textContent=ic; vistas.push(b);
+      if(vistas.length<2) return;
+      if(vistas[0].textContent===ic){ vistas=[]; if(++pares===c.iconos.length) fin.textContent=c.final; }
+      else setTimeout(()=>{ vistas.forEach(x=>x.textContent="❄"); vistas=[]; },800);
+    };
+    g.append(b);
+  });
+  caja.append(g,fin);
+}
+
+function trivia(c, caja){
+  const zona=el("div"); let n=0;
+  const paso=()=>{
+    zona.replaceChildren();
+    if(n===c.preguntas.length){ zona.append(el("h2",c.final)); return; }
+    const [q,ops,bien]=c.preguntas[n], aviso=el("p");
+    zona.append(el("h3",q));
+    ops.forEach((o,i)=>{ const b=el("button",o); b.style.margin="4px"; b.onclick=()=>{ if(i===bien){n++;paso();} else aviso.textContent="Intenta otra vez 😉"; }; zona.append(b); });
+    zona.append(aviso);
+  };
+  paso(); caja.append(zona);
+}
+
+function mapa(){
+  const a=CONFIG.ciudadElla, b=CONFIG.ciudadEl, r=x=>x*Math.PI/180;
+  const h=Math.sin(r(b.lat-a.lat)/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lon-a.lon)/2)**2;
+  const km=Math.round(12742*Math.asin(Math.sqrt(h)));
+  $("mapa").innerHTML='<svg viewBox="0 0 400 150" width="100%" role="img" aria-label="Distancia entre nuestras ciudades"><path d="M60 100 Q200 0 340 100" fill="none" stroke="#e8c474" stroke-width="3" stroke-dasharray="6 6"/><text x="60" y="105" text-anchor="middle" style="font-size:28px">🏡</text><text x="340" y="105" text-anchor="middle" style="font-size:28px">🏠</text><text x="200" y="42" text-anchor="middle" style="font-size:22px">❤️</text><text x="70" y="135" text-anchor="middle" id="na"></text><text x="330" y="135" text-anchor="middle" id="nb"></text></svg>';
+  $("na").textContent=a.nombre; $("nb").textContent=b.nombre;
+  $("mapa").append(el("h3",`${km.toLocaleString("es-MX")} km, y aun así cerquita`));
+}
+
+if(CONFIG.playlist.startsWith("https://open.spotify.com/")){
+  const f=el("iframe"); f.src=CONFIG.playlist; f.title="Playlist"; f.allow="encrypted-media"; $("playlist").append(f);
+} else $("playlist").append(el("p","🎵 Aquí irá su playlist."));
+
+for(let i=0;i<30;i++){ const n=el("span","❄","nieve"); n.style.left=Math.random()*100+"vw"; n.style.animationDuration=8+Math.random()*10+"s"; n.style.animationDelay=-Math.random()*15+"s"; document.body.append(n); }
+$("cerrar").onclick=()=>$("ventana").close();
+mapa(); puertas();
+
+/* ---------- Pueblo pixel art ---------- */
+const lienzo=$("pueblo"), g=lienzo.getContext("2d");
+const CASAS=CAPITULOS.map((c,i)=>({c, x:16+(i%3)*80, y:22+Math.floor(i/3)*76}));
+const yo={x:80,y:312}; let ruta=[], teclas={}, destino=null, paso=0;
+const R=(x,y,w,h,col)=>{g.fillStyle=col; g.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,w,h);};
+const cerrada=c=>!PRUEBA && new Date()<new Date(2026,11,c.dia);
+function pino(x,y){
+  R(x+1,y+22,14,2,"#b4cbe0"); R(x+6,y+18,4,5,"#6b4226"); R(x+6,y+18,1.5,5,"#8a5a2b");
+  [[0,6],[5,11],[10,14]].forEach(([dy,w])=>{
+    for(let k=0;k<8;k++){ const a=2+(w-2)*k/7, xx=x+8-a/2; R(xx,y+dy+k,a,1,"#245c45"); R(xx,y+dy+k,a/3,1,"#3b8260"); }
+    R(x+8-w/2,y+dy+7,w,1,"#173d2e"); for(let k=1;k<w;k+=3) R(x+8-w/2+k,y+dy+6.5,1.5,1,"#eef6ff");
+  });
+  R(x+7,y-1,2,2,"#fff");
+}
+function casa({c,x,y},i){
+  const [techo,sombra]=[["#b5333f","#7d1f29"],["#35779a","#214f69"],["#2c7054","#1b4a37"]][i%3];
+  R(x+2,y+43,45,4,"#b4cbe0");
+  R(x+33,y+2,6,14,"#8d8078"); R(x+32,y+1,8,2,"#eef6ff"); R(x+33,y+7,6,.5,"#5f554f"); R(x+36,y+3,.5,10,"#5f554f");
+  R(x+4,y+18,40,26,"#c28a55");
+  for(let k=22;k<42;k+=4){ R(x+4,y+k,40,.5,"#8a5a2b"); R(x+4,y+k+.5,40,.5,"#d9a672"); }
+  R(x+4,y+18,2,26,"#7a4a24"); R(x+42,y+18,2,26,"#7a4a24");
+  for(let k=0;k<18;k++){ const w=10+k*2.2, xx=x+24-w/2; R(xx,y+1+k,w,1,k%3==2?sombra:techo); if(k<4) R(xx,y+1+k,w,1,"#eef6ff"); R(xx,y+1+k,1.5,1,"#eef6ff"); R(xx+w-1.5,y+1+k,1.5,1,"#eef6ff"); }
+  for(let k=1;k<46;k+=3) R(x+k,y+19,1.5,1+(k%5)/2,"#eef6ff");
+  ["#ffd866","#ff6b81","#7fe0a0","#7cc4ff"].forEach((col,n)=>{ for(let k=n;k<10;k+=4) R(x+6+k*3.8,y+21.5+(k%2)/2,1,1.5,col); });
+  R(x+19,y+29,11,15,"#4a2a12"); R(x+20,y+30,9,14,"#7a4820"); R(x+24.5,y+30,.5,14,"#4a2a12"); R(x+27,y+37,1.5,1.5,"#ffd866");
+  R(x+21.5,y+31,6,6,"#245c45"); R(x+23,y+32.5,3,3,"#7a4820"); R(x+23.5,y+31,2,1.5,"#e0303f");
+  const on=!cerrada(c), luz=on?"#ffd866":"#33415c";
+  [x+8,x+33].forEach(v=>{
+    R(v-1,y+25,10,11,"#5a3418"); R(v,y+26,8,9,luz); if(on) R(v,y+26,3,3,"#fff1b8");
+    R(v+3.75,y+26,.5,9,"#5a3418"); R(v,y+30,8,.5,"#5a3418"); R(v-2,y+36,12,1.5,"#eef6ff");
+  });
+  R(x+17,y+44,15,2,"#9a9a9a");
+  if(abiertos.includes(c.dia)){ R(x+21,y+10,2.5,2,"#ff8fa0"); R(x+25,y+10,2.5,2,"#ff8fa0"); R(x+21,y+12,6.5,2,"#ff8fa0"); R(x+22.5,y+14,3.5,1.5,"#ff8fa0"); R(x+23.5,y+15.5,1.5,1,"#ff8fa0"); }
+  R(x+17,y+48,14,10,"#8a5a2b"); R(x+18,y+49,12,8,"#fdf6e9");
+  g.fillStyle="#4a2d14"; g.font="bold 7px monospace"; g.textAlign="center"; g.fillText(c.dia,x+24,y+55.5);
+}
+function muneco(){
+  const x=yo.x, y=yo.y, p=CONFIG.personaje, s=paso%16<8?0:1;
+  R(x-5,y+5,10,2,"#9fb8d0");
+  R(x-3.5,y,3,5-s,p.pantalon); R(x+.5,y,3,4+s,p.pantalon); R(x-4,y+4.5-s,3.5,1.5,"#3a2415"); R(x+.5,y+3.5+s,3.5,1.5,"#3a2415");
+  R(x-5,y-7,10,8,p.ropa); R(x-6.5,y-6,1.5,6,p.ropa); R(x+5,y-6,1.5,6,p.ropa); R(x-6.5,y,1.5,1.5,p.piel); R(x+5,y,1.5,1.5,p.piel); R(x-.25,y-5,.5,6,"#0004");
+  R(x-4.5,y-15,9,8,p.piel); R(x-5,y-15,10,2.5,p.pelo); R(x-5,y-13,1.5,4,p.pelo); R(x+3.5,y-13,1.5,4,p.pelo);
+  R(x-2.5,y-11.5,1,1.5,"#222"); R(x+1.5,y-11.5,1,1.5,"#222"); R(x-3.5,y-10,1.5,1,"#e8908a"); R(x+2,y-10,1.5,1,"#e8908a"); R(x-1,y-9,2,.5,"#a5524a");
+  if(p.lentes){ [x-3.5,x+.5].forEach(a=>{ R(a,y-12,3,.5,"#222"); R(a,y-10,3,.5,"#222"); R(a,y-12,.5,2.5,"#222"); R(a+2.5,y-12,.5,2.5,"#222"); }); }
+  R(x-5,y-8,10,2,"#e8c474"); R(x+1.5,y-6,2.5,4,"#e8c474");
+  R(x-5,y-18,10,3,p.gorro); R(x-4,y-20,8,2,p.gorro); R(x-5.5,y-15.5,11,1.5,"#eef6ff"); R(x-1.5,y-22.5,3,3,"#fff");
+}
+function dibujar(t){
+  g.setTransform(2,0,0,2,0,0);
+  R(0,0,240,320,"#dbe9f4");
+  for(let i=0;i<500;i++) R((i*67.5)%240,(i*131.5)%320,1,1,i%3?"#c2d7ea":"#fff");
+  const camino=(x,y,w,h)=>{ R(x-1,y-1,w+2,h+2,"#eef6ff"); R(x,y,w,h,"#cbaa80"); };
+  const calles=()=>{ [80,156,232,308].forEach(y=>camino(-2,y,244,10)); camino(74,-2,12,324); camino(154,-2,12,324); };
+  calles(); [80,156,232,308].forEach(y=>R(0,y,240,10,"#cbaa80")); R(74,0,12,320,"#cbaa80"); R(154,0,12,320,"#cbaa80");
+  for(let i=0;i<120;i++){ R((i*17.5)%240,[80,156,232,308][i%4]+1+(i*3)%8,1.5,1,"#a98760"); R((i%2?74:154)+1+(i*5)%10,(i*23.5)%320,1.5,1,"#a98760"); }
+  CASAS.forEach(casa);
+  [[-4,52],[227,128],[-3,204],[228,270]].forEach(([x,y])=>pino(x,y));
+  muneco();
+  for(let i=0;i<60;i++) R((i*53+Math.sin(t/900+i)*8+240)%240,(i*89+t/40)%320,i%4?1:2,i%4?1:2,"#fff");
+}
+/* Camina siempre por los caminos: baja al camino, va al cruce, sube o baja, y llega a la puerta */
+const calle=y=>[80,156,232,308].reduce((a,b)=>Math.abs(b+5-y)<Math.abs(a-y)?b+5:a,9999);
+function ir(k){
+  const px=k.x+24, py=calle(k.y+60), cy=calle(yo.y), via=px<120?80:160;
+  ruta=[[yo.x,cy]]; if(cy!==py) ruta.push([via,cy],[via,py]); ruta.push([px,py],[px,k.y+48]);
+  destino=k; $("aviso").textContent="";
+}
+function llegar(k){
+  if(cerrada(k.c)) $("aviso").textContent=`Las luces siguen apagadas. Vuelve el ${k.c.dia} de diciembre.`;
+  else abrir(k.c);
+}
+function ciclo(t){
+  if(!$("ventana").open){
+    const dx=(teclas.ArrowRight?1:0)-(teclas.ArrowLeft?1:0), dy=(teclas.ArrowDown?1:0)-(teclas.ArrowUp?1:0);
+    if(dx||dy){
+      ruta=[]; destino=null; paso++;
+      yo.x=Math.max(6,Math.min(234,yo.x+dx*1.5)); yo.y=Math.max(20,Math.min(312,yo.y+dy*1.5));
+      const k=CASAS.find(k=>Math.abs(yo.x-k.x-24)<6 && Math.abs(yo.y-k.y-46)<5);
+      if(k){ teclas={}; yo.y=k.y+52; llegar(k); }
+    } else if(ruta.length){
+      const [tx,ty]=ruta[0], d=Math.hypot(tx-yo.x,ty-yo.y); paso++;
+      if(d<2){ yo.x=tx; yo.y=ty; ruta.shift(); if(!ruta.length&&destino) llegar(destino); }
+      else { yo.x+=(tx-yo.x)/d*2; yo.y+=(ty-yo.y)/d*2; }
+    }
+  }
+  dibujar(t); requestAnimationFrame(ciclo);
+}
+lienzo.onclick=e=>{
+  const r=lienzo.getBoundingClientRect(), x=(e.clientX-r.left-6)*240/(r.width-12), y=(e.clientY-r.top-6)*320/(r.height-12);
+  const k=CASAS.find(k=>x>=k.x && x<=k.x+48 && y>=k.y && y<=k.y+58);
+  if(k) ir(k);
+};
+addEventListener("keydown",e=>{ if(e.key.startsWith("Arrow") && !$("ventana").open){ teclas[e.key]=true; e.preventDefault(); } });
+addEventListener("keyup",e=>delete teclas[e.key]);
+requestAnimationFrame(ciclo);
+
+/* ---------- Páginas, galería e intro ---------- */
+GALERIA.forEach(x=>{
+  const f=el("figure");
+  if(x.foto){ const i=el("img"); i.src=x.foto; i.alt=x.pie; f.append(i); } else f.append(el("div","📷","foto"));
+  f.append(el("figcaption",x.pie)); $("galeria").append(f);
+});
+function navegar(){
+  const h=["#playlist","#galeria-p"].includes(location.hash)?location.hash:"#villa";
+  $("villa").hidden=h!=="#villa"; $("playlist-p").hidden=h!=="#playlist"; $("galeria-p").hidden=h!=="#galeria-p";
+  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  teclas={}; scrollTo(0,0);
+}
+addEventListener("hashchange",navegar); navegar();
+let linea=0, escribir;
+const fin=()=>{ clearInterval(escribir); $("intro").hidden=true; };
+$("saltar").onclick=fin;
+$("jugar").onclick=()=>{
+  if(linea===INTRO.length) return fin();
+  const caja=$("dialogo"), texto=INTRO[linea++]; let n=0;
+  caja.hidden=false; caja.textContent=""; clearInterval(escribir);
+  escribir=setInterval(()=>{ caja.textContent=texto.slice(0,++n); if(n>=texto.length) clearInterval(escribir); },30);
+  $("jugar").textContent=linea===INTRO.length?"Entrar a la villa":"Siguiente ▶";
+};
+</script>
+</body>
+</html>
