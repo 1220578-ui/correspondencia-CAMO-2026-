@@ -862,19 +862,22 @@ function animal(x,y,tipo,t){
   else { R(x+3*k,y-(13+s)*k,2*k,2*k,col); R(x+7*k,y-(13+s)*k,2*k,2*k,col); R(x-7*k,y-9*k,2*k,4*k,col); }
   if(tipo==="venado"){ [5,11].forEach(a=>{R(x+a,y-28,1.5,8,"#6b4226"); R(x+a-2,y-26,5,1.5,"#6b4226");}); }
 }
-/* Perrito dormido en la plaza */
-function perrito(x,y,t){
-  const r=Math.sin(t/700)>0?.5:0, C="#c98a4b", O="#8f5a2e", CL="#f0d2a8";
-  elipse(x,y+1,17,4,"#0002"); elipse(x,y,17,5,"#a52a35"); elipse(x,y-.5,14,3.5,"#c4434d");   /* cojín */
-  elipse(x+2,y-6-r/2,11,6+r,O); elipse(x+2,y-6.5-r,10,5+r,C);                                /* lomo */
-  elipse(x+8,y-4,5,4,C); elipse(x+10,y-1.5,4,2,CL);                                           /* patita trasera */
-  g.strokeStyle=O; g.lineWidth=3.5; g.lineCap="round"; g.beginPath(); g.moveTo(x+12,y-5); g.quadraticCurveTo(x+16,y+1,x+5,y); g.stroke(); R(x+4,y-1,2.5,2,CL); /* cola */
-  elipse(x-7,y-5,7,5.5,C); elipse(x-10,y-2.5,4.5,3,CL);                                        /* cabeza y hocico */
-  elipse(x-2.5,y-6,2.5,5,O); elipse(x-11.5,y-7,2,3.5,O);                                       /* orejas caídas */
-  R(x-14.5,y-4,2.5,2,"#2a1b12"); R(x-10,y-6.5,3,.8,"#2a1b12"); R(x-9.5,y-5.8,2,.5,"#2a1b12"); R(x-12,y-1.5,3,.5,O);
-  elipse(x-6,y-.5,3.5,2,CL); R(x-8,y,.5,1.5,O); R(x-6,y,.5,1.5,O);                             /* patita delantera */
-  R(x-3,y-2,6,1.5,"#245c45"); R(x,y-1,2,2,"#e8c474");                                          /* collar */
-  g.fillStyle="#35537a"; g.textAlign="center"; [0,1,2].forEach(i=>{ const f=(t/1800+i/3)%1; g.globalAlpha=1-f; g.font=`bold ${5+f*4}px monospace`; g.fillText("z",x-10-f*8,y-12-f*16); }); g.globalAlpha=1;
+/* Pastor inglés viejito, dormido en la plaza */
+function pastor(x,y,t){
+  const r=Math.sin(t/700)>0?.5:0, G="#8e95a3", GO="#5d6573", GC="#b9bfca", B="#f6f4ef", BS="#dcdfe6";
+  elipse(x,y+1,20,4.5,"#0002"); elipse(x,y,20,6,"#a52a35"); elipse(x,y-.7,16.5,4,"#c4434d");   /* cojín */
+  elipse(x+4,y-7-r/2,14,7.5+r,GO); elipse(x+4,y-8-r,13,6.5+r,G); elipse(x-4,y-6,8.5,5.5,B);      /* lomo gris, pecho blanco */
+  for(let i=0;i<8;i++) elipse(x-6+i*3.4,y-13.5-r+(i%2),2.6,2.2,i<2?B:G);                          /* mechones del lomo */
+  elipse(x+12,y-5,6,5,G); elipse(x+12,y-6,5,4,GC); elipse(x+15.5,y-1,4,1.8,B); elipse(x+17.5,y-7,2,2,GC); /* anca, patita y rabito */
+  for(let i=0;i<9;i++) elipse(x-8+i*3.3,y-1.5,2.4,1.8,i<3?B:GC);                                  /* flequillo de pelo sobre el cojín */
+  R(x-5,y-3.2,7,1.6,"#245c45"); R(x-2,y-2.2,2,2,"#e8c474");                                       /* collar */
+  elipse(x-7,y-7.5,3,5,GO);                                                                       /* oreja */
+  elipse(x-12,y-6,8,6.5,B); elipse(x-10,y-10.5,6.5,3.5,G);                                        /* cabeza */
+  for(let i=0;i<5;i++) forma([[x-17+i*2.6,y-11],[x-16+i*2.6,y-5.5],[x-14.5+i*2.6,y-11]],i%2?G:GC); /* fleco sobre los ojos */
+  elipse(x-17,y-3.3,4.5,3,BS); elipse(x-16,y-1.2,4,1.8,B);                                        /* hocico canoso y barba */
+  elipse(x-20.5,y-4.2,1.9,1.5,"#16161a"); R(x-18,y-2,3.5,.5,"#8a8f99");                           /* nariz y boca */
+  elipse(x-12,y-.8,5.5,2,B); elipse(x-5,y-.8,4.5,1.8,B); R(x-14,y-.5,.4,1.2,BS); R(x-11.5,y-.5,.4,1.2,BS); /* patas delanteras */
+  g.fillStyle="#35537a"; g.textAlign="center"; [0,1,2].forEach(i=>{ const f=(t/1800+i/3)%1; g.globalAlpha=1-f; g.font=`bold ${5+f*4}px monospace`; g.fillText("z",x-16-f*8,y-16-f*16); }); g.globalAlpha=1;
 }
 /* Gatito jugando con las luces del árbol */
 function gatito(x,y,t){
@@ -895,6 +898,40 @@ function gatito(x,y,t){
   [x-3,x+2.5].forEach(a=>{ elipse(a+1,y-14.5,1.6,2,"#cfe86a"); R(a+.5,y-16,1,3,"#1d1d22"); R(a+.3,y-15.8,.7,.7,"#fff"); });
   R(x,y-12.8,1.5,1,"#e8707f"); R(x-.8,y-11,1.3,.5,O); R(x+1,y-11,1.3,.5,O);
   g.strokeStyle="#fff"; g.lineWidth=.4; [[-2,-12,-9,-13],[-2,-11,-9,-10],[4,-12,11,-13],[4,-11,11,-10]].forEach(([a,b,c,d])=>{ g.beginPath(); g.moveTo(x+a,y+b); g.lineTo(x+c,y+d); g.stroke(); });
+}
+/* Gatitos corriendo: el cafecito atigrado persigue al negro */
+const PELAJE={
+  negro:{C:"#23232b",CL:"#3b3c49",oreja:"#7a4352",ojo:"#8bea4f",raya:null},
+  cafe:{C:"#a8743f",CL:"#e2c597",oreja:"#e8a6a6",ojo:"#d9e86a",raya:"#4e3118"}
+};
+function gatoCorre(x,y,dir,t,p,fase){
+  const ph=t/110+fase, by=y-Math.abs(Math.sin(ph))*1.6;
+  g.save(); g.translate(x,0); g.scale(dir,1); g.translate(-x,0);
+  elipse(x,y+1,9,2,"#0002");
+  g.lineCap="round"; g.strokeStyle=p.C; g.lineWidth=2.4; g.beginPath(); g.moveTo(x-8,by-7); g.quadraticCurveTo(x-15,by-8,x-14+Math.sin(ph)*1.5,by-14.5); g.stroke(); /* cola */
+  if(p.raya){ g.setLineDash([1.2,1.2]); g.strokeStyle=p.raya; g.beginPath(); g.moveTo(x-8,by-7); g.quadraticCurveTo(x-15,by-8,x-14+Math.sin(ph)*1.5,by-14.5); g.stroke(); g.setLineDash([]); }
+  [[x+4,.5,1],[x-5,3.1,1],[x+5.5,0,0],[x-6.5,2.6,0]].forEach(([hx,off,cerca])=>{   /* patas: las lejanas más oscuras */
+    const lift=Math.max(0,Math.cos(ph+off))*2.5, fx=hx+Math.sin(ph+off)*4.5, fy=y-lift;
+    g.strokeStyle=cerca?p.C:(p.raya||"#111116"); g.lineWidth=1.9; g.beginPath(); g.moveTo(hx,by-4.5); g.lineTo(fx,fy); g.stroke();
+    elipse(fx+.5,fy,1.5,1,p.raya?p.CL:p.C);
+  });
+  elipse(x-1,by-6.5,8.5,4,p.C); elipse(x+1,by-4.5,5,1.6,p.CL);                         /* cuerpo y pancita */
+  if(p.raya) for(let k=0;k<5;k++) R(x-6+k*3,by-10.2+Math.abs(k-2)*.4,1,3,p.raya);       /* rayas */
+  elipse(x+8.5,by-9.5,4.4,3.8,p.C); elipse(x+11.5,by-8.3,2,1.5,p.CL);                  /* cabeza y hocico */
+  forma([[x+5.8,by-12],[x+6.6,by-16],[x+9,by-12.5]],p.C); forma([[x+9,by-12.5],[x+11.2,by-15.8],[x+12,by-11.5]],p.C);
+  forma([[x+6.8,by-12.8],[x+7,by-14.8],[x+8.2,by-13]],p.oreja);
+  if(p.raya) [7.5,8.7,9.9].forEach(a=>R(x+a,by-13.2,.6,1.8,p.raya));
+  elipse(x+10.2,by-10,1.3,1.5,p.ojo); R(x+10,by-11,.6,2,"#0a0a0a"); R(x+9.7,by-10.8,.5,.5,"#fff");
+  R(x+12.8,by-9.3,1.1,.8,"#e8707f");
+  g.strokeStyle="#fff"; g.lineWidth=.4; [[-8.6],[-7.6]].forEach(([d],i)=>{ g.beginPath(); g.moveTo(x+12,by+d); g.lineTo(x+15.5,by+d-1+i*2); g.stroke(); });
+  g.restore();
+}
+function gatosCorriendo(t){
+  const cx=372, cy=345, rx=50, ry=15, a=t/650, b=a-.75-.15*Math.sin(t/900);
+  const pos=(ang,k)=>({x:cx+rx*k*Math.cos(ang), y:cy+ry*Math.sin(ang), dir:-Math.sin(ang)>=0?1:-1});
+  const n=pos(a,1), c=pos(b,.96);
+  return [[n.y,()=>escala(n.x,n.y,.8,()=>gatoCorre(n.x,n.y,n.dir,t,PELAJE.negro,0))],
+          [c.y,()=>escala(c.x,c.y,.8,()=>gatoCorre(c.x,c.y,c.dir,t,PELAJE.cafe,1.3))]];
 }
 const ANIMALES=[[176,196,"conejo"],[84,336,"conejo"],[690,250,"conejo"],[308,332,"pato"],[322,340,"pato"]];
 function arbolNavidad(x,y,t){
@@ -968,7 +1005,8 @@ function objetos(t){
   [[40,290],[232,252],[500,252],[482,506]].forEach(([x,y])=>mas(y,()=>escala(x,y,1.4,()=>guardado("bici"+x+","+y,x-6,y-15,24,18,()=>bici(x,y)))));
   [[122,514],[344,500],[180,230],[560,240]].forEach(([x,y])=>mas(y,()=>escala(x,y,1.4,()=>guardado("muneco_nieve"+x+","+y,x-8,y-22,16,25,()=>muneco_nieve(x,y)))));
   ANIMALES.forEach(([x,y,tipo])=>mas(y,()=>escala(x,y,.85,()=>animal(x,y,tipo,t))));
-  mas(300,()=>escala(322,300,.8,()=>perrito(322,300,t))); mas(314,()=>escala(408,314,.75,()=>gatito(408,314,t)));
+  mas(300,()=>escala(322,300,.8,()=>pastor(322,300,t))); mas(314,()=>escala(408,314,.75,()=>gatito(408,314,t)));
+  gatosCorriendo(t).forEach(([y,f])=>mas(y,f));
   mas(yo.y+5,()=>{ escala(yo.x,yo.y+6,1.6,muneco); g.fillStyle="#10263a"; g.font="bold 6px monospace"; g.textAlign="center"; g.fillText(CONFIG.personaje.nombre||"",yo.x,yo.y-42); });
   return o.sort((a,b)=>a[0]-b[0]);
 }
