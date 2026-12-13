@@ -71,6 +71,17 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 #escenario.todo #minimapa{display:none}
 #escenario:not(.todo) #aviso{left:10px;transform:none;max-width:calc(100% - 200px)}
 @media (max-width:600px){#minimapa{width:120px;height:78px}#escenario:not(.todo) #aviso{max-width:calc(100% - 160px)}}
+#mp-hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;font-size:14px}
+#mp-hud[hidden]{display:none}
+#mp-quien{background:var(--crema);color:#2b2b2b;border:4px solid #8a5a2b;padding:2px 10px;font-weight:700}
+#mp-txt{width:min(210px,50vw);padding:4px 8px}
+.mp-emo button{padding:2px 8px;margin-right:4px;box-shadow:0 3px 0 #4a2d14}
+#mp-dlg h1{font-size:3rem;color:var(--rojo);letter-spacing:.2em}
+#mp-link{width:100%}
+#radio{position:absolute;right:10px;top:54px;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:220px}
+#radio[hidden]{display:none}
+#radio button{padding:2px 8px;box-shadow:0 3px 0 #4a2d14}
+#r-tit{flex-basis:100%;text-align:right;background:var(--crema);color:#2b2b2b;border:3px solid #8a5a2b;padding:0 8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -80,8 +91,9 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
   <div id="dialogo" aria-live="polite" hidden></div>
   <button id="jugar">▶ Comenzar</button>
   <button id="saltar">Saltar intro</button>
+  <button id="tengo-codigo">Tengo un código</button>
 </div>
-<nav><a href="#villa">🏡 Villa</a><a href="#playlist">🎵 Playlist</a><a href="#galeria-p">📷 Galería</a><a href="#personaje">🧑 Personaje</a><button id="completa" aria-label="Pantalla completa">⛶</button></nav>
+<nav><a href="#villa">🏡 Villa</a><a href="#playlist">🎵 Playlist</a><a href="#galeria-p">📷 Galería</a><button id="mochila-btn">🎒 Mochila</button><button id="codigo-btn">🔑 Mi código</button><button id="multi-btn">👥 Multijugador</button><button id="completa" aria-label="Pantalla completa">⛶</button></nav>
 <main>
 <div id="villa" class="pagina">
 <header>
@@ -90,24 +102,30 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
   <h2 id="cuenta"></h2>
   <p id="progreso"></p>
 </header>
-<div id="escenario"><canvas id="pueblo" width="480" height="640" aria-label="Pueblo nevado"></canvas><p id="aviso" role="status"></p><canvas id="minimapa" width="160" height="104" aria-label="Mapa de la villa: toca un lugar para ir"></canvas><button id="vista-btn">🔍 Ver todo</button></div>
+<div id="escenario"><canvas id="pueblo" width="480" height="640" aria-label="Pueblo nevado"></canvas><div id="mp-hud" hidden><span id="mp-quien"></span><form id="mp-chat"><input id="mp-txt" maxlength="60" placeholder="Escribe y pulsa Enter…" autocomplete="off" aria-label="Chat"></form><div class="mp-emo"><button type="button">❤️</button><button type="button">👋</button><button type="button">😂</button><button type="button">⛄</button></div></div><p id="aviso" role="status"></p><canvas id="minimapa" width="160" height="104" aria-label="Mapa de la villa: toca un lugar para ir"></canvas><button id="vista-btn">🔍 Ver todo</button><div id="radio" hidden><button id="r-ant" aria-label="Anterior">⏮</button><button id="r-play" aria-label="Reproducir o pausar">▶</button><button id="r-sig" aria-label="Siguiente">⏭</button><button id="r-mute" aria-label="Silenciar solo para mí">🔊</button><span id="r-tit">🎵 Radio</span><audio id="radio-audio" preload="auto"></audio></div></div>
 <section><details><summary>Ver lista de capítulos</summary><div id="puertas" class="rejilla"></div></details></section>
 <section><h2>La distancia</h2><div id="mapa"></div></section>
 </div>
-<div id="personaje" class="pagina" hidden><h1>Tu personaje</h1>
+<div id="vestidor-hold" hidden><div id="vestidor">
 <canvas id="vista" width="192" height="240" aria-label="Vista previa"></canvas>
 <p><label>Nombre<br><input id="nombre" maxlength="14"></label></p>
 <div id="creador"></div>
-<p><a class="boton" href="#villa">Guardar y entrar a la villa</a></p>
-<div class="tarjeta"><h3>Tu partida</h3><p>Se guarda sola en este navegador. Para seguir en otro dispositivo, copia tu código y cárgalo allá.</p>
-<p><input id="codigo" aria-label="Código de partida"></p>
-<button id="copiar">Copiar mi código</button> <button id="cargar">Cargar código</button> <button id="borrar">Nueva partida</button><p id="estado" role="status"></p></div>
-</div>
+<p id="mi-codigo-linea" class="tarjeta"></p>
+</div></div>
 <div id="playlist-p" class="pagina" hidden><h1>Playlist</h1><p>Canciones para escucharnos de lejos.</p><div id="playlist"></div></div>
 <div id="galeria-p" class="pagina" hidden><h1>Galería</h1><p>Nosotros, en fotitos.</p><div id="galeria"></div></div>
 </main>
+<dialog id="mp-dlg"><h2>👥 Jugar juntos</h2>
+<div id="mp-ini"><p>Uno crea la villa y le pasa el código al otro. Se ven caminar, platicar y abrir las cartas juntos.</p>
+<p><button id="mp-crear">🏡 Crear villa</button></p>
+<p><input id="mp-cod" placeholder="CÓDIGO" maxlength="5" autocomplete="off" style="text-transform:uppercase;width:8em;text-align:center"> <button id="mp-unir">Unirme</button></p></div>
+<div id="mp-en" hidden><p>Código de la villa:</p><h1 id="mp-codigo"></h1>
+<p><input id="mp-link" readonly aria-label="Enlace de invitación"></p><p><button id="mp-copiar">Copiar enlace</button></p>
+<p id="mp-lista"></p><p><button id="mp-salir">Salir de la villa</button></p></div>
+<p id="mp-msj" role="status"></p><p><button id="mp-cerrar">Cerrar</button></p></dialog>
 <dialog id="ventana"><h2 id="titulo"></h2><div id="cuerpo"></div><p><button id="cerrar">Cerrar</button></p></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* ================= EDITA AQUÍ ================= */
 const CONFIG = {
@@ -127,6 +145,13 @@ const GALERIA = [
  {foto:"", pie:"Un día que me encanta"},
  {foto:"", pie:"Septiembre"},
  {foto:"", pie:"Los primeros tés"}
+];
+
+/* Música compartida: sube los mp3 a una carpeta "musica" junto a index.html.
+   Cuando uno da play, pausa o cambia de canción, suena igual para todos en la villa. */
+const MUSICA = [
+ // {titulo:"Nuestra canción", archivo:"musica/nuestra-cancion.mp3"},
+ // {titulo:"Para escucharnos de lejos", archivo:"musica/cancion2.mp3"},
 ];
 
 /* Lo que se dice en la intro */
@@ -157,7 +182,7 @@ const CAPITULOS = [
    lugares:[["Primer té","Sabor, lugar y qué platicamos"],["Segundo té","..."]]},
  {dia:23, lugar:"Juegos", nombre:"Él es mi regalo", clave:"regalo", tipo:"memorama", texto:"Noviembre. La invitación a la feria en 2025 y la salida que por fin vivimos en 2026. Encuentra los pares.",
    iconos:["🎡","🎠","🎟️","🍿","🧸","🎁"], final:"Valió la pena esperar esa salida."},
- {dia:24, lugar:"Casita", nombre:"Nueve meses, un universo", clave:"nueve", tipo:"trivia", texto:"Diciembre. Navidad, nueve meses juntos, conocer a tu familia, agradecer y soñar con lo que viene.",
+ {dia:28, lugar:"Casita", nombre:"Nueve meses, un universo", clave:"nueve", tipo:"trivia", texto:"Diciembre. Navidad, nueve meses juntos, conocer a tu familia, agradecer y soñar con lo que viene.",
    preguntas:[["¿Cuántos meses celebramos?",["Siete","Nueve","Doce"],1],["¿Qué solemos compartir?",["Tés","Refrescos","Nada"],0]],
    final:"Feliz Navidad, mi amor. Gracias por estos nueve meses. Quiero soñar lo que viene contigo."}
 ];
@@ -166,12 +191,12 @@ const CAPITULOS = [
 const $ = id => document.getElementById(id);
 const PRUEBA = true;
 const leer = () => { try { return JSON.parse(localStorage.getItem("camo")) || []; } catch(e) { return []; } };
-let abiertos = leer();
+let abiertos = leer().map(d=>d===24?28:d);
 function el(tag, texto, clase){ const e=document.createElement(tag); if(texto!==undefined)e.textContent=texto; if(clase)e.className=clase; return e; }
 
 function contar(){
-  const f = new Date(2026,11,25) - new Date();
-  $("cuenta").textContent = f>0 ? `Faltan ${Math.floor(f/864e5)} d ${Math.floor(f/36e5)%24} h ${Math.floor(f/6e4)%60} min para Navidad` : "¡Feliz Navidad!";
+  const f = new Date(2026,11,28) - new Date();
+  $("cuenta").textContent = f>0 ? `Faltan ${Math.floor(f/864e5)} d ${Math.floor(f/36e5)%24} h ${Math.floor(f/6e4)%60} min para nuestros nueve meses ❤️` : "¡Nueve meses! ❤️";
 }
 contar(); setInterval(contar, 30000);
 
@@ -227,6 +252,7 @@ function pintar(c, caja){
   }
   if(c.tipo==="memorama") memorama(c, caja);
   if(c.tipo==="trivia") trivia(c, caja);
+  if(ACTIVIDADES[c.dia]) ACTIVIDADES[c.dia](c, caja);
 }
 
 function memorama(c, caja){
@@ -605,8 +631,8 @@ function casa({c,x,y},i){
     P(13.5,38,.9,6,"#fff"); P(13.5,38,2.5,.9,"#fff"); P(13.5,39.5,.9,1,"#c8232f"); P(13.5,42,.9,1,"#c8232f"); }
   ][i%12]();
 }
-function muneco(){
-  const x=yo.x, f=yo.y+6, p=CONFIG.personaje, s=paso%16<8?0:1, o=s?.7:-.7, l=s?0:-.6, r=s?-.6:0, A=(a,b,w,h,c)=>R(x+a,f+b,w,h,c);
+function muneco(X=yo.x,Y=yo.y,p=CONFIG.personaje,pa=paso){
+  const x=X, f=Y+6, s=pa%16<8?0:1, o=s?.7:-.7, l=s?0:-.6, r=s?-.6:0, A=(a,b,w,h,c)=>R(x+a,f+b,w,h,c);
   elipse(x,f-.2,4.8,1.4,"#9fb8d0");
   if(p.estilo==="largo") A(-3.6,-14,7.2,7.8,p.pelo);
   /* piernas y botas con nieve */
@@ -680,7 +706,9 @@ SITIOS.forEach((k,i)=>{ k.c=CAPITULOS[i]; k.i=i;
 /* [x, y, color] de las casitas vecinas; CASITA es su tamaño */
 const CASITA=2;
 /* Barrio residencial: una calle con casitas alineadas a cada lado (la principal es la última del lado sur) */
-const CABANAS=[[-92,354],[-28,354],[36,354],[100,354],[-92,438],[-28,438],[36,438]].map(p=>[...p,"#7a4a2a"]);
+const CABANAS=[[-92,354],[-28,354],[36,354],[100,354],[-92,438],[-28,438],[36,438]].map(p=>[...p,p[0]===100&&p[1]===354?"#9a3b3b":"#7a4a2a"]);
+/* Casa de los papás: aquí te cambias de ropa. Cambia "nombre" si quieres otro letrero */
+const CASA_PAPAS={nombre:"Casa de los papás", puerta:[114,388], zona:[88,328,52,60]};
 const PLAZA={x:370,y:300,rx:108,ry:80};
 /* Vegetación: bosques y árboles sueltos (posiciones fijas) */
 let semilla=7; const azar=()=>(semilla=(semilla*16807)%2147483647)/2147483647;
@@ -737,6 +765,7 @@ for(let j=0;j<GH;j++) for(let i=0;i<GW;i++){
   COSTO[j*GW+i]=c;
 }
 SITIOS.forEach(k=>{ const i=Math.floor((k.puerta[0]+OX)/T), j=Math.floor(k.puerta[1]/T); COSTO[j*GW+i]=1; });
+{ const i=Math.floor((CASA_PAPAS.puerta[0]+OX)/T), j=Math.floor(CASA_PAPAS.puerta[1]/T); COSTO[j*GW+i]=1; }
 const pasable=(x,y)=>x>3-OX&&y>6&&x<MW-3&&y<MH-2&&COSTO[Math.floor(y/T)*GW+Math.floor((x+OX)/T)]>0;
 function buscar(x0,y0,x1,y1){
   const ini=Math.floor(y0/T)*GW+Math.floor((x0+OX)/T), fin=Math.floor(y1/T)*GW+Math.floor((x1+OX)/T);
@@ -1174,6 +1203,15 @@ function naranjo(x,y){
   elipse(x-2,y-19,6,3,"#46916b"); elipse(x+1,y-23,5,1.8,"#fff");
   [[-6,-14],[3,-16],[6,-11],[-2,-10],[-8,-9],[1,-21]].forEach(([a,b])=>{ elipse(x+a,y+b,1.6,1.6,"#f58a1f"); R(x+a-.6,y+b-1.1,.6,.6,"#ffd9a0"); });
 }
+function gatoGris(x,y,t){
+  const C="#8d8f9c", O="#565869", CL="#f4f1ea", c=Math.sin(t/500)*2;
+  elipse(x,y+1,6,1.6,"#0002");
+  g.strokeStyle=O; g.lineWidth=2; g.lineCap="round"; g.beginPath(); g.moveTo(x+4,y-1); g.quadraticCurveTo(x+11,y-1,x+9+c,y-9); g.stroke(); /* cola que se mueve */
+  elipse(x,y-4,4.5,5,C); elipse(x,y-3,2.3,3.6,CL); elipse(x-2,y,1.8,1,CL); elipse(x+2,y,1.8,1,CL);
+  forma([[x-4,y-12],[x-3.8,y-17.5],[x-.8,y-14.5]],C); forma([[x+4,y-12],[x+3.8,y-17.5],[x+.8,y-14.5]],C);
+  elipse(x,y-11,4.3,3.6,C); R(x-.3,y-14.8,.6,1.8,O); R(x-2.4,y-14,.6,1.4,O); R(x+1.8,y-14,.6,1.4,O);
+  R(x-2.6,y-12,1.3,1.6,"#cfe86a"); R(x+1.3,y-12,1.3,1.6,"#cfe86a"); R(x-2.2,y-11.8,.5,1.2,"#1d1d22"); R(x+1.7,y-11.8,.5,1.2,"#1d1d22"); R(x-.5,y-10,1,.8,"#e8707f");
+}
 function sprite(k){
   if(k.i===10) return pintarSitio(k);
   guardado("sitio"+k.i+cerrada(k.c),k.x-10*k.s,k.y-10*k.s,68*k.s,62*k.s,()=>pintarSitio(k));
@@ -1214,8 +1252,9 @@ function objetos(t){
   [[122,514],[344,500],[180,230],[560,240]].forEach(([x,y])=>mas(y,()=>escala(x,y,1.4,()=>guardado("muneco_nieve"+x+","+y,x-8,y-22,16,25,()=>muneco_nieve(x,y)))));
   ANIMALES.forEach(([x,y,tipo])=>mas(y,()=>escala(x,y,.85,()=>animal(x,y,tipo,t))));
   mas(300,()=>escala(322,300,.8,()=>pastor(322,300,t))); mas(314,()=>escala(408,314,.75,()=>gatito(408,314,t)));
-  gatosCorriendo(t).forEach(([y,f])=>mas(y,f));
+  gatosCorriendo(t).forEach(([y,f])=>mas(y,f)); mas(386,()=>gatoGris(134,386,t));
   mas(yo.y+5,()=>{ escala(yo.x,yo.y+6,1,muneco); g.font="bold 6px monospace"; g.textAlign="center"; g.lineWidth=2; g.strokeStyle="#fdf6e9"; g.strokeText(CONFIG.personaje.nombre||"",yo.x,yo.y-18); g.fillStyle="#10263a"; g.fillText(CONFIG.personaje.nombre||"",yo.x,yo.y-18); });
+  dibujarOtros(mas);
   return o.sort((a,b)=>a[0]-b[0]);
 }
 
@@ -1245,7 +1284,7 @@ function minimapa(){
   m.drawImage(mini,0,0);
   SITIOS.forEach(k=>{ m.fillStyle=abiertos.includes(k.c.dia)?"#e8c474":"#a52a35"; m.strokeStyle="#fff"; m.lineWidth=1; m.beginPath(); m.arc(X(k.puerta[0]),Y(k.puerta[1]),2.6,0,7); m.fill(); m.stroke(); });
   m.strokeStyle="#fff"; m.lineWidth=1; m.strokeRect(X(cam.x),Y(cam.y),VW*ex,VH*ey);
-  m.fillStyle=Math.floor(performance.now()/400)%2?"#fff":"#4a9be0"; m.strokeStyle="#10263a"; m.beginPath(); m.arc(X(yo.x),Y(yo.y),2.8,0,7); m.fill(); m.stroke();
+  m.fillStyle=Math.floor(performance.now()/400)%2?"#fff":"#4a9be0"; m.strokeStyle="#10263a"; m.beginPath(); m.arc(X(yo.x),Y(yo.y),2.8,0,7); m.fill(); m.stroke(); minimapaOtros(m,X,Y);
 }
 function reiniciar(){
   const r=lienzo.getBoundingClientRect(); if(!r.width) return;
@@ -1268,7 +1307,7 @@ function dibujar(t){
   if(!todo) minimapa();
 }
 function llegar(k){
-  ultima=k;
+  ultima=k; if(k===CASA_PAPAS) return abrirVestidor();
   if(cerrada(k.c)) $("aviso").textContent=`${k.c.lugar} sigue a oscuras. Vuelve el ${k.c.dia} de diciembre.`;
   else abrir(k.c);
 }
@@ -1284,7 +1323,7 @@ function mover(){
       ruta=[]; destino=null; paso++;
       if(pasable(yo.x+dx*2.6,yo.y)) yo.x+=dx*2.6;
       if(pasable(yo.x,yo.y+dy*2.6)) yo.y+=dy*2.6;
-      const k=SITIOS.find(k=>Math.hypot(yo.x-k.puerta[0],yo.y-k.puerta[1])<7);
+      const k=SITIOS.find(k=>Math.hypot(yo.x-k.puerta[0],yo.y-k.puerta[1])<7)||(Math.hypot(yo.x-CASA_PAPAS.puerta[0],yo.y-CASA_PAPAS.puerta[1])<7?CASA_PAPAS:null);
       if(k && k!==ultima){ teclas={}; llegar(k); } else if(!k) ultima=null;
     } else if(ruta.length){
       const [tx,ty]=ruta[0], d=Math.hypot(tx-yo.x,ty-yo.y); paso++;
@@ -1298,10 +1337,10 @@ function ciclo(t){
   if(visible() && t-dibujado>=30){ dibujado=t; dibujar(t); }
   requestAnimationFrame(ciclo);
 }
-const irA=(x,y)=>{ const k=SITIOS.find(k=>{const [a,b,w,h]=k.zona; return x>=a&&x<=a+w&&y>=b&&y<=b+h+12;}); if(k) ir(k.puerta[0],k.puerta[1],k); else if(pasable(x,y)) ir(x,y); };
+const irA=(x,y)=>{ const k=SITIOS.find(k=>{const [a,b,w,h]=k.zona; return x>=a&&x<=a+w&&y>=b&&y<=b+h+12;}); if(k) ir(k.puerta[0],k.puerta[1],k); else if(x>=CASA_PAPAS.zona[0]&&x<=CASA_PAPAS.zona[0]+CASA_PAPAS.zona[2]&&y>=CASA_PAPAS.zona[1]&&y<=CASA_PAPAS.zona[1]+CASA_PAPAS.zona[3]) ir(CASA_PAPAS.puerta[0],CASA_PAPAS.puerta[1],CASA_PAPAS); else if(pasable(x,y)) ir(x,y); };
 lienzo.onclick=e=>{ const r=lienzo.getBoundingClientRect(); irA(cam.x+(e.clientX-r.left)*VW/r.width, cam.y+(e.clientY-r.top)*VH/r.height); };
 /* tocar el minimapa: el personaje camina hasta ese lugar */
-$("minimapa").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*(MW+OX)-OX, y=(e.clientY-r.top)/r.height*MH, k=SITIOS.find(k=>Math.hypot(x-k.puerta[0],y-k.puerta[1])<16); if(k) ir(k.puerta[0],k.puerta[1],k); else irA(x,y); };
+$("minimapa").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*(MW+OX)-OX, y=(e.clientY-r.top)/r.height*MH, k=SITIOS.find(k=>Math.hypot(x-k.puerta[0],y-k.puerta[1])<16)||(Math.hypot(x-CASA_PAPAS.puerta[0],y-CASA_PAPAS.puerta[1])<16?CASA_PAPAS:null); if(k) ir(k.puerta[0],k.puerta[1],k); else irA(x,y); };
 $("vista-btn").onclick=()=>{ todo=!todo; $("escenario").classList.toggle("todo",todo); $("vista-btn").textContent=todo?"👣 Seguirme":"🔍 Ver todo"; reiniciar(); };
 $("completa").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
 addEventListener("keydown",e=>{ if(e.key.startsWith("Arrow") && !$("ventana").open && !$("villa").hidden && e.target.tagName!=="INPUT"){ teclas[e.key]=true; e.preventDefault(); } });
@@ -1315,8 +1354,8 @@ GALERIA.forEach(x=>{
   f.append(el("figcaption",x.pie)); $("galeria").append(f);
 });
 function navegar(){
-  const h=["#playlist","#galeria-p","#personaje"].includes(location.hash)?location.hash:"#villa";
-  $("villa").hidden=h!=="#villa"; $("playlist-p").hidden=h!=="#playlist"; $("galeria-p").hidden=h!=="#galeria-p"; $("personaje").hidden=h!=="#personaje";
+  const h=["#playlist","#galeria-p"].includes(location.hash)?location.hash:"#villa";
+  $("villa").hidden=h!=="#villa"; $("playlist-p").hidden=h!=="#playlist"; $("galeria-p").hidden=h!=="#galeria-p";
   document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   teclas={}; scrollTo(0,0);
 }
@@ -1333,7 +1372,7 @@ const OPCIONES=[
 ];
 const BASE={...CONFIG.personaje, estilo:"corto", barba:false, nombre:""};
 function cargarPj(){ let p={}; try{ p=JSON.parse(localStorage.getItem("camo_pj"))||{}; }catch(e){} CONFIG.personaje={...BASE,...p}; }
-function guardar(){ try{ localStorage.setItem("camo_pj",JSON.stringify(CONFIG.personaje)); localStorage.setItem("camo",JSON.stringify(abiertos)); }catch(e){ $("estado").textContent="Este navegador no permite guardar. Copia tu código antes de salir."; } }
+function guardar(){ try{ localStorage.setItem("camo_pj",JSON.stringify(CONFIG.personaje)); localStorage.setItem("camo",JSON.stringify(abiertos)); }catch(e){ $("aviso").textContent="Este navegador no permite guardar tu avance."; } }
 function vistaPrevia(){
   const antes=g, pos={...yo}, p0=paso; g=$("vista").getContext("2d"); yo.x=10.67; yo.y=20.5; paso=0;
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,192,240); g.setTransform(9,0,0,9,0,0); muneco();
@@ -1348,7 +1387,7 @@ function creador(){
       const b=el("button", color?"": v===true?"Sí": v===false||v==="no"?"No":v, color?"muestra":"");
       if(color){ b.style.background=v; b.setAttribute("aria-label",`${titulo} ${i+1}`); }
       b.setAttribute("aria-pressed",CONFIG.personaje[clave]===v);
-      b.onclick=()=>{ CONFIG.personaje[clave]=v; guardar(); [...fila.children].forEach(x=>x.setAttribute("aria-pressed",x===b)); vistaPrevia(); };
+      b.onclick=()=>{ CONFIG.personaje[clave]=v; guardar(); mostrarCodigo(); [...fila.children].forEach(x=>x.setAttribute("aria-pressed",x===b)); vistaPrevia(); };
       fila.append(b);
     });
     return caja;
@@ -1357,28 +1396,61 @@ function creador(){
 }
 function progreso(){ $("progreso").textContent=`Capítulos abiertos: ${abiertos.length} de ${CAPITULOS.length}`; }
 $("nombre").oninput=e=>{ CONFIG.personaje.nombre=e.target.value; guardar(); };
-$("copiar").onclick=()=>{
-  const i=$("codigo"); i.value=btoa(unescape(encodeURIComponent(JSON.stringify({p:CONFIG.personaje,a:abiertos}))));
-  i.select(); if(navigator.clipboard) navigator.clipboard.writeText(i.value).catch(()=>{});
-  $("estado").textContent="Este es tu código. Guárdalo en un mensaje.";
-};
-$("cargar").onclick=()=>{
-  try{
-    const d=JSON.parse(decodeURIComponent(escape(atob($("codigo").value.trim()))));
-    if(!d.p||!Array.isArray(d.a)) throw 0;
-    CONFIG.personaje={...BASE,...d.p}; abiertos=d.a; guardar(); creador(); puertas(); $("estado").textContent="¡Partida cargada!";
-  }catch(e){ $("estado").textContent="Ese código no funcionó. Revisa que esté completo."; }
-};
-$("borrar").onclick=()=>{
-  if(!confirm("¿Borrar tu personaje y avance?")) return;
-  abiertos=[]; CONFIG.personaje={...BASE}; try{ localStorage.removeItem("camo"); localStorage.removeItem("camo_pj"); }catch(e){}
-  creador(); puertas(); $("estado").textContent="Partida nueva.";
-};
+/* ---------- Código corto de partida ---------- */
+/* Guarda tu look y tus cartas abiertas en 7 caracteres. El nombre se escribe al cargar. */
+const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ", ANCHOS=[3,2,3,3,2,3,1,1];
+function codigoActual(){
+  let n=0, sh=0;
+  OPCIONES.forEach(([k,,vals],i)=>{ n+=Math.max(0,vals.indexOf(CONFIG.personaje[k]))*2**sh; sh+=ANCHOS[i]; });
+  CAPITULOS.forEach((c,i)=>{ if(abiertos.includes(c.dia)) n+=2**(18+i); });
+  let t=""; for(let i=0;i<6;i++) t=B32[Math.floor(n/32**i)%32]+t;
+  return (t+B32[n%31]).replace(/^(.{4})(.{3})$/,"$1-$2");
+}
+function leerCodigo(txt){
+  const t=txt.toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");
+  if(t.length!==7) return null;
+  let n=0; for(const ch of t.slice(0,6)){ const v=B32.indexOf(ch); if(v<0) return null; n=n*32+v; }
+  if(B32[n%31]!==t[6]) return null;
+  const look={}; let sh=0;
+  OPCIONES.forEach(([k,,vals],i)=>{ const v=vals[Math.floor(n/2**sh)%2**ANCHOS[i]]; look[k]=v===undefined?BASE[k]:v; sh+=ANCHOS[i]; });
+  return {look, dias:CAPITULOS.filter((c,i)=>Math.floor(n/2**(18+i))%2).map(c=>c.dia)};
+}
+function mostrarCodigo(){ $("mi-codigo-linea").textContent="🔑 Tu código: "+codigoActual()+" · anótalo por si juegas en otro dispositivo"; }
+function abrirMiCodigo(){
+  const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="Mi código";
+  caja.append(el("h2",codigoActual()),el("p","Anótalo. Si juegas en otro dispositivo, en la pantalla de inicio toca «Tengo un código» y escríbelo."),el("p","Cambia cuando te cambias de ropa o abres una carta, así que anota el último."));
+  if(!$("ventana").open) $("ventana").showModal();
+}
+function abrirCodigoCarga(){
+  const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="Continuar mi partida";
+  const nom=el("input"), cod=el("input"), msj=el("p"), ok=el("button","Cargar");
+  nom.placeholder="Tu nombre"; nom.maxLength=14; cod.placeholder="Código (ej. K7M2-QX4)"; cod.style.textTransform="uppercase";
+  ok.onclick=()=>{
+    const r=leerCodigo(cod.value); if(!r){ msj.textContent="Ese código no funcionó. Revisa que esté completo."; return; }
+    CONFIG.personaje={...BASE,...r.look,nombre:nom.value.trim().slice(0,14)};
+    r.dias.forEach(d=>{ if(!abiertos.includes(d)) abiertos.push(d); });
+    guardar(); creador(); puertas(); $("ventana").close(); fin();
+  };
+  const f=x=>{ const p=el("p"); p.append(x); return p; };
+  caja.append(el("p","Escribe tu nombre y el código que anotaste."),f(nom),f(cod),f(ok),msj);
+  $("ventana").showModal();
+}
+$("codigo-btn").onclick=abrirMiCodigo; $("tengo-codigo").onclick=abrirCodigoCarga;
 cargarPj(); creador();
 addEventListener("hashchange",navegar); navegar();
 let linea=0, escribir;
-const fin=()=>{ clearInterval(escribir); $("intro").hidden=true; if(!CONFIG.personaje.nombre) location.hash="#personaje"; };
-if(CONFIG.personaje.nombre){ $("jugar").textContent="▶ Continuar partida"; linea=INTRO.length; $("saltar").hidden=true; }
+function abrirVestidor(){
+  const caja=$("cuerpo"); caja.replaceChildren();
+  $("titulo").textContent=CASA_PAPAS.nombre;
+  caja.append(el("p","🐱 El gato gris te recibe en la puerta. Aquí está tu ropa de siempre: elige cómo te ves."),$("vestidor"));
+  if(!$("ventana").open) $("ventana").showModal();
+  vistaPrevia(); mostrarCodigo();
+}
+$("ventana").addEventListener("close",()=>{ $("vestidor-hold").append($("vestidor")); });
+const JUGADOR_VIEJO=(()=>{ try{ return !!localStorage.getItem("camo_pj")||!!localStorage.getItem("camo")||!!CONFIG.personaje.nombre; }catch(e){ return !!CONFIG.personaje.nombre; } })();
+const fin=()=>{ clearInterval(escribir); $("intro").hidden=true;
+  if(!JUGADOR_VIEJO){ $("aviso").textContent="Para cambiarte de ropa, entra a la casa del gato gris 🐱"; setTimeout(()=>{ if($("aviso").textContent.startsWith("Para cambiarte")) $("aviso").textContent=""; },9000); } };
+if(JUGADOR_VIEJO){ $("jugar").textContent="▶ Continuar partida"; linea=INTRO.length; $("saltar").hidden=true; $("tengo-codigo").hidden=true; }
 $("saltar").onclick=fin;
 $("jugar").onclick=()=>{
   if(linea===INTRO.length) return fin();
@@ -1387,6 +1459,183 @@ $("jugar").onclick=()=>{
   escribir=setInterval(()=>{ caja.textContent=texto.slice(0,++n); if(n>=texto.length) clearInterval(escribir); },30);
   $("jugar").textContent=linea===INTRO.length?"Entrar a la villa":"Siguiente ▶";
 };
+
+/* ================= MULTIJUGADOR (estilo Stardew) =================
+   Uno crea la villa (anfitrión) y comparte el código; los demás se unen (hasta 4).
+   Conexión directa entre navegadores con WebRTC (PeerJS), sin servidor propio.
+   El anfitrión reparte las posiciones; el progreso de las cartas se comparte. */
+const MP={peer:null,conns:new Map(),host:false,id:"",cod:"",otros:new Map(),listo:false,prog:null,yo:null}, MAXJ=4, COMPARTIR_PROGRESO=true;
+const ALFA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", mpMsj=t=>{ $("mp-msj").textContent=t||""; }, mpNombre=()=>CONFIG.personaje.nombre||"Alguien";
+function mpAviso(t){ $("aviso").textContent=t; clearTimeout(mpAviso.t); mpAviso.t=setTimeout(()=>{ if($("aviso").textContent===t) $("aviso").textContent=""; },5000); }
+function mpEnviar(c,m){ try{ if(c.open) c.send(m); }catch(e){} }
+function mpDifundir(m,salvo){ MP.conns.forEach((c,k)=>{ if(k!==salvo) mpEnviar(c,m); }); }
+function mpLimpiar(){ try{ if(MP.peer) MP.peer.destroy(); }catch(e){} Object.assign(MP,{peer:null,host:false,id:"",cod:"",listo:false,prog:null,yo:null}); MP.conns.clear(); MP.otros.clear(); mpUI(); }
+function mpUI(){
+  const on=MP.listo; $("mp-ini").hidden=on; $("mp-en").hidden=!on; $("mp-hud").hidden=!on; if(!on) return;
+  const n=[...MP.otros.values()].map(o=>o.p.nombre||"Alguien"), c=MP.cod.toUpperCase();
+  $("mp-codigo").textContent=c; $("mp-link").value=location.href.split(/[?#]/)[0]+"?sala="+c;
+  $("mp-lista").textContent="En la villa: "+[mpNombre()+" (tú)",...n].join(", ");
+  $("mp-quien").textContent=`👥 ${n.length+1}/${MAXJ} · ${c}`;
+}
+function mpEntrar(){ MP.listo=true; mpMsj(""); mpUI(); }
+function mpFallo(e){
+  const t=typeof e==="string"?e:(e&&e.type==="peer-unavailable")?"No encontré esa villa. Revisa el código.":"No se pudo conectar ("+((e&&e.type)||"error")+").";
+  const dentro=MP.listo; mpLimpiar(); mpMsj(t); if(dentro) mpAviso(t);
+}
+function mpSet(id,d){
+  let o=MP.otros.get(id); const nuevo=!o;
+  if(nuevo){ o={id,x:+d.x||0,y:+d.y||0,bur:"",hasta:0}; MP.otros.set(id,o); }
+  Object.assign(o,{tx:+d.x||0,ty:+d.y||0,paso:+d.paso||0,p:{...BASE,...(d.p||{})},lee:String(d.lee||"")});
+  if(nuevo){ mpAviso(`${o.p.nombre||"Alguien"} llegó a la villa 👋`); mpUI(); }
+}
+function mpQuitar(id){ const o=MP.otros.get(id); if(o){ MP.otros.delete(id); mpAviso(`${o.p.nombre||"Alguien"} salió de la villa`); mpUI(); } }
+function mpRecibir(de,d){
+  if(!d||typeof d!=="object") return;
+  if(d.t==="lleno") return mpFallo("La villa está llena (máximo "+MAXJ+").");
+  if(d.t==="s"&&MP.host) mpSet(de,d);
+  else if(d.t==="j"&&!MP.host){ const ids=new Set(); (d.l||[]).forEach(s=>{ if(s&&s.id!==MP.id){ ids.add(s.id); mpSet(s.id,s); } }); [...MP.otros.keys()].forEach(k=>{ if(!ids.has(k)) mpQuitar(k); }); }
+  else if(d.t==="c"){
+    const o=MP.otros.get(MP.host?de:d.id), x=String(d.x).slice(0,60);
+    if(o){ o.bur=x; o.hasta=performance.now()+5000; }
+    mpAviso(`${String(d.n||"Alguien").slice(0,14)}: ${x}`);
+    if(MP.host) mpDifundir({...d,id:de},de);
+  } else if(d.t==="g"&&d.item&&d.item.k){ invAgregar(d.item); mpAviso(`🎁 ${String(d.n||"Alguien").slice(0,14)} te regaló ${String(d.item.n).slice(0,40)}`); if(MP.host) mpDifundir({...d},de); }
+  else if(d.t==="m"&&MUSICA.length){ radioAplicar(d); if(MP.host) mpDifundir({...d},de); }
+  else if(d.t==="a"&&COMPARTIR_PROGRESO&&Array.isArray(d.a)){
+    const nuevos=d.a.filter(x=>CAPITULOS.some(c=>c.dia===x)&&!abiertos.includes(x));
+    if(nuevos.length){
+      abiertos.push(...nuevos); try{ localStorage.setItem("camo",JSON.stringify(abiertos)); }catch(e){}
+      puertas(); progreso(); mpAviso(`${String(d.n||"Alguien").slice(0,14)} abrió ${CAPITULOS.find(c=>c.dia===nuevos[0]).lugar} 💌`);
+    }
+  }
+}
+function mpCrear(intento=0){
+  if(typeof Peer==="undefined") return mpMsj("No se pudo cargar el servicio de conexión. Revisa tu internet.");
+  mpLimpiar();
+  const cod=Array.from({length:5},()=>ALFA[Math.random()*ALFA.length|0]).join(""), p=new Peer("camo-"+cod.toLowerCase()); MP.peer=p;
+  p.on("open",id=>{ if(MP.peer!==p) return; MP.id=id; MP.host=true; MP.cod=cod; mpEntrar(); });
+  p.on("connection",c=>{
+    if(MP.conns.size>=MAXJ-1){ c.on("open",()=>{ mpEnviar(c,{t:"lleno"}); setTimeout(()=>c.close(),400); }); return; }
+    const fuera=()=>{ if(MP.conns.get(c.peer)===c){ MP.conns.delete(c.peer); mpQuitar(c.peer); } };
+    c.on("open",()=>{ MP.conns.set(c.peer,c); MP.prog=null; if(RADIO.i>=0) mpEnviar(c,{t:"m",i:RADIO.i,play:!$("radio-audio").paused,pos:$("radio-audio").currentTime}); });
+    c.on("data",d=>mpRecibir(c.peer,d)); c.on("close",fuera); c.on("error",fuera);
+  });
+  p.on("error",e=>{ if(MP.peer!==p) return; if(e.type==="unavailable-id"&&intento<4) mpCrear(intento+1); else mpFallo(e); });
+  p.on("disconnected",()=>{ try{ p.reconnect(); }catch(e){} });
+}
+function mpUnir(cod){
+  if(typeof Peer==="undefined") return mpMsj("No se pudo cargar el servicio de conexión. Revisa tu internet.");
+  mpLimpiar();
+  const p=new Peer(); MP.peer=p;
+  const espera=setTimeout(()=>{ if(MP.peer===p&&!MP.listo) mpFallo("No pude conectar. ¿Sigue abierta la villa?"); },15000);
+  p.on("open",id=>{
+    if(MP.peer!==p) return; MP.id=id; MP.cod=cod;
+    const c=p.connect("camo-"+cod.toLowerCase(),{serialization:"json",reliable:true}); MP.conns.set("host",c);
+    c.on("open",()=>{ clearTimeout(espera); MP.prog=null; mpEntrar(); });
+    c.on("data",d=>mpRecibir("host",d));
+    c.on("close",()=>{ if(MP.peer===p) mpFallo("La villa se cerró."); });
+  });
+  p.on("error",e=>{ if(MP.peer===p){ clearTimeout(espera); mpFallo(e); } });
+}
+const mpEstado=()=>({id:MP.id,x:Math.round(yo.x*10)/10,y:Math.round(yo.y*10)/10,paso,p:CONFIG.personaje,lee:$("ventana").open?$("titulo").textContent.slice(0,24):""});
+setInterval(()=>{
+  if(!MP.listo) return;
+  const m=mpEstado();
+  if(MP.host) mpDifundir({t:"j",l:[m,...[...MP.otros.values()].map(o=>({id:o.id,x:o.tx,y:o.ty,paso:o.paso,p:o.p,lee:o.lee}))]});
+  else MP.conns.forEach(c=>mpEnviar(c,{t:"s",...m}));
+  const k=abiertos.join(); if(COMPARTIR_PROGRESO&&k!==MP.prog){ MP.prog=k; mpDifundir({t:"a",a:abiertos,n:mpNombre()}); }
+},100);
+function mpDecir(t){ t=t.trim().slice(0,60); if(!t||!MP.listo) return; MP.yo={bur:t,hasta:performance.now()+5000}; mpDifundir({t:"c",id:MP.id,n:mpNombre(),x:t}); }
+/* dibujo */
+function mpBurbuja(x,y,t){ g.font="bold 6px monospace"; g.textAlign="center"; const w=g.measureText(t).width+6; R(x-w/2-1,y-33,w+2,11,"#4a2d14"); R(x-w/2,y-32,w,9,"#fdf6e9"); g.fillStyle="#10263a"; g.fillText(t,x,y-25.5); }
+function mpPintar(o,t){
+  escala(o.x,o.y+6,1,()=>muneco(o.x,o.y,o.p,o.paso));
+  const n=o.p.nombre||""; g.font="bold 6px monospace"; g.textAlign="center"; g.lineWidth=2; g.strokeStyle="#fdf6e9"; g.strokeText(n,o.x,o.y-18); g.fillStyle="#10263a"; g.fillText(n,o.x,o.y-18);
+  if(o.bur&&t<o.hasta) mpBurbuja(o.x,o.y,o.bur); else if(o.lee) mpBurbuja(o.x,o.y,"📖 "+o.lee);
+}
+function dibujarOtros(mas){
+  const t=performance.now();
+  MP.otros.forEach(o=>{ const d=Math.hypot(o.tx-o.x,o.ty-o.y); if(d>60||d<.3){ o.x=o.tx; o.y=o.ty; } else { o.x+=(o.tx-o.x)*.35; o.y+=(o.ty-o.y)*.35; } mas(o.y+5,()=>mpPintar(o,t)); });
+  if(MP.yo&&t<MP.yo.hasta) mas(yo.y+5.1,()=>mpBurbuja(yo.x,yo.y,MP.yo.bur));
+}
+function minimapaOtros(m,X,Y){ m.fillStyle="#8d8f9c"; m.strokeStyle="#fff"; m.lineWidth=1; m.beginPath(); m.arc(X(CASA_PAPAS.puerta[0]),Y(CASA_PAPAS.puerta[1]),2.6,0,7); m.fill(); m.stroke(); MP.otros.forEach(o=>{ m.fillStyle="#ff6b81"; m.strokeStyle="#10263a"; m.beginPath(); m.arc(X(o.x),Y(o.y),2.8,0,7); m.fill(); m.stroke(); }); }
+/* interfaz */
+$("multi-btn").onclick=()=>{ mpUI(); $("mp-dlg").showModal(); };
+$("mp-cerrar").onclick=()=>$("mp-dlg").close();
+$("mp-dlg").addEventListener("keydown",e=>e.stopPropagation());
+$("mp-crear").onclick=()=>{ mpMsj("Creando la villa…"); mpCrear(); };
+$("mp-unir").onclick=()=>{ const c=$("mp-cod").value.toUpperCase().replace(/[^A-Z0-9]/g,""); if(c.length!==5) return mpMsj("El código tiene 5 letras o números."); mpMsj("Buscando la villa…"); mpUnir(c); };
+$("mp-copiar").onclick=()=>{ $("mp-link").select(); try{ navigator.clipboard.writeText($("mp-link").value); }catch(e){} mpMsj("Enlace copiado 💌"); };
+$("mp-salir").onclick=()=>{ mpLimpiar(); mpMsj("Saliste de la villa compartida."); };
+$("mp-chat").onsubmit=e=>{ e.preventDefault(); mpDecir($("mp-txt").value); $("mp-txt").value=""; $("mp-txt").blur(); };
+document.querySelectorAll(".mp-emo button").forEach(b=>b.onclick=()=>mpDecir(b.textContent));
+addEventListener("keydown",e=>{ if(e.key==="Enter"&&MP.listo&&!$("villa").hidden&&!$("ventana").open&&!$("mp-dlg").open&&$("intro").hidden&&e.target.tagName!=="INPUT"){ $("mp-txt").focus(); e.preventDefault(); } });
+addEventListener("pagehide",()=>{ try{ if(MP.peer) MP.peer.destroy(); }catch(e){} });
+/* ---------- Radio compartida ---------- */
+const RADIO={i:-1};
+function radioUI(){ const a=$("radio-audio"); $("r-play").textContent=a.paused?"▶":"⏸"; $("r-tit").textContent="🎵 "+(MUSICA[RADIO.i]?MUSICA[RADIO.i].titulo:"Radio"); }
+function radioAplicar(d){
+  const a=$("radio-audio"), n=MUSICA.length, i=(((d.i|0)%n)+n)%n, cambio=RADIO.i!==i;
+  if(cambio){ RADIO.i=i; a.src=MUSICA[i].archivo; }
+  const go=()=>{ try{ a.currentTime=+d.pos||0; }catch(e){} if(d.play) a.play().catch(()=>mpAviso("Toca ▶ para oír la música")); else a.pause(); radioUI(); };
+  if(cambio) a.addEventListener("loadedmetadata",go,{once:true}); else go();
+  if(d.n) mpAviso(d.play?`🎵 ${String(d.n).slice(0,14)} puso «${MUSICA[i].titulo}»`:`🎵 ${String(d.n).slice(0,14)} pausó la música`);
+  radioUI();
+}
+function radioMandar(o){ radioAplicar(o); mpDifundir({t:"m",...o,n:mpNombre()}); }
+if(MUSICA.length){
+  const a=$("radio-audio"); $("radio").hidden=false;
+  $("r-play").onclick=()=>radioMandar({i:Math.max(RADIO.i,0),play:RADIO.i<0||a.paused,pos:RADIO.i<0?0:a.currentTime});
+  $("r-sig").onclick=()=>radioMandar({i:RADIO.i+1,play:true,pos:0});
+  $("r-ant").onclick=()=>radioMandar({i:RADIO.i<=0?MUSICA.length-1:RADIO.i-1,play:true,pos:0});
+  $("r-mute").onclick=()=>{ a.muted=!a.muted; $("r-mute").textContent=a.muted?"🔇":"🔊"; };
+  a.onended=()=>radioAplicar({i:RADIO.i+1,play:true,pos:0});
+  a.onplay=a.onpause=radioUI;
+}
+/* ================= INVENTARIO Y ACTIVIDADES DE LAS ZONAS ================= */
+/* Los objetos se guardan en este navegador (camo_inv). Se pueden comer y regalar a quien esté en la villa. */
+let INV=[]; try{ INV=JSON.parse(localStorage.getItem("camo_inv"))||[]; }catch(e){}
+const invGuardar=()=>{ try{ localStorage.setItem("camo_inv",JSON.stringify(INV)); }catch(e){} };
+function invAgregar(it,q=1){
+  const x=INV.find(o=>o.k===it.k);
+  if(x) x.q+=q; else INV.push({k:String(it.k).slice(0,80),e:String(it.e).slice(0,8),n:String(it.n).slice(0,60),comida:!!it.comida,q});
+  invGuardar();
+}
+function invQuitar(k){ const i=INV.findIndex(o=>o.k===k); if(i<0) return; if(--INV[i].q<=0) INV.splice(i,1); invGuardar(); }
+function decir(t){ MP.yo={bur:t,hasta:performance.now()+4000}; if(MP.listo) mpDifundir({t:"c",id:MP.id,n:mpNombre(),x:t}); }
+function abrirMochila(){
+  const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="🎒 Mochila";
+  if(!INV.length) caja.append(el("p","Aún no tienes nada. Prepara algo en la Taquería 🌮"));
+  INV.forEach(it=>{
+    const fila=el("div",undefined,"tarjeta"); fila.append(el("strong",`${it.e} ${it.n} ×${it.q}`),el("br"));
+    if(it.comida){ const b=el("button","Comer"); b.onclick=()=>{ invQuitar(it.k); decir("😋 "+it.e); abrirMochila(); }; fila.append(b," "); }
+    if(MP.listo&&MP.otros.size){ const b=el("button","Regalar 🎁"); b.onclick=()=>{ mpDifundir({t:"g",n:mpNombre(),item:{k:it.k,e:it.e,n:it.n,comida:it.comida}}); invQuitar(it.k); mpAviso("Regalaste "+it.n+" 🎁"); abrirMochila(); }; fila.append(b); }
+    caja.append(fila);
+  });
+  if(!$("ventana").open) $("ventana").showModal();
+}
+$("mochila-btn").onclick=abrirMochila;
+const ACTIVIDADES={};
+/* Taquería (septiembre): taco libre, se guarda en la mochila */
+const TACO={rellenos:[["pastor","🍍","pastor"],["asada","🥩","carne asada"],["pollo","🍗","pollo"],["nopal","🌵","nopales"]],
+  extras:[["cebolla","🧅","cebolla"],["cilantro","🌿","cilantro"],["salsa","🌶️","salsa"],["limon","🍋","limón"],["queso","🧀","queso"]]};
+ACTIVIDADES[21]=(c,caja)=>{
+  const sel=new Set(), msj=el("p");
+  const grupo=(titulo,lista)=>{ const fila=el("div",undefined,"opciones"); caja.append(el("h3",titulo),fila);
+    lista.forEach(([id,e,n])=>{ const b=el("button",`${e} ${n}`); b.setAttribute("aria-pressed",false);
+      b.onclick=()=>{ sel.has(id)?sel.delete(id):sel.add(id); b.setAttribute("aria-pressed",sel.has(id)); }; fila.append(b); }); };
+  caja.append(el("hr")); grupo("Arma tu taco: relleno",TACO.rellenos); grupo("Extras",TACO.extras);
+  const hacer=el("button","🌮 Preparar y guardar");
+  hacer.onclick=()=>{
+    const r=TACO.rellenos.filter(x=>sel.has(x[0])), x=TACO.extras.filter(x=>sel.has(x[0]));
+    if(!r.length){ msj.textContent="Elige al menos un relleno 🙂"; return; }
+    const n="Taco de "+r.map(a=>a[2]).join(" y ")+(x.length?" con "+x.map(a=>a[2]).join(", "):"");
+    invAgregar({k:"taco:"+[...sel].sort().join("+"),e:"🌮",n,comida:true}); msj.textContent="Guardaste: "+n+" 🎒";
+  };
+  caja.append(hacer,msj);
+};
+{ const q=(new URLSearchParams(location.search).get("sala")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(q.length===5){ $("mp-cod").value=q; $("mp-dlg").showModal(); mpMsj("Entrando a la villa…"); mpUnir(q); } }
 </script>
 </body>
 </html>
