@@ -505,16 +505,33 @@ function casa({c,x,y},i){
   ()=>{ /* correos: oficina postal vintage */
     const E=(a,b,rx,ry,col)=>elipse(x+a,y+b,rx,ry,col), F=(pts,col)=>forma(pts.map(([a,b])=>[x+a,y+b]),col);
     const rojo="#a52a35", azul="#35537a", azulO="#243b57", crema="#f1e6cc", oro="#e8c474", piedra="#8d8078", oscuro="#3a3633";
+    /* perspectiva: techo de pizarra azul en banda "^"; el hastial de ladrillo sube hasta la cumbrera con el reloj */
+    const TOP=4, KK=.5, TT=7, top=a=>TOP+KK*Math.abs(a-24), bot=a=>top(a)+TT;
     /* pared de ladrillo y zócalo de piedra */
-    muro("#a8453c"); let j=0; for(let r=20;r<40;r+=2.5,j++){ P(4,r,40,.3,"#0003"); for(let a=4+(j%2?2.5:0);a<44;a+=5) P(a,r,.3,2.5,"#0003"); }
+    for(let a=4;a<44;a+=.5){ const b0=bot(a+.25)-.6; P(a,b0,.5,44-b0,"#a8453c"); if(a<5.5) P(a,b0,.5,44-b0,"#0003"); if(a>=42.5) P(a,b0,.5,44-b0,"#0002"); }
+    let j=0; for(let r=15.5;r<40;r+=2.5,j++){ P(4,r,40,.3,"#0003"); for(let a=4+(j%2?2.5:0);a<44;a+=5) P(a,r,.3,2.5,"#0003"); }
     P(4,40,40,4,piedra); P(4,40,40,.8,crema); for(let a=4;a<44;a+=6) P(a,40.8,.3,3.2,"#0004");
-    /* franja azul con estampillas y cornisa con dentículos */
-    plano(azul,13); [[4,"#a52a35"],[7.4,"#e8c474"],[10.8,"#8fb59a"],[36,"#8fb0c8"],[39.4,"#a52a35"],[42.8,"#e8c474"]].forEach(([a,c])=>{ P(a,13.3,3,3.1,crema); P(a+.5,13.8,2,2.1,c); });
-    P(2,16.6,44,.5,oro); P(2,17,44,1.6,crema); for(let a=3;a<45;a+=3) P(a,18.6,1.5,1.2,crema);
-    /* frontón con reloj y bandera */
-    F([[12.2,13.2],[24,3.7],[35.8,13.2]],crema); F([[13.6,13.2],[24,5.2],[34.4,13.2]],azul); F([[22.3,5.6],[24,3.9],[25.7,5.6]],nieve);
-    E(24,10.3,4.2,4.2,oscuro); E(24,10.3,3.6,3.6,crema); P(23.8,8,.5,2.6,oscuro); P(24,10.1,2,.5,oscuro);
-    P(23.9,7.2,.4,.6,oscuro); P(27.1,10.1,.6,.4,oscuro); P(23.9,13.3,.4,.6,oscuro); P(20.9,10.1,.6,.4,oscuro);
+    /* techo de pizarra azul: tejas en columnas que corren hacia el frente */
+    const slL=mezcla(azul,"#ffffff",.14), slR=mezcla(azul,"#000000",.2), slD=mezcla(azul,"#0a1220",.55);
+    for(let a=2;a<46;a+=.5){ const t=top(a+.25), bb=bot(a+.25), izq=a<24, u=izq?a-2:45.5-a, cr=Math.floor(u/3), w=u%3;
+      let body=izq?slL:slR; if(cr%2) body=mezcla(body,"#000000",.08);
+      P(a,t,.5,bb-t,w<.5?mezcla(body,"#0a1220",.4):body);
+      for(let yy=t+((cr*1.1)%2.4); yy<bb-.3; yy+=2.4) P(a,yy,.5,.35,mezcla(body,"#0a1220",.35)); }
+    /* cumbrera crema */
+    for(let a=23;a<25.2;a+=.5){ const t=top(a+.25); P(a,t,.5,bot(a+.25)-t,a<24?crema:a<24.6?mezcla(crema,"#c9b99a",.5):"#c9b99a"); }
+    /* alero crema con dentículos y su sombra sobre la pared */
+    for(let a=2;a<46;a+=.5){ const bb=bot(a+.25); P(a,bb,.5,.8,crema); P(a,bb+.8,.5,.5,"#c9b99a"); }
+    for(let a=2.5;a<45.5;a+=1.5) P(a,bot(a)+1.3,.8,.9,crema);
+    g.globalAlpha=.22; for(let a=4;a<44;a+=.5) P(a,bot(a+.25)+2.2,.5,1.4,"#000"); g.globalAlpha=1;
+    /* nieve sobre las dos aguas y la cumbrera */
+    for(let a=2;a<46;a+=.5){ const t=top(a+.25); P(a,t,.5,.8+((a*7)%3)*.3,nieve); }
+    P(22.4,top(24)-.3,3.2,1.2,nieve);
+    /* bandera en la cumbrera */
+    P(24,-3.5,.5,8,oscuro); F([[24.5,-3.5],[28.5,-2.3],[24.5,-1]],rojo);
+    /* reloj en el hastial y estampillas a los lados */
+    E(24,16.9,3.5,3.5,oscuro); E(24,16.9,3,3,crema); P(23.8,14.6,.5,2.5,oscuro); P(24,16.7,1.8,.5,oscuro);
+    P(23.9,13.9,.4,.6,oscuro); P(27,16.7,.6,.4,oscuro); P(23.9,19.6,.4,.6,oscuro); P(20.9,16.7,.6,.4,oscuro);
+    [[16,"#a52a35"],[29,"#e8c474"]].forEach(([a,c])=>{ P(a,17.4,3,3.1,crema); P(a+.5,17.9,2,2.1,c); });
     /* letrero azul con letras doradas y sobrecitos */
     cartel(9,21.2,30,6.5,azulO); g.fillStyle=oro; g.font="bold 4.8px monospace"; g.textAlign="center"; g.fillText("CORREOS",x+24,y+26.2);
     [10.4,34.6].forEach(a=>{ P(a,23.6,3.4,2.3,crema); F([[a,23.6],[a+1.7,25.1],[a+3.4,23.6]],"#c9a56a"); });
@@ -665,17 +682,33 @@ function casa({c,x,y},i){
     ventana(7,30,13,8); P(5,38,18,3,"#3a3633"); P(5,38,18,.8,"#e0c07a"); puerta(29,"#3a3633"); for(let k=0;k<14;k++)P(3+k*3,28,2,2,["#3a3633","#fdf6e9"][k%2]); },
   ()=>{ /* casa de té: cottage inglés con vigas de madera */
     const yeso="#f1e6cc", viga="#4a2d14", pizarra="#5b6b78", verde="#2f5a44", blanco="#fdf6e9", hierro="#2b333d";
+    /* perspectiva: el techo es una banda en "^" de grosor constante y el hastial sube hasta la cumbrera */
+    const TOP=9, KK=.62, TT=9.5, top=a=>TOP+KK*Math.abs(a-24), bot=a=>top(a)+TT;
     /* paredes de yeso con zócalo de piedra */
-    P(6,22,36,22,yeso); P(6,22,1.2,22,"#0002"); P(40.8,22,1.2,22,"#0003");
+    for(let a=6;a<42;a+=.5){ const b0=bot(a+.25)-.6; P(a,b0,.5,44-b0,yeso); }
+    P(6,30,1.2,14,"#0002"); P(40.8,30,1.2,14,"#0003");
     P(6,41,36,3,"#8d8078"); for(let a=6;a<42;a+=4){ P(a,41,.4,3,"#0004"); P(a+2,42.5,.4,1.5,"#0004"); } P(6,40.6,36,.5,nieve);
-    /* vigas: esquinas, columnas junto a la puerta, travesaños */
-    P(6,22,36,2,viga); P(6,28,36,1.1,viga);
-    [[6,1.2],[16.4,1.2],[30.4,1.2],[40.8,1.2]].forEach(([a,w])=>P(a,22,w,22,viga));
-    trazo([[7.6,28],[16.2,24.5]],1,viga); trazo([[40.4,28],[31.8,24.5]],1,viga); trazo([[17.8,24.5],[24,28],[30.2,24.5]],1,viga);
-    /* techo de pizarra a dos aguas */
-    techo(pizarra,9,13,14,48);
-    P(17,12,14,.5,"#0003"); P(21,15,3,1,nieve); P(32,17,4,1,nieve); P(10,19,3,.8,nieve);
-    P(6,21.6,36,.6,nieve);
+    /* vigas: esquinas, columnas junto a la puerta, travesaño y tornapuntas hacia la ventana redonda */
+    [[6,1.2],[16.4,1.2],[30.4,1.2],[40.8,1.2]].forEach(([a,w])=>{ const b0=bot(a+.6); P(a,b0,w,44-b0,viga); });
+    P(6,27.4,36,1.1,viga);
+    trazo([[17,27.2],[21.4,23.8]],1,viga); trazo([[31,27.2],[26.6,23.8]],1,viga);
+    /* ventana redonda del hastial */
+    elipse(24,23.3,3.6,3.6,viga); elipse(24,23.3,3,3,blanco); elipse(24,23.3,2.4,2.4,luz); if(on) elipse(23.3,22.5,.9,.9,"#fff1b8");
+    P(23.7,20.9,.6,4.8,blanco); P(21.6,23,4.8,.6,blanco);
+    /* techo de pizarra a dos aguas: tejas en columnas que corren hacia el frente */
+    const pzL=mezcla(pizarra,"#ffffff",.12), pzR=mezcla(pizarra,"#000000",.2), pzD=mezcla(pizarra,"#10151c",.55);
+    for(let a=3;a<45;a+=.5){ const t=top(a+.25), bb=bot(a+.25), izq=a<24, u=izq?a-3:44.5-a, cr=Math.floor(u/3), w=u%3;
+      let body=izq?pzL:pzR; if(cr%2) body=mezcla(body,"#000000",.08);
+      P(a,t,.5,bb-t,w<.5?mezcla(body,"#10151c",.4):body);
+      for(let yy=t+((cr*1.1)%2.4); yy<bb-.3; yy+=2.4) P(a,yy,.5,.35,mezcla(body,"#10151c",.35)); }
+    /* cumbrera */
+    for(let a=23;a<25.2;a+=.5){ const t=top(a+.25); P(a,t,.5,bot(a+.25)-t,a<24?mezcla(pizarra,"#ffffff",.32):a<24.6?mezcla(pizarra,"#ffffff",.1):pzD); }
+    /* canto del alero y su sombra sobre la pared */
+    for(let a=3;a<45;a+=.5){ const bb=bot(a+.25); P(a,bb,.5,.5,mezcla(pizarra,"#ffffff",.35)); P(a,bb+.5,.5,.9,pzD); }
+    g.globalAlpha=.22; for(let a=6;a<42;a+=.5) P(a,bot(a+.25)+1.4,.5,1.4,"#000"); g.globalAlpha=1;
+    /* nieve sobre las dos aguas y la cumbrera */
+    for(let a=3;a<45;a+=.5){ const t=top(a+.25); P(a,t,.5,.9+((a*7)%3)*.3,nieve); }
+    P(22.4,top(24)-.3,3.2,1.6,nieve);
     /* ventanas de guillotina con contraventanas y jardinera de geranios */
     const guillotina=(a,b,w,h)=>{
       P(a-2.9,b-.8,1.5,h+1.6,verde); P(a+w+1.4,b-.8,1.5,h+1.6,verde);
@@ -683,7 +716,7 @@ function casa({c,x,y},i){
       P(a+w/2-.3,b,.6,h,blanco); P(a,b+h/2-.3,w,.6,blanco);
       P(a-1.4,b+h+.8,w+2.8,.7,nieve);
       P(a-1,b+h+1.4,w+2,1.8,"#7a4a2a"); for(let k=0;k<w;k+=2){ P(a+.2+k,b+h+.4,1.4,1.4,k%4?"#d6303f":"#ff7a9a"); P(a+.2+k,b+h+1.6,1.4,.6,"#2f6b4f"); } };
-    guillotina(8.5,29,6,8); guillotina(33.5,29,6,8);
+    guillotina(8.5,31,6,7); guillotina(33.5,31,6,7);
     /* puerta verde con aldaba, buzón y corona */
     puerta(19,verde,10,15);
     P(20.4,30.4,3,4.4,"#245c45"); P(24.6,30.4,3,4.4,"#245c45"); P(20.4,36,7.2,4.4,"#245c45");
@@ -692,22 +725,25 @@ function casa({c,x,y},i){
     P(17.5,27.2,13,.8,blanco);
     P(17,43.4,14,1.6,"#a8a39a"); P(17,43,14,.8,nieve); P(21,44.6,6,1,"#8e3f5b");
     /* taza gigante de remate con vapor */
+    g.save(); g.translate(0,1.8);
     P(20,1,10,7,blanco); P(30,3,2.5,3,blanco); P(19,8,12,1,"#c28a55"); P(21,2.4,8,.7,"#e8dcc0"); P(22,3.6,6,.6,"#a8d19a");
-    [22,26].forEach(a=>{P(a,-3,1,2,"#fff"); P(a+1,-1.5,1,1.5,"#fff");}); P(24,-4.5,1,1.6,"#fff");
+    [22,26].forEach(a=>{P(a,-3,1,2,"#fff"); P(a+1,-1.5,1,1.5,"#fff");}); P(24,-4.5,1,1.6,"#fff"); g.restore();
     /* farol de hierro en la pared y letrero colgante con tetera */
-    P(5,30.4,1.2,.5,hierro); P(2.4,29,3.2,.7,hierro); P(2.4,29.7,3.2,3,on?"#ffd866":"#66707f"); P(2.4,32.7,3.2,.7,hierro);
+    P(3.8,32.4,.4,1,hierro); P(2.4,33.4,3.2,.7,hierro); P(2.4,34.1,3.2,2.6,on?"#ffd866":"#66707f"); P(2.4,36.7,3.2,.7,hierro);
+    g.save(); g.translate(0,8.2);
     P(41.5,25.4,7,.6,hierro); P(44.4,26,.4,2,hierro); P(47,26,.4,2,hierro);
     P(42.6,27.6,5.8,5.8,viga); P(43,28,5,5,blanco);
-    P(44,30.4,2.6,1.9,"#c8232f"); P(44.6,29.8,1.4,.7,"#c8232f"); P(46.6,30.6,.9,.5,"#c8232f"); P(43.6,30.6,.5,1,"#c8232f"); P(45,29.4,.4,.5,"#c8232f");
+    P(44,30.4,2.6,1.9,"#c8232f"); P(44.6,29.8,1.4,.7,"#c8232f"); P(46.6,30.6,.9,.5,"#c8232f"); P(43.6,30.6,.5,1,"#c8232f"); P(45,29.4,.4,.5,"#c8232f"); g.restore();
     /* rosas trepadoras en la esquina */
     for(let k=0;k<5;k++){ P(40.2+(k%2)*.6,32+k*1.9,1.6,1.6,"#2f6b4f"); if(k%2===0) P(40.6,32.4+k*1.9,.9,.9,"#ff7a9a"); }
     /* pizarra con el menú de tés */
-    P(1,35,7,9,madera); P(2,36,5,7,"#2b3a33"); P(3,37.2,3,.5,"#fff"); P(3,38.6,2.4,.5,"#fff"); P(3,40,3.4,.5,"#fff"); P(3.6,41.4,1.4,1.2,"#ff7a9a"); P(1,43.5,2,1,madera); P(6,43.5,2,1,madera);
+    P(1,38.4,7,5.6,madera); P(2,39.4,5,3.6,"#2b3a33"); P(3,40,3,.5,"#fff"); P(3,41,2.4,.5,"#fff"); P(3.6,41.9,1.4,.9,"#ff7a9a"); P(1,43.5,2,1,madera); P(6,43.5,2,1,madera);
     /* banquita con tetera y tacitas, arbustito nevado */
+    g.save(); g.translate(6,0);
     P(43,39,8,1.6,"#8a5a2b"); P(43,38.6,8,.5,nieve); P(44,40.6,1,3.4,"#4a2d14"); P(49,40.6,1,3.4,"#4a2d14");
     P(44.4,35,3.6,3.6,"#c8232f"); P(44.4,34.6,3.6,.8,"#fff"); P(43.4,36,1,1.4,"#c8232f"); P(48,36,1.6,.8,"#c8232f"); P(45.6,34,1.2,.8,"#e8c474");
     P(49.4,37,1.6,1.6,blanco); P(50.8,37.4,.6,.8,blanco);
-    elipse(46,43.6,3.2,1.8,"#2f6b4f"); elipse(46,43,2.4,1,"#fff"); P(45,42.4,1,1,"#e0457b"); },
+    elipse(46,43.6,3.2,1.8,"#2f6b4f"); elipse(46,43,2.4,1,"#fff"); P(45,42.4,1,1,"#e0457b"); g.restore(); },
   
 ()=>{ /* rueda de la fortuna */ const cx=x+19, cy=y+19, r=16.5, t=performance.now(), giro=t/3500, parpadeo=Math.floor(t/400);
     const linea=(a,b,c,d,ancho,col)=>{ g.strokeStyle=col; g.lineWidth=ancho; g.beginPath(); g.moveTo(a,b); g.lineTo(c,d); g.stroke(); };
@@ -1042,7 +1078,6 @@ function fondo(){
   R(cx+cw/2-2,cy+ch/2-2,4,4,"#fff");
   cerca(cx-5,cy-3,cw+10,ch+8,SITIOS[5].puerta);
   /* cercas, jardines y detalles */
-  cerca(80,410,70,62,[114,480]);
   flores(46,512,6); flores(108,440,4); flores(108,452,4); flores(-70,258,5); flores(20,250,5); flores(-20,512,4); flores(196,492,3); flores(300,104,3); flores(420,104,3); flores(312,452,3); flores(250,498,3);
   /* huellas */
   [[180,190,6,14],[560,200,9,8],[110,330,3,11],[680,200,-6,6]].forEach(([x,y,dx,dy])=>{ for(let i=0;i<9;i++){ R(x+i*dx+(i%2)*3,y+i*dy/2,2,3,"#aec6de"); } });
@@ -1370,96 +1405,127 @@ function contornoSel(q,W,H,k=.5){
     for(let c=0;c<3;c++) out[i*4+c]=Math.round(d[v*4+c]*(1-k)+dk[c]*k); out[i*4+3]=255; }
   im.data.set(out); q.putImageData(im,0,0);
 }
-function cabanaSprite(col,sem){
-  const clave="cab3"+col+sem; let c=CAB_C.get(clave); if(c) return c;
-  const W=120,H=114,OY=3; c=document.createElement("canvas"); c.width=W; c.height=H; const q=c.getContext("2d");
+function cabanaSprite(col,sem,extra,enc){
+  const clave="cab4"+col+sem+(extra?"X"+(enc?1:0):""); let c=CAB_C.get(clave); if(c) return c;
+  const W=extra?150:120,H=124,OY=2; c=document.createElement("canvas"); c.width=W; c.height=H; const q=c.getContext("2d");
   let s=(sem+3)*9301+17; const az=()=>(s=(s*16807)%2147483647)/2147483647;
   const hs=(a,b)=>{ const v=Math.sin(a*12.9898+b*78.233+sem*3.7)*43758.5453; return v-Math.floor(v); };
   const P=(x,y,w,h,f)=>{ q.fillStyle=f; q.fillRect(Math.round(x),Math.round(y)+OY,w,h); };
   const A=(x,y,w,h,f,a)=>{ q.globalAlpha=a; P(x,y,w,h,f); q.globalAlpha=1; };
   const [mM,mO,mH,mD,mL]=[["#dc9334","#c47a24","#9a5a18","#6a380c","#f2b45c"],["#d69a48","#bb8038","#92581e","#663812","#ecba78"],["#cb7b2c","#ae6220","#86470f","#5a2e08","#e3993f"]][sem%3];
   const post=["#4c9a54","#c0483f","#4a78b0"][Math.floor(sem/3)%3], postO=mezcla(post,"#000000",.38), postL=mezcla(post,"#ffffff",.28);
-  const base=mezcla(col,"#ee5a22",.68), rL=mezcla(base,"#000000",.58), rH=mezcla(base,"#000000",.36), rO=mezcla(base,"#000000",.16), rC=mezcla(base,"#ffffff",.16), rLz=mezcla(base,"#ffffff",.34);
+  const rb=mezcla(col,"#ee5a22",.68), rO=mezcla(rb,"#000000",.16), rC=mezcla(rb,"#ffffff",.16), rLz=mezcla(rb,"#ffffff",.34), rD=mezcla(rb,"#3a0f08",.5), rDD=mezcla(rb,"#1a0604",.72);
   const NV="#f4fbff", NV2="#cfe3f3", CRE="#f0e6d0", CRE2="#c9b99a";
-  const ho=y=>2+(y-8), hi=y=>Math.max(0,ho(y)-16);
+  /* Perspectiva: el techo es una banda en "^" de grosor constante (la profundidad de la casa vista desde arriba);
+     abajo del borde frontal queda el hastial de tablones, con la ventana redonda justo bajo la cumbrera */
+  const CX=60, K=.85, TOP=6, T=34, top=x=>TOP+K*Math.abs(x+.5-CX), bot=x=>top(x)+T;
+  const enPared=(x,y)=>x>=15&&x<105&&y>=Math.floor(bot(x))+4&&y<98;
 
-  /* ---- tablones verticales (pared y frontón) ---- */
-  const mad=(x,y)=>{ const p=Math.floor((x-25)/5), u=((x-25)%5+5)%5, t=hs(p,7), b=t<.3?mO:t>.75?mezcla(mM,"#ffffff",.13):mM;
-    if(u===0) return mH; if(Math.abs(y-(40+Math.floor(hs(p,3)*40)))<1&&u>0) return mH;
+  /* ---- tablones verticales del hastial ---- */
+  const mad=(x,y)=>{ const p=Math.floor((x-15)/5), u=((x-15)%5+5)%5, t=hs(p,7), b=t<.3?mO:t>.75?mezcla(mM,"#ffffff",.13):mM;
+    if(u===0) return mH; if(Math.abs(y-(50+Math.floor(hs(p,3)*40)))<1&&u>0) return mH;
     return u===1?mezcla(b,"#ffffff",.2):u===4?mezcla(b,"#000000",.1):b; };
-  const enGable=(x,y)=>y>=20&&y<59&&Math.abs(x+.5-60)<=ho(y), enPared=(x,y)=>y>=59&&y<88&&x>=25&&x<95;
-  for(let y=20;y<88;y++) for(let x=10;x<110;x++) if(enGable(x,y)||enPared(x,y)) P(x,y,1,1,mad(x,y));
-  for(let p=-4;p<19;p++) for(let n=0;n<3;n++){ const gx=25+p*5+1+Math.floor(az()*3), gy=24+Math.floor(az()*58), len=3+Math.floor(az()*5);
-    if(!(enGable(gx,gy)||enPared(gx,gy))||!(enGable(gx,gy+len)||enPared(gx,gy+len))) continue; P(gx,gy,1,len,n?mezcla(mM,"#000000",.2):mezcla(mM,"#ffffff",.22)); }
+  for(let x=15;x<105;x++) for(let y=Math.floor(bot(x))+4;y<98;y++) P(x,y,1,1,mad(x,y));
+  for(let p=-3;p<19;p++) for(let n=0;n<3;n++){ const gx=15+p*5+1+Math.floor(az()*3), gy=40+Math.floor(az()*55), len=3+Math.floor(az()*5);
+    if(!enPared(gx,gy)||!enPared(gx,gy+len)) continue; P(gx,gy,1,len,n?mezcla(mM,"#000000",.2):mezcla(mM,"#ffffff",.22)); }
   /* esquineros */
-  [21,95].forEach(a=>{ P(a,59,4,29,mO); P(a,59,1,29,mM); P(a+3,59,1,29,mH); });
-  /* sombra del alero */
-  for(let r=0;r<7;r++) A(25,59+r,70,1,"#2a1608",.34*(1-r/7));
-  /* viga */
-  P(20,56,80,3,mD); P(20,56,80,1,mM); P(20,58,80,1,"#3d2410");
+  [13,102].forEach(a=>{ const y0=Math.floor(bot(a<60?a+3:a))+3; P(a,y0,3,98-y0,mO); P(a,y0,1,98-y0,mM); P(a+2,y0,1,98-y0,mH); });
+  /* sombra del alero sobre la pared */
+  for(let x=15;x<105;x++){ const yb=Math.floor(bot(x))+4; for(let r=0;r<7;r++) A(x,yb+r,1,1,"#2a1608",.34*(1-r/7)); }
+  /* zócalo de piedra */
+  for(let r=0;r<2;r++) for(let a=15-(r%2)*3;a<105;a+=6){ const x0=Math.max(14,a), w=Math.min(6,105-x0), t=hs(a,r+3), cc=t<.33?"#8f867e":t<.66?"#a39a91":"#b3aaa0";
+    P(x0,98+r*3,w,3,cc); P(x0,98+r*3,w,1,mezcla(cc,"#ffffff",.25)); P(x0,100+r*3,w,1,"#5a524c"); P(x0,98+r*3,1,3,"#5a524c"); }
 
-  /* ---- zócalo de piedra ---- */
-  for(let r=0;r<2;r++) for(let a=21-(r%2)*3;a<99;a+=6){ const x0=Math.max(21,a), w=Math.min(6,99-x0), t=hs(a,r+3), cc=t<.33?"#8f867e":t<.66?"#a39a91":"#b3aaa0";
-    P(x0,88+r*3,w,3,cc); P(x0,88+r*3,w,1,mezcla(cc,"#ffffff",.25)); P(x0,90+r*3,w,1,"#5a524c"); P(x0,88+r*3,1,3,"#5a524c"); }
+  /* ---- techo de tejas: dos aguas con las tejas en columnas que corren hacia el frente ---- */
+  for(let x=12;x<108;x++){ const t=top(x), y0=Math.ceil(t), y1=Math.floor(bot(x)), izq=x<60, u=izq?x-12:107-x, cr=Math.floor(u/6), w=u%6;
+    for(let y=y0;y<=y1;y++){ const yy=y-t, j=Math.floor(yy+cr*3)%9;
+      let body=[rO,rb,rC][Math.floor(hs(cr,izq?3:4)*3)]; if(!izq) body=mezcla(body,"#000000",.16);
+      let cc=body; if(w===0) cc=mezcla(body,"#3a0f08",.4); else if(w===1) cc=mezcla(body,"#ffffff",.14);
+      if(j===0&&w>0) cc=mezcla(body,"#3a0f08",.32); else if(j===1&&w>1) cc=mezcla(body,"#ffffff",.1);
+      if(x<14||x>105) cc=mezcla(cc,"#3a0f08",.25);
+      P(x,y,1,1,cc); } }
+  /* cumbrera: lomo que baja del pico hasta el borde frontal */
+  for(let x=57;x<63;x++){ const cc=[rLz,rC,rb,rb,rO,rD][x-57]; for(let y=Math.ceil(top(x));y<=Math.floor(bot(x));y++) P(x,y,1,1,(y%6===0&&x>57)?mezcla(cc,"#3a0f08",.35):cc); }
+  /* canto frontal grueso del alero (hace de borde de la banda) */
+  for(let x=12;x<108;x++){ const yb=Math.floor(bot(x))+1; P(x,yb,1,1,mezcla(rb,"#ffffff",.3)); P(x,yb+1,1,2,rD); P(x,yb+3,1,1,rDD); }
+  /* nieve sobre las dos aguas y el pico */
+  for(let x=12;x<108;x++){ const y0=Math.ceil(top(x)), d=(x>=56&&x<=63)?6:2+Math.floor(hs(x>>1,2)*3); for(let y=y0;y<=y0+d;y++) P(x,y,1,1,y===y0+d?NV2:NV); }
 
-  /* ---- ventanas: marco crema, cristal azul, postigos de color ---- */
+  /* ---- ventana redonda del hastial ---- */
+  for(let y=-9;y<=9;y++) for(let x=-9;x<=9;x++){ const d=Math.hypot(x,y); if(d>8.4) continue;
+    if(d>6.2) P(60+x,58+y,1,1,(x+y<-2)?mL:(x+y>4?mH:mM)); else P(60+x,58+y,1,1,mezcla("#a8d6ee","#6f9cc0",(y+6)/12)); }
+  P(59,52,2,13,mD); P(54,57,13,2,mD); P(55,53,2,1,"#ffffff"); P(54,54,1,2,"#ffffff");
+  for(let y=-10;y<=10;y++) for(let x=-10;x<=10;x++){ const d=Math.hypot(x,y); if(d>8.4&&d<=9.4) P(60+x,58+y,1,1,mD); }
+
+  /* ---- ventanas con postigos ---- */
   const ventana=a=>{
-    [[a-4,0],[a+9,1]].forEach(([b])=>{ P(b,65,3,15,post); P(b,65,1,15,postL); P(b+2,65,1,15,postO); for(let k=67;k<79;k+=3) P(b+1,k,2,1,postO); P(b,65,3,1,postL); P(b,79,3,1,postO); });
-    P(a-1,64,10,17,CRE); P(a-1,64,10,1,"#fff"); P(a-1,80,10,1,CRE2);
-    for(let y=65;y<79;y++) P(a,y,8,1,mezcla("#a8d6ee","#6f9cc0",(y-65)/13));
-    P(a+3,65,2,14,CRE); P(a,71,8,2,CRE); P(a+1,66,1,4,"#ffffffcc"); P(a+5,74,1,3,"#ffffff77");
-    P(a-2,81,12,2,mL); P(a-2,81,12,1,mezcla(mL,"#ffffff",.3)); P(a-2,82,12,1,mH); P(a-2,80,12,1,NV); };
-  ventana(34); ventana(78);
+    [a-4,a+9].forEach(b=>{ P(b,78,3,15,post); P(b,78,1,15,postL); P(b+2,78,1,15,postO); for(let k=80;k<92;k+=3) P(b+1,k,2,1,postO); P(b,78,3,1,postL); P(b,92,3,1,postO); });
+    P(a-1,77,10,17,CRE); P(a-1,77,10,1,"#ffffff"); P(a-1,93,10,1,CRE2);
+    for(let y=78;y<92;y++) P(a,y,8,1,mezcla("#a8d6ee","#6f9cc0",(y-78)/13));
+    P(a+3,78,2,14,CRE); P(a,84,8,2,CRE); P(a+1,79,1,4,"#ffffffcc"); P(a+5,87,1,3,"#ffffff77");
+    P(a-2,94,12,2,mL); P(a-2,94,12,1,mezcla(mL,"#ffffff",.3)); P(a-2,95,12,1,mH); P(a-2,93,12,1,NV); };
+  ventana(26); ventana(86);
 
-  /* ---- puerta con ventanita ---- */
-  P(50,62,20,32,mD); P(49,60,22,3,mO); P(49,60,22,1,mL); P(50,62,20,1,mH);
-  for(let x=53;x<67;x++) for(let y=65;y<94;y++){ const u=(x-53)%5, cc=u===0?"#4a2a12":u===1?"#a8662f":u===4?"#6e3d1a":"#8a5026"; P(x,y,1,1,cc); }
-  P(56,68,8,11,mD); for(let y=69;y<78;y++) P(57,y,6,1,mezcla("#a8d6ee","#6f9cc0",(y-69)/8)); P(59,69,2,9,mD); P(57,73,6,1,mD); P(57,69,1,3,"#ffffffcc");
-  P(56,79,8,1,mH); P(63,83,2,2,"#f4c542"); P(63,83,1,1,"#fff3a0");
-  P(52,94,16,3,"#7d1f28"); P(52,94,16,1,"#c8434e"); P(54,96,12,1,"#e8c474");
+  /* ---- puerta con ventanita y marco ---- */
+  P(50,74,20,30,mD); P(49,72,22,3,mO); P(49,72,22,1,mL); P(50,74,20,1,mH);
+  for(let x=53;x<67;x++) for(let y=77;y<103;y++){ const u=(x-53)%5, cc=u===0?"#4a2a12":u===1?"#a8662f":u===4?"#6e3d1a":"#8a5026"; P(x,y,1,1,cc); }
+  P(56,79,8,11,mD); for(let y=80;y<89;y++) P(57,y,6,1,mezcla("#a8d6ee","#6f9cc0",(y-80)/8)); P(59,80,2,9,mD); P(57,84,6,1,mD); P(57,80,1,3,"#ffffffcc");
+  P(56,91,8,1,mH); P(64,92,2,2,"#f4c542"); P(64,92,1,1,"#fff3a0");
 
   /* ---- porche y escalones ---- */
-  for(let r=0;r<2;r++){ for(let x=16;x<104;x++) P(x,93+r*3,1,2,((Math.floor((x+r*11)/22)+r)%2)?mM:mO); P(16,93+r*3,88,1,mL); P(16,95+r*3,88,1,mH);
-    for(let a=16+((r*13)%22);a<104;a+=22) P(a,93+r*3,1,3,mD); }
-  P(16,99,88,3,mD); P(16,99,88,1,mM); P(16,101,88,1,"#3d2410");
-  P(47,102,26,3,mO); P(47,102,26,1,mL); P(47,104,26,1,mH); P(50,105,20,3,mM); P(50,105,20,1,mL); P(50,107,20,1,mH);
-  P(16,93,5,1,NV); P(98,93,6,1,NV);
+  P(22,104,76,1,mL); for(let x=22;x<98;x++) P(x,105,1,3,(Math.floor(x/12)%2)?mM:mO); P(22,108,76,1,mH); P(22,109,76,2,mD); P(22,109,76,1,mM);
+  P(52,105,16,2,"#7d1f28"); P(52,105,16,1,"#c8434e"); P(22,104,5,1,NV); P(93,104,5,1,NV);
+  P(47,111,26,2,mO); P(47,111,26,1,mL); P(50,113,20,2,mM); P(50,113,20,1,mL); P(50,115,20,1,mH);
 
-  /* ---- ventana redonda del frontón ---- */
-  for(let y=-9;y<=9;y++) for(let x=-9;x<=9;x++){ const d=Math.hypot(x,y); if(d>8.4) continue;
-    if(d>6.2) P(60+x,38+y,1,1,(x+y<-2)?mL:(x+y>4?mH:mM)); else P(60+x,38+y,1,1,mezcla("#a8d6ee","#6f9cc0",(y+6)/12)); }
-  P(59,32,2,13,mD); P(54,37,13,2,mD); P(55,33,2,1,"#fff"); P(54,34,1,2,"#fff");
-  for(let y=-10;y<=10;y++) for(let x=-10;x<=10;x++){ const d=Math.hypot(x,y); if(d>8.4&&d<=9.4) P(60+x,38+y,1,1,mD); }
-
-  /* ---- techo de tejas ---- */
-  for(let y=8;y<56;y++){ const hy=ho(y), hy2=hi(y), x0=Math.ceil(60-hy), x1=Math.floor(60+hy-.01);
-    for(let x=x0;x<=x1;x++){ const d=Math.abs(x+.5-60); if(d<=hy2) continue;
-      const izq=x<60, yy=y-8, r=Math.floor(yy/7), v=((yy%7)+7)%7, xs=x+(r%2)*5, sid=Math.floor(xs/10), u=((xs%10)+10)%10;
-      const k=Math.floor(hs(sid,r)*3), body=izq?[rO,base,rC][k]:[rH,rO,base][k]; let cc;
-      if(y<12) cc=v<2?rLz:base; else if(v===0) cc=mezcla(body,"#ffffff",.32); else if(v<4) cc=body; else if(v===4) cc=mezcla(body,"#000000",.1); else if(v===5) cc=mezcla(body,"#3a0f08",.38); else cc=mezcla(body,"#3a0f08",.6);
-      if(v>=5&&(u<2||u>7)) cc=mezcla(body,"#3a0f08",.6); if(u===0&&v<5&&y>=12) cc=mezcla(body,"#3a0f08",.3);
-      P(x,y,1,1,cc); }
-    if(y>=12){ P(x0,y,2,1,rLz); P(x1-1,y,2,1,rC); } }
-  for(let y=20;y<56;y++){ const x0=Math.ceil(60-hi(y)), x1=Math.floor(60+hi(y)-.01); A(x0,y,3,1,"#2a1608",.38); A(x1-2,y,3,1,"#2a1608",.38); }
-  P(10,56,100,3,mD); P(10,56,100,1,mM); P(10,58,100,1,"#3d2410");
-
-  /* ---- nieve ligera: cumbrera y bordes del alero ---- */
-  for(let x=48;x<72;x++){ const lim=11+Math.floor(hs(x>>1,2)*3); for(let y=8;y<=lim;y++){ if(Math.abs(x+.5-60)>ho(y)) continue; P(x,y,1,1,y>lim-1?NV2:NV); } }
-  [[10,26],[94,110]].forEach(([a,b])=>{ for(let x=a;x<b;x++){ const d=2+Math.floor(hs(x>>1,1)*2); P(x,56-d,1,d,NV); P(x,55,1,1,NV2); } });
-
-  /* ---- chimenea pequeña de piedra ---- */
-  for(let x=80;x<88;x++){ const yb=x-44; for(let y=15;y<yb;y++){ const r=Math.floor((y-15)/4), v=(y-15)%4, off=(r%2)*3, u=((x-80+off)%6+6)%6, sid=Math.floor((x-80+off)/6);
-      const t=hs(sid,r+20), pc=t<.33?"#7f8794":t<.66?"#98a0ac":"#adb4bf"; let cc=(v===0||u===0)?"#4f545e":pc; if(x>=86) cc=mezcla(cc,"#000000",.28); P(x,y,1,1,cc); }
+  /* ---- chimenea de piedra sobre el agua derecha ---- */
+  for(let x=84;x<94;x++){ const yb=Math.floor(top(x))+17; for(let y=10;y<yb;y++){ const r=Math.floor((y-10)/4), v=(y-10)%4, off=(r%2)*3, u=((x-84+off)%6+6)%6, sid=Math.floor((x-84+off)/6);
+      const t=hs(sid,r+20), pc=t<.33?"#7f8794":t<.66?"#98a0ac":"#adb4bf"; let cc=(v===0||u===0)?"#4f545e":pc; if(x>=91) cc=mezcla(cc,"#000000",.28); P(x,y,1,1,cc); }
     P(x,yb,1,2,"#3d2410"); }
-  P(79,12,10,3,"#6a717d"); P(79,12,10,1,"#b8bfca"); P(79,14,10,1,"#3d434d");
-  P(78,9,12,3,NV); P(78,11,12,1,NV2);
+  P(83,7,12,3,"#6a717d"); P(83,7,12,1,"#b8bfca"); P(83,9,12,1,"#3d434d"); P(82,4,14,3,NV); P(82,6,14,1,NV2);
 
-  contornoSel(q,W,H,.5);
+  if(extra) extra({P,A,q,hs,mM,mO,mH,mD,mL,post,postO,postL,NV,NV2,CRE,CRE2,enc,bot});
+  contornoTono(q,W,H,.55);
   CAB_C.set(clave,c); return c;
 }
+/* Nuestra casita: la misma casa de tablones y tejas rojas, con sus detalles: corazón en el ático, guirnalda, corona, los dos asomados y el pinito */
+function casitaDeco(o){
+  const {P,A,hs,mM,mO,mH,mD,mL,NV,NV2,CRE,enc,bot}=o, luz=enc?"#ffd866":"#33415c", luzL=enc?"#fff1b8":"#4a5878";
+  /* ventana redonda del hastial con corazón */
+  for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++){ const d=Math.hypot(x,y); if(d<=6.2) P(60+x,58+y,1,1,y<-1?luzL:luz); }
+  [".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."].forEach((rr,j)=>{ [...rr].forEach((ch,i)=>{ if(ch==="X") P(57+i,55+j,1,1,j<2&&i<3?"#e8505a":"#d6303f"); }); });
+  P(58,56,1,1,"#ffb3bb");
+  /* cristales encendidos, cortinas y los dos asomados */
+  [[26,"#4a2d1a","#a52a35"],[86,"#1d1a1a","#245c45"]].forEach(([a,pelo,ropa])=>{
+    for(let y=78;y<92;y++) P(a,y,8,1,y<82?luzL:luz);
+    P(a,78,2,6,"#c8485a"); P(a+6,78,2,6,"#c8485a"); P(a+2,78,1,3,"#d96a7a"); P(a+5,78,1,3,"#d96a7a");
+    P(a+2,84,4,2,pelo); P(a+2,86,4,3,"#f0c29a"); P(a+1,89,6,3,ropa); P(a+3,87,1,1,"#4a2d1a"); P(a+5,87,1,1,"#4a2d1a");
+    P(a-2,93,12,1,NV); });
+  /* vidrio de la puerta */
+  for(let y=80;y<89;y++) P(57,y,6,1,y<83?luzL:luz); P(59,80,2,9,mD); P(57,84,6,1,mD);
+  /* corona navideña en la puerta */
+  for(let y=-5;y<=5;y++) for(let x=-5;x<=5;x++){ const d=Math.hypot(x,y); if(d>2.2&&d<=3.9) P(60+x,96+y,1,1,(x+y)%3===0?"#3f8f55":(x<0?"#2f6b4f":"#1f5a3f")); }
+  [[-3,-1],[3,0],[0,-3],[-1,3],[2,2]].forEach(([a,b])=>P(60+a,96+b,1,1,"#e0303f"));
+  P(58,99,4,2,"#c8232f"); P(57,100,2,2,"#a52a35"); P(61,100,2,2,"#a52a35"); P(59,99,2,1,"#e8505a");
+  /* guirnalda de foquitos que sigue el borde del alero */
+  for(let x=13;x<106;x++) P(x,Math.floor(bot(x))+5,1,1,"#2b2b2b");
+  for(let k=0;k<16;k++){ const a=14+k*6, yb=Math.floor(bot(a))+5, c=enc?["#ffd866","#ff6b81","#7fe0a0","#7cc4ff"][k%4]:"#777"; P(a,yb+1,2,2,c); if(enc) P(a,yb+1,1,1,"#ffffff"); }
+  /* pinito adornado, a la derecha */
+  [[62,82,9],[74,95,12],[86,112,15]].forEach(([y0,y1,hw],n)=>{ const cx=128;
+    for(let y=y0;y<y1;y++){ const w=Math.round(2+(hw-2)*(y-y0)/(y1-y0-1));
+      for(let x=-w;x<=w;x++){ const t=hs(x+n*9,y), col=x>w*.35?["#1b4d37","#1f5a3f"][t>.5?1:0]:["#2f7a56","#27684a"][t>.5?1:0]; P(cx+x,y,1,1,col); }
+      if(y===y0||y===y0+1) P(cx-Math.round(w*.8),y,Math.round(w*1.6)+1,1,NV); } });
+  P(126,111,4,5,"#6b4226"); P(126,111,1,5,"#8a5a2b");
+  [[124,68],[132,72],[121,80],[128,84],[135,92],[122,97],[129,101],[137,106],[119,107]].forEach(([a,b],k)=>P(a,b,2,2,["#ffd866","#ff6b81","#7cc4ff"][k%3]));
+  P(127,57,2,5,"#ffd866"); P(125,59,6,1,"#ffd866"); P(126,58,4,3,"#ffd866"); P(127,56,2,1,"#fff1b8");
+  /* leña apilada, a la izquierda */
+  [[4,112],[9,113],[6,107]].forEach(([a,b])=>{ for(let y=-3;y<=3;y++) for(let x=-3;x<=3;x++){ const d=Math.hypot(x,y); if(d<=3.2) P(a+x,b+y,1,1,d<1.6?"#e3c08f":"#8a5a2b"); } });
+  /* bastón de caramelo junto a la puerta */
+  for(let y=90;y<104;y++) P(46,y,1,1,(y>>1)%2?"#ffffff":"#c8232f"); for(let x=46;x<49;x++) P(x,89,1,1,(x%2)?"#ffffff":"#c8232f");
+}
+function casitaPixel(on){ return cabanaSprite("#a52a35",0,casitaDeco,on); }
 function cabana(x,y,col){
   elipse(x+14,y+28.6,16,3,"#bdd3e8");
-  const sp=cabanaSprite(col,Math.abs(Math.round(x*3+y*5))%9), antes=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(sp,x-3.6,y-.2,35.2,33.4); g.imageSmoothingEnabled=antes;
+  const sp=cabanaSprite(col,Math.abs(Math.round(x*3+y*5))%9), antes=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(sp,x-3.6,y-2.3,35.2,sp.height*.2933); g.imageSmoothingEnabled=antes;
 }
 function animal(x,y,tipo,t){
   const s=Math.floor(t/600+x)%2;
@@ -1642,11 +1708,13 @@ function casaPixel(k){
     if(d[i+3]<110){ d[i+3]=0; continue; } d[i+3]=255;
     const u=Math.min(1,Math.max(0,((x/PX_CASA+bx-k.x)/k.s-4)/40)), f=Math.round((1.07-.2*u)*25)/25;
     for(let n=0;n<3;n++) d[i+n]=Math.min(255,Math.round(d[i+n]*f/8)*8); }
-  q.putImageData(im,0,0); contornoSel(q,W,H,.5);
+  q.putImageData(im,0,0); contornoTono(q,W,H,.55);
   CASA_PX.set(clave,c); return c;
 }
 function sprite(k){
   if(k.i===10) return pintarSitio(k);
+  if(k.i===11){ const X=100, Y=438, sp=casitaPixel(!cerrada(k.c)), antes=g.imageSmoothingEnabled;
+    escala(X+14,Y+28,CASITA,()=>{ elipse(X+14,Y+28.6,16,3,"#bdd3e8"); g.imageSmoothingEnabled=false; g.drawImage(sp,X-3.6,Y-2.3,sp.width*.2933,sp.height*.2933); g.imageSmoothingEnabled=antes; }); return; }
   const bx=k.x-10*k.s, by=k.y-10*k.s, bw=68*k.s, bh=62*k.s, m=g.getTransform();
   if(bx*m.a+m.e>g.canvas.width || (bx+bw)*m.a+m.e<0 || by*m.d+m.f>g.canvas.height || (by+bh)*m.d+m.f<0) return;
   elipse(k.x+27*k.s,k.y+44.5*k.s,26*k.s,3.4*k.s,"#bdd3e8"); elipse(k.x+17*k.s,k.y+44.3*k.s,9*k.s,1.2*k.s,"#f7fbff");
@@ -1656,12 +1724,12 @@ function pintarSitio(k){ const g0=g; g0.save(); g0.translate(k.x,k.y); g0.scale(
 /* corazoncitos que salen de la chimenea */
 function corazones(k,t){
   g.fillStyle="#e8707f"; g.textAlign="center";
-  for(let i=0;i<3;i++){ const f=(t/2600+i/3)%1; g.globalAlpha=1-f; g.font=`bold ${7+f*6}px monospace`; g.fillText("♥",k.x+36*k.s+Math.sin(f*6+i)*5,k.y-f*26); }
+  for(let i=0;i<3;i++){ const f=(t/2600+i/3)%1; g.globalAlpha=1-f; g.font=`bold ${7+f*6}px monospace`; g.fillText("♥",k.x+48+Math.sin(f*6+i)*5,k.y+5-f*26); }
   g.globalAlpha=1;
 }
 function letrero(k){
   const [a,b,w,h]=k.zona, lx=k.i===3?k.x+24*k.s:k.i===11?k.puerta[0]-8:a+w/2;
-  const ly=k.i===2?b-10:k.i===5?b+h+10:k.i===7?b-6:k.i===10?b+h+9:k.i===3?b+h+3:b+h+1;
+  const ly=k.i===2?b-10:k.i===5?b+h+10:k.i===7?b-6:k.i===10?b+h+9:k.i===3?b+h+3:k.i===11?b+h+11:b+h+1;
   const texto=(cerrada(k.c)?"🔒 ":abiertos.includes(k.c.dia)?"♥ ":"")+`${k.c.dia} ${k.c.lugar}`;
   g.font="bold 7px monospace"; g.textAlign="center"; const an=g.measureText(texto).width+6, px=k.i===3?lx+38:k.i===11?lx+34:lx;
   const py=k.i===3?b+h+8:ly; R(px-an/2-1,py-1,an+2,11,"#5a3418"); R(px-an/2,py,an,9,"#fdf6e9"); g.fillStyle="#4a2d14"; g.fillText(texto,px,py+7);
@@ -1669,7 +1737,7 @@ function letrero(k){
 function objetos(t){
   const o=[], mas=(y,f)=>o.push([y,f]);
   ARBOLES.forEach(([x,y],i)=>mas(y,()=>escala(x,y,1.7,()=>guardado("pino"+x+","+y,x-12,y-29,24,34,()=>pino(x-8,y-23,PAJAROS.has(i))))));
-  CABANAS.forEach(([x,y,c])=>mas(y+28,()=>escala(x+14,y+28,CASITA,()=>guardado("cab"+x+","+y,x-6,y-4,40,38,()=>cabana(x,y,c),8))));
+  CABANAS.forEach(([x,y,c])=>mas(y+28,()=>escala(x+14,y+28,CASITA,()=>guardado("cab"+x+","+y,x-6,y-7,40,45,()=>cabana(x,y,c),8))));
   SITIOS.forEach(k=>{ if(!k.parcela) mas(k.y+44*k.s,()=>{ sprite(k); if(k.i===11 && !cerrada(k.c)) corazones(k,t); }); });
   /* plaza-parque */
   mas(312,()=>escala(370,312,1.35,()=>{ const q=Math.floor(t/500)%4; guardado("navidad"+q,340,238,60,84,()=>arbolNavidad(370,312,q*500),4); }));
