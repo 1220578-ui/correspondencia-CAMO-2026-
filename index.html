@@ -103,6 +103,71 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 .dentro #mp-hud{top:48px}
 .dentro #aviso{bottom:auto!important;top:52px;left:50%!important;transform:translateX(-50%)!important;max-width:90%!important;pointer-events:none}
 @media(max-width:600px){#e-nombre{left:10px;transform:none;font-size:14px;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis}}
+
+/* ===== Página de playlist: la rocola ===== */
+#playlist-p h1{text-shadow:0 5px 0 #4a2d14}
+#playlist{max-width:720px;margin:auto}
+#rocola{margin:24px 0 32px;border:6px solid #8a5a2b;outline:3px solid #4a2d14;background:#6b4226;box-shadow:0 8px 0 #4a2d14;text-align:center}
+#rocola[hidden]{display:none}
+.rc-techo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:linear-gradient(#c8434e,#a52a35 60%,#7a1f28);border-bottom:6px solid var(--oro);font-weight:700;letter-spacing:.12em;color:var(--crema);text-shadow:0 2px 0 #4a1016}
+.rc-luces{display:flex;gap:6px}
+.rc-luces i{width:14px;height:14px;border:2px solid #4a2d14;background:var(--oro)}
+.rc-luces i:nth-child(2){background:var(--verde)}
+.rc-luces i:nth-child(3){background:#35779a}
+.sonando .rc-luces i{animation:rc-luz .8s steps(2) infinite}
+.sonando .rc-luces i:nth-child(2){animation-delay:.2s}
+.sonando .rc-luces i:nth-child(3){animation-delay:.4s}
+@keyframes rc-luz{50%{opacity:.25}}
+.rc-cuerpo{padding:16px}
+.rc-pantalla{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 24px;padding:20px 16px;background:#0b1830;border:4px solid #1a1420;outline:3px solid #8a5a2b;box-shadow:inset 0 0 0 3px #27496b;position:relative;overflow:hidden}
+.rc-pantalla::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0004 3px 4px)}
+.rc-disco{width:116px;height:116px;flex:none;border-radius:50%;position:relative;border:4px solid #000;background:repeating-radial-gradient(circle,#101010 0 2px,#1f1f1f 2px 4px);animation:rc-giro 2.4s steps(16) infinite;animation-play-state:paused;box-shadow:0 5px 0 #000a}
+.rc-disco::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 18%,#fff3 22% 28%,transparent 32% 68%,#fff3 72% 78%,transparent 82%)}
+.rc-disco i{position:absolute;inset:32%;border-radius:50%;background:var(--rojo);border:3px solid var(--oro)}
+.rc-disco i::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#0b1830}
+.sonando .rc-disco{animation-play-state:running}
+@keyframes rc-giro{to{transform:rotate(360deg)}}
+.rc-info{flex:1 1 200px;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+#rc-estado{color:#7fd6a4;font-size:13px;letter-spacing:.2em}
+#rc-titulo{color:var(--oro);font-size:1.5rem;line-height:1.2;text-shadow:0 0 10px #e8c47455;overflow-wrap:anywhere}
+#rc-artista{color:var(--crema);opacity:.9}
+.rc-eq{display:flex;align-items:flex-end;gap:4px;height:28px;margin-top:8px}
+.rc-eq i{width:8px;height:100%;background:var(--oro);transform:scaleY(.15);transform-origin:bottom}
+.sonando .rc-eq i{animation:rc-eq .7s steps(5) infinite alternate}
+.sonando .rc-eq i:nth-child(2){animation-duration:.5s;animation-delay:-.2s}
+.sonando .rc-eq i:nth-child(3){animation-duration:.9s;animation-delay:-.4s}
+.sonando .rc-eq i:nth-child(4){animation-duration:.6s;animation-delay:-.1s}
+.sonando .rc-eq i:nth-child(5){animation-duration:.8s;animation-delay:-.5s}
+@keyframes rc-eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+.rc-barra{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:14px;color:var(--crema)}
+.rc-riel{flex:1;height:18px;background:#1a1420;border:3px solid #4a2d14;cursor:pointer;position:relative;touch-action:manipulation}
+#rc-prog{height:100%;width:0;background:var(--oro)}
+.rc-riel::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,#1a1420 8px 10px)}
+.rc-mando{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0 6px}
+.rc-mando button{width:56px;height:56px;padding:0;font-size:1.4rem;line-height:1}
+.rc-mando button[aria-pressed=true]{outline:4px solid var(--oro);outline-offset:1px;background:var(--verde)}
+.rc-mando #rc-play{width:76px;height:64px;background:var(--verde);font-size:1.8rem}
+.rc-nota{margin:10px 0 0;font-size:14px;color:var(--crema);opacity:.85}
+.rc-h{font-size:1.5rem;margin:0 0 10px}
+.rc-h small{font-size:.9rem;color:var(--crema);opacity:.8;margin-left:8px;font-weight:400}
+#rc-lista{list-style:none;margin:0;padding:0;max-height:min(56vh,520px);overflow:auto;background:var(--crema);color:#2b2b2b;border:6px solid #8a5a2b;outline:3px solid #4a2d14;text-align:left;scrollbar-color:#8a5a2b var(--crema)}
+#rc-lista button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 14px;text-align:left;background:none;color:#2b2b2b;border:0;border-bottom:2px dashed #d9c9a8;box-shadow:none}
+#rc-lista button:hover{background:#f3e6c8}
+#rc-lista button:focus-visible{outline:3px solid var(--rojo);outline-offset:-3px}
+#rc-lista li:last-child button{border-bottom:0}
+#rc-lista .n{flex:none;width:2ch;color:#8a5a2b;font-weight:700}
+#rc-lista .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+#rc-lista .t b{font-weight:700;overflow-wrap:anywhere}
+#rc-lista .t small{color:#6b5a45;font-size:.85rem}
+#rc-lista .ic{flex:none;color:var(--rojo)}
+#rc-lista button[aria-current=true]{background:var(--oro)}
+#rc-lista button[aria-current=true] .n,#rc-lista button[aria-current=true] .t small{color:#4a2d14}
+.sonando #rc-lista button[aria-current=true] .ic{animation:rc-nota .6s steps(2) infinite}
+@keyframes rc-nota{50%{transform:translateY(-4px)}}
+#spotify:not(:empty){margin-top:32px}
+#spotify iframe{border:6px solid #8a5a2b;outline:3px solid #4a2d14;border-radius:0;background:var(--crema)}
+@media (max-width:480px){.rc-info{text-align:center;align-items:center}#rc-titulo{font-size:1.25rem}.rc-techo{letter-spacing:.05em;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.rc-disco,.rc-luces i,.rc-eq i,#rc-lista .ic{animation:none!important}}
 </style>
 </head>
 <body>
@@ -133,7 +198,29 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 <div id="creador"></div>
 <p id="mi-codigo-linea" class="tarjeta"></p>
 </div></div>
-<div id="playlist-p" class="pagina" hidden><h1>Playlist</h1><p>Canciones para escucharnos de lejos.</p><div id="playlist"></div></div>
+<div id="playlist-p" class="pagina" hidden><h1>Playlist</h1><p>Canciones para escucharnos de lejos.</p><div id="playlist">
+<div id="rocola" hidden>
+  <div class="rc-techo"><span>♪ ROCOLA CAMO ♪</span><span class="rc-luces" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="rc-cuerpo">
+    <div class="rc-pantalla">
+      <div class="rc-disco" aria-hidden="true"><i></i></div>
+      <div class="rc-info" aria-live="polite">
+        <small id="rc-estado">EN ESPERA</small>
+        <strong id="rc-titulo">Elige una canción</strong>
+        <span id="rc-artista">Toca ▶ para empezar</span>
+        <div class="rc-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="rc-barra"><span id="rc-t0">0:00</span><div class="rc-riel" id="rc-riel" role="progressbar" aria-label="Progreso de la canción"><div id="rc-prog"></div></div><span id="rc-t1">0:00</span></div>
+    <div class="rc-mando"><button id="rc-ant" aria-label="Anterior">⏮</button><button id="rc-play" aria-label="Reproducir o pausar">▶</button><button id="rc-sig" aria-label="Siguiente">⏭</button><button id="rc-azar" aria-label="Orden aleatorio" aria-pressed="false">🔀</button><button id="rc-mute" aria-label="Silenciar solo para mí">🔊</button></div>
+    <p class="rc-nota" id="rc-modo"></p>
+    <p class="rc-nota">Si están juntos en la villa, suena igual para los dos 💌</p>
+  </div>
+</div>
+<h2 class="rc-h" id="rc-h" hidden>Nuestra lista<small id="rc-cuenta"></small></h2>
+<ol id="rc-lista" hidden></ol>
+<div id="spotify"></div>
+</div></div>
 <div id="galeria-p" class="pagina" hidden><h1>Galería</h1><p>Nosotros, en fotitos.</p><div id="galeria"></div></div>
 </main>
 <dialog id="mp-dlg"><h2>👥 Jugar juntos</h2>
@@ -341,8 +428,8 @@ function mapa(){
 }
 
 if(CONFIG.playlist.startsWith("https://open.spotify.com/")){
-  const f=el("iframe"); f.src=CONFIG.playlist; f.title="Playlist"; f.allow="encrypted-media"; $("playlist").append(f);
-} else $("playlist").append(el("p","🎵 Aquí irá su playlist."));
+  const f=el("iframe"); f.src=CONFIG.playlist; f.title="Playlist"; f.allow="encrypted-media"; $("spotify").append(el("h2","También en Spotify"),f);
+} else if(!MUSICA.length) $("playlist").append(el("p","🎵 Aquí irá su playlist."));
 
 for(let i=0;i<0;i++){ const n=el("span","❄","nieve"); n.style.left=Math.random()*100+"vw"; n.style.animationDuration=8+Math.random()*10+"s"; n.style.animationDelay=-Math.random()*15+"s"; document.body.append(n); }
 $("cerrar").onclick=()=>$("ventana").close();
@@ -2411,6 +2498,75 @@ if(MUSICA.length){
   $("r-mute").onclick=()=>{ a.muted=!a.muted; $("r-mute").textContent=a.muted?"🔇":"🔊"; };
   a.onended=()=>radioAplicar({i:RADIO.i+1,play:true,pos:0});
   a.onplay=a.onpause=radioUI;
+}
+/* ---------- Página Playlist: la rocola (usa la radio compartida) ---------- */
+if(MUSICA.length){
+  const a=$("radio-audio"), lista=$("rc-lista");
+  let azar=false, bolsa=[], volviendo=false; const hist=[];
+  try{ azar=localStorage.getItem("camo_azar")==="1"; }catch(e){}
+  const partir=t=>{ const k=t.indexOf(" - "); return k<0?[t,""]:[t.slice(0,k),t.slice(k+3)]; };
+  const mmss=x=>{ x=isFinite(x)&&x>0?Math.floor(x):0; return Math.floor(x/60)+":"+String(x%60).padStart(2,"0"); };
+  $("rocola").hidden=false; $("rc-h").hidden=false; lista.hidden=false;
+  $("rc-cuenta").textContent=MUSICA.length+" canciones";
+  const botones=MUSICA.map((m,i)=>{
+    const [t,ar]=partir(m.titulo), li=el("li"), b=el("button"); b.type="button";
+    const n=el("span",String(i+1).padStart(2,"0"),"n"), tx=el("span",undefined,"t"), ic=el("span","▶","ic");
+    tx.append(el("b",t)); if(ar) tx.append(el("small",ar));
+    b.append(n,tx,ic); b.setAttribute("aria-label",`Reproducir ${m.titulo}`);
+    b.onclick=()=>{ if(i===RADIO.i) $("r-play").click(); else radioMandar({i,play:true,pos:0}); };
+    li.append(b); lista.append(li); return b;
+  });
+  let ultimo=-2;
+  function rcUI(){
+    const m=MUSICA[RADIO.i], sonando=RADIO.i>=0&&!a.paused;
+    $("rocola").classList.toggle("sonando",sonando);
+    lista.classList.toggle("sonando",sonando);
+    const [t,ar]=m?partir(m.titulo):["",""];
+    $("rc-titulo").textContent=m?t:"Elige una canción";
+    $("rc-artista").textContent=m?(ar||"♪"):"Toca ▶ para empezar";
+    $("rc-estado").textContent=!m?"EN ESPERA":sonando?"♪ SONANDO":"EN PAUSA";
+    $("rc-play").textContent=sonando?"⏸":"▶";
+    $("rc-mute").textContent=a.muted?"🔇":"🔊";
+    const d=a.duration, ok=isFinite(d)&&d>0;
+    $("rc-t0").textContent=mmss(m?a.currentTime:0); $("rc-t1").textContent=mmss(m&&ok?d:0);
+    $("rc-prog").style.width=m&&ok?Math.min(100,a.currentTime/d*100)+"%":"0%";
+    if(ultimo!==RADIO.i){
+      botones.forEach((b,i)=>{ i===RADIO.i?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"); });
+      const act=botones[RADIO.i];
+      if(act&&!$("playlist-p").hidden) act.scrollIntoView({block:"nearest"});
+      if(ultimo>=0&&!volviendo){ hist.push(ultimo); if(hist.length>50) hist.shift(); }
+      volviendo=false; ultimo=RADIO.i;
+    }
+    botones.forEach((b,i)=>{ b.lastChild.textContent=(i===RADIO.i&&sonando)?"♪":"▶"; });
+  }
+  /* Aleatorio: baraja sin repetir hasta que hayan sonado todas */
+  const sorteo=()=>{
+    if(!bolsa.length) bolsa=MUSICA.map((_,i)=>i).filter(i=>i!==RADIO.i);
+    if(!bolsa.length) return Math.max(RADIO.i,0);
+    let i=bolsa.splice(Math.floor(Math.random()*bolsa.length),1)[0];
+    if(i===RADIO.i&&bolsa.length) i=bolsa.splice(Math.floor(Math.random()*bolsa.length),1)[0];
+    return i;
+  };
+  const modo=()=>{
+    $("rc-azar").setAttribute("aria-pressed",azar);
+    $("rc-modo").textContent=azar?"🔀 Aleatorio: no se repite ninguna hasta que suenen todas":"➡ En orden: al terminar la última vuelve a la primera";
+  };
+  $("rc-azar").onclick=()=>{ azar=!azar; bolsa=[]; try{ localStorage.setItem("camo_azar",azar?"1":"0"); }catch(e){} modo(); };
+  $("rc-sig").onclick=()=>azar?radioMandar({i:sorteo(),play:true,pos:0}):$("r-sig").click();
+  $("rc-ant").onclick=()=>{ if(azar&&hist.length){ volviendo=true; radioMandar({i:hist.pop(),play:true,pos:0}); } else $("r-ant").click(); };
+  /* Al terminar: aleatorio (decide quien creó la villa, o quien está solo) o la siguiente; tras la última vuelve a la primera */
+  a.onended=()=>{ if(azar&&(!MP.listo||MP.host)) radioMandar({i:sorteo(),play:true,pos:0}); else radioAplicar({i:RADIO.i+1,play:true,pos:0}); };
+  modo();
+  $("rc-play").onclick=()=>$("r-play").click();
+  $("rc-mute").onclick=()=>{ $("r-mute").click(); rcUI(); };
+  $("rc-riel").onclick=e=>{
+    const d=a.duration; if(RADIO.i<0||!isFinite(d)||d<=0) return;
+    const r=e.currentTarget.getBoundingClientRect(), f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    radioMandar({i:RADIO.i,play:!a.paused,pos:f*d});
+  };
+  ["play","pause","timeupdate","loadedmetadata","durationchange","ended"].forEach(ev=>a.addEventListener(ev,rcUI));
+  new MutationObserver(rcUI).observe($("r-tit"),{childList:true,characterData:true,subtree:true});
+  rcUI();
 }
 /* ================= INVENTARIO Y ACTIVIDADES DE LAS ZONAS ================= */
 /* Los objetos se guardan en este navegador (camo_inv). Se pueden comer y regalar a quien esté en la villa. */
