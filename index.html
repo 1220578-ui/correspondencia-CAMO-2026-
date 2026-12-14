@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>CAMO</title>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--noche:#10263a;--rojo:#a52a35;--verde:#245c45;--oro:#e8c474;--crema:#fdf6e9}
 *{box-sizing:border-box}
@@ -43,50 +43,19 @@ nav a[aria-current]{background:var(--rojo)}
 #intro{position:fixed;inset:0;z-index:5;background:linear-gradient(#0b1830,#27496b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px}
 #intro h1{font-size:5rem;text-shadow:0 6px 0 #4a2d14}
 #dialogo{width:min(440px,100%);min-height:110px;background:var(--crema);color:#2b2b2b;border:6px solid #8a5a2b;outline:3px solid #4a2d14;padding:14px}
-figure{margin:0;background:var(--crema);color:#2b2b2b;padding:4px;border:3px solid #8a5a2b}
-figcaption{font-size:.75rem;line-height:1.2;padding-top:4px}
+#galeria{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+figure{margin:0;background:var(--crema);color:#2b2b2b;padding:8px;border:4px solid #8a5a2b}
 @media (min-width:800px){
   main{max-width:1000px}
   .rejilla{grid-template-columns:repeat(4,1fr)}
   #mapa,#playlist{max-width:640px;margin:auto}
+  #galeria{grid-template-columns:repeat(4,1fr)}
 }
 .opciones{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 14px}
 .muestra{width:38px;height:38px;padding:0}
 .opciones button[aria-pressed=true]{outline:4px solid var(--oro);outline-offset:1px}
 #vista{image-rendering:pixelated;width:192px;background:#dbe9f4;border:6px solid #8a5a2b}
 input{max-width:100%}
-.barra-foto{position:absolute;top:7px;right:7px;display:flex;gap:3px}
-.barra-foto button{padding:0 5px;box-shadow:none;font-size:12px;line-height:1.4}
-body:not(.editando) .solo-editora{display:none}
-/* ===== álbum tipo libro ===== */
-#libro{max-width:780px;margin:auto;touch-action:pan-y}
-#hojas{display:flex;justify-content:center;padding:12px;background:#4a2d14;border:4px solid #8a5a2b;outline:3px solid #2e1a0a;box-shadow:0 8px 0 #2e1a0a}
-.hoja{position:relative;flex:1 1 0;max-width:360px;aspect-ratio:3/4;background:#fdf6e9;color:#3a2a1a;text-align:center}
-#hojas.cerrado .hoja{flex:0 1 360px}
-#hojas.abierto .hoja:first-child{box-shadow:inset -22px 0 18px -16px #0006}
-#hojas.abierto .hoja:last-child{box-shadow:inset 22px 0 18px -16px #0006}
-.hoja.papel-pag{display:flex;flex-direction:column;justify-content:space-around;padding:18px 16px 26px;background:radial-gradient(rgba(74,45,20,.10) 1px,transparent 1.5px) 0 0/9px 9px,#fdf6e9}
-.hoja .num{position:absolute;bottom:6px;left:0;right:0;font-size:.8rem;color:#8a6a4a}
-.hoja.portada{background:linear-gradient(#a52a35,#7d1f28);color:#e8c474;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;cursor:pointer;box-shadow:inset 0 0 0 8px #7d1f28,inset 0 0 0 11px #e8c474}
-.hoja.portada h2{font-size:2.3rem;text-shadow:0 3px 0 #4a2d14;margin:0}
-.hoja.portada p{margin:0}
-.hoja.vacia{display:flex;align-items:center;justify-content:center;padding:20px}
-#hojas figure{position:relative;width:50%;background:#fffaf0;border:0;padding:6px 6px 2px;box-shadow:0 3px 6px #0005;align-self:flex-start;transform:rotate(-2.5deg)}
-#hojas figure:nth-of-type(2){align-self:flex-end;transform:rotate(2deg)}
-#hojas figure:only-of-type{align-self:center;width:58%}
-#hojas figure::before{content:"";position:absolute;top:-9px;left:50%;width:48px;height:16px;margin-left:-24px;background:rgba(232,196,116,.8);box-shadow:0 1px 2px #0004;transform:rotate(-4deg);z-index:1;pointer-events:none}
-#hojas figure:nth-of-type(2)::before{background:rgba(165,42,53,.55);transform:rotate(3deg)}
-#hojas img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in}
-#hojas figcaption{font:600 1.1rem/1.1 'Caveat',cursive;color:#3a2a1a;padding:4px 2px;min-height:1.3em}
-#lib-nav{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 0}
-#pag-txt{font-size:.9rem;min-width:110px}
-#cuerpo>img{display:block;margin:10px auto;max-width:65%;max-height:240px;object-fit:cover;border:3px solid #8a5a2b;cursor:zoom-in}
-#fg-img{max-height:70vh;margin:auto;display:block}
-.mini{position:relative;display:inline-block;margin:4px}
-.mini img{width:96px;height:96px;object-fit:cover;border:2px solid #8a5a2b;display:block}
-.mini button{position:absolute;top:2px;right:2px;padding:0 6px;box-shadow:none}
-#foto-dlg input[type=text],#foto-dlg input[type=file]{width:100%;margin:8px 0;padding:8px;background:#fffaf0;color:#2b2b2b}
-#foto-prev{max-height:50vh;margin:8px auto;display:block}
 /* pantalla completa del pueblo */
 #villa>header{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding:4px}
 #villa>header h1,#villa>header>p:not(#progreso){display:none}
@@ -118,6 +87,9 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 #escenario.dentro #pueblo{height:100%}
 #e-nombre{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--crema);color:#2b2b2b;border:4px solid #8a5a2b;padding:0 12px;font-weight:700;white-space:nowrap;pointer-events:none}
 #e-salir{position:absolute;right:10px;top:10px;padding:4px 10px}
+#pt-barra{position:absolute;right:8px;bottom:58px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5}
+#pt-barra[hidden]{display:none}
+#pt-marca{margin:0;padding:4px 10px;background:#10243c;color:#fff;border:3px solid #e8c474}
 #e-accion{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;background:var(--verde)}
 #e-mudanza{position:absolute;left:10px;top:96px;background:var(--crema);color:#2b2b2b;border:3px solid #8a5a2b;padding:0 8px;font-size:14px;font-weight:700;pointer-events:none}
 #e-mudanza[hidden]{display:none}
@@ -261,7 +233,7 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
   <button id="saltar">Saltar intro</button>
   <button id="tengo-codigo">Tengo un código</button>
 </div>
-<nav><a href="#villa">🏡 Villa</a><a href="#playlist">🎵 Playlist</a><a href="#galeria-p">📷 Álbum</a><button id="mochila-btn">🎒 Mochila</button><button id="codigo-btn">🔑 Mi código</button><button id="multi-btn">👥 Multijugador</button><button id="completa" aria-label="Pantalla completa">⛶</button></nav>
+<nav><a href="#villa">🏡 Villa</a><a href="#playlist">🎵 Playlist</a><a href="#galeria-p">📷 Galería</a><button id="mochila-btn">🎒 Mochila</button><button id="codigo-btn">🔑 Mi código</button><button id="multi-btn">👥 Multijugador</button><button id="completa" aria-label="Pantalla completa">⛶</button></nav>
 <main>
 <div id="villa" class="pagina">
 <header>
@@ -303,9 +275,7 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 <ol id="rc-lista" hidden></ol>
 <div id="spotify"></div>
 </div></div>
-<div id="galeria-p" class="pagina" hidden><h1>Nuestro álbum</h1><p>Nosotros, en fotitos.</p><p class="solo-editora"><button id="foto-add" type="button">📷 Agregar foto</button> <button id="gal-bajar" type="button">⬇️ Descargar para compartir</button> <button id="gal-copiar" type="button">📋 Copiar para GitHub</button></p><p id="gal-msg" class="solo-editora"></p><div id="libro"><div id="hojas"></div><div id="lib-nav"><button id="lib-ant" type="button" aria-label="Página anterior">◀</button><span id="pag-txt"></span><button id="lib-sig" type="button" aria-label="Página siguiente">▶</button></div></div></div>
-<dialog id="foto-grande"><img id="fg-img" alt=""><p id="fg-pie"></p><p><button id="fg-x" type="button">Cerrar</button></p></dialog>
-<dialog id="foto-dlg"><h2>📷 Nueva foto</h2><input id="foto-file" type="file" accept="image/*" aria-label="Elegir foto"><img id="foto-prev" alt="" hidden><input id="foto-pie" type="text" maxlength="120" placeholder="Descripción de la foto" aria-label="Descripción"><p id="foto-msg"></p><p><button id="foto-ok" type="button" disabled>💾 Guardar</button> <button id="foto-no" type="button">Cancelar</button></p></dialog>
+<div id="galeria-p" class="pagina" hidden><h1>Galería</h1><p>Nosotros, en fotitos.</p><div id="galeria"></div></div>
 </main>
 <dialog id="mp-dlg"><h2>👥 Jugar juntos</h2>
 <div id="mp-ini"><p>Uno crea la villa y le pasa el código al otro. Se ven caminar, platicar y abrir las cartas juntos.</p>
@@ -424,35 +394,6 @@ const leer = () => { try { return JSON.parse(localStorage.getItem("camo")) || []
 let abiertos = leer().map(d=>d===24?28:d);
 function el(tag, texto, clase){ const e=document.createElement(tag); if(texto!==undefined)e.textContent=texto; if(clase)e.className=clase; return e; }
 
-/* ---- Fotos propias (galería y cartas): se guardan en este dispositivo con IndexedDB, ya reducidas ---- */
-const FOTOS_DB=(()=>{ let p;
-  const abrir=()=>p||(p=new Promise((ok,no)=>{ try{ const r=indexedDB.open("camo_fotos",1); r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"id"}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }));
-  const tx=(modo,fn)=>abrir().then(db=>new Promise((ok,no)=>{ const t=db.transaction("f",modo), q=fn(t.objectStore("f")); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }));
-  return { poner:r=>tx("readwrite",s=>s.put(r)), dar:k=>tx("readonly",s=>s.get(k)), borrar:k=>tx("readwrite",s=>s.delete(k)), todas:()=>tx("readonly",s=>s.getAll()) };
-})();
-const nuevoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function reducirFoto(file,max=1280){ return new Promise((ok,no)=>{
-  const u=URL.createObjectURL(file), i=new Image();
-  i.onload=()=>{ const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)), c=document.createElement("canvas");
-    c.width=Math.round(i.naturalWidth*k); c.height=Math.round(i.naturalHeight*k); c.getContext("2d").drawImage(i,0,0,c.width,c.height);
-    URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg",.82)); };
-  i.onerror=()=>{ URL.revokeObjectURL(u); no(new Error("No pude leer esa imagen")); };
-  i.src=u; }); }
-/* "idb:ID" = foto guardada en este dispositivo; cualquier otra cosa es una ruta o dirección normal */
-function fotoSrc(s){ if(typeof s==="string"&&s.startsWith("idb:")){ const id=s.slice(4);
-  if(typeof FOTOS_DATA!=="undefined"&&FOTOS_DATA[id]) return Promise.resolve(FOTOS_DATA[id]);
-  return FOTOS_DB.dar(id).then(r=>r?r.d:null).catch(()=>null); } return Promise.resolve(s); }
-/* pies de foto (por foto) y fotos de la galería que quitaste; lo que venga en cartas.js se une con lo de este dispositivo */
-let PIES={}; try{ PIES=JSON.parse(localStorage.getItem("camo_pies"))||{}; }catch(e){}
-if(typeof PIES_FOTOS!=="undefined") PIES={...PIES_FOTOS,...PIES};
-const guardarPies=()=>{ try{ localStorage.setItem("camo_pies",JSON.stringify(PIES)); }catch(e){} };
-let OCULTAS=[]; try{ OCULTAS=JSON.parse(localStorage.getItem("camo_ocultas"))||[]; }catch(e){}
-const guardarOcultas=()=>{ try{ localStorage.setItem("camo_ocultas",JSON.stringify(OCULTAS)); }catch(e){} };
-async function idsGaleria(){ const ids=typeof GALERIA_EXTRA!=="undefined"?[...GALERIA_EXTRA]:[];
-  try{ (await FOTOS_DB.todas()).filter(r=>r.id.startsWith("g-")).sort((a,b)=>a.t-b.t).forEach(r=>{ ids.push(r.id); if(r.pie&&PIES["idb:"+r.id]===undefined) PIES["idb:"+r.id]=r.pie; }); guardarPies(); }catch(e){}
-  return [...new Set(ids)].filter(i=>!OCULTAS.includes(i)); }
-function verGrande(src,pie){ $("fg-img").src=src; $("fg-img").alt=pie||"Foto"; $("fg-pie").textContent=pie||""; $("foto-grande").showModal(); }
-
 function contar(){
   const f = new Date(2026,11,28) - new Date();
   $("cuenta").textContent = f>0 ? `Faltan ${Math.floor(f/864e5)} d ${Math.floor(f/36e5)%24} h ${Math.floor(f/6e4)%60} min para nuestros nueve meses ❤️` : "¡Nueve meses! ❤️";
@@ -471,7 +412,7 @@ function puertas(){
 
 /* ---- modo editora: abre el juego con ?editar al final del link ---- */
 function lit(v){ return typeof v==="string"&&v.includes("\n") ? "`"+v.replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${")+"`" : JSON.stringify(v); }
-function cartasJS(extra){
+function cartasJS(){
   const L=["/* CARTAS — aquí viven los textos y fotos de cada carta (se unen por su palabra secreta). */","const CARTAS = {"];
   CAPITULOS.forEach(c=>{
     const campos=Object.keys(c).filter(k=>!["dia","lugar","clave","tipo"].includes(k));
@@ -480,49 +421,34 @@ function cartasJS(extra){
     L.push("  },");
   });
   L.push("};","","const FOTOS_POSTALES = "+JSON.stringify(typeof FOTOS_POSTALES!=="undefined"?FOTOS_POSTALES:{},null,2)+";","");
-  if(extra) L.push("/* Fotos subidas (galería y cartas) y sus pies */","const FOTOS_DATA = "+JSON.stringify(extra.data)+";","const GALERIA_EXTRA = "+JSON.stringify(extra.galeria)+";","const PIES_FOTOS = "+JSON.stringify(extra.pies,null,1)+";","");
   return L.join("\n");
 }
-async function cartasJSFull(){
-  const g=await idsGaleria(), ids=new Set(g);
-  CAPITULOS.forEach(c=>(c.fotos||[]).forEach(s=>{ if(typeof s==="string"&&s.startsWith("idb:")) ids.add(s.slice(4)); }));
-  const data={}; for(const i of ids){ const d=await fotoSrc("idb:"+i); if(d) data[i]=d; }
-  return cartasJS({data,galeria:g.filter(i=>data[i]),pies:PIES}); }
 function editarCarta(c,caja){
   const btn=(t,fn)=>{ const k=el("button",t); k.type="button"; k.onclick=fn; return k; };
   const caja1=(e)=>{ e.style.cssText="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px;font:inherit;border:2px solid #e8c474;background:#fffaf0;color:#2b2b2b;text-align:left"; return e; };
-  const estado=el("p"), t=caja1(el("input")), x=caja1(el("textarea")), fila=el("div");
-  let fotos=(c.fotos||[]).slice(); const galeriaEd=el("div"), subir=el("input"); subir.type="file"; subir.accept="image/*"; subir.multiple=true; subir.hidden=true;
+  const estado=el("p"), t=caja1(el("input")), x=caja1(el("textarea")), f=caja1(el("input")), fila=el("div");
   t.value=c.nombre||""; t.placeholder="Título"; t.setAttribute("aria-label","Título");
   x.value=c.texto||""; x.rows=14; x.placeholder="Tu carta…"; x.setAttribute("aria-label","Tu carta");
+  f.value=(c.fotos||[]).join(", "); f.placeholder="Fotos, separadas por coma (opcional)"; f.setAttribute("aria-label","Fotos");
   const guardarYa=()=>{
-    const datos={nombre:t.value.trim()||c.nombre, texto:x.value.replace(/\r/g,"").trim()}, fs=fotos.slice();
+    const datos={nombre:t.value.trim()||c.nombre, texto:x.value.replace(/\r/g,"").trim()}, fs=f.value.split(",").map(s=>s.trim()).filter(Boolean);
     if(fs.length||c.fotos) datos.fotos=fs;
     CARTAS_LOCAL[c.clave]={...(CARTAS_LOCAL[c.clave]||{}),...datos}; Object.assign(c,datos);
     try{ localStorage.setItem("camo_cartas",JSON.stringify(CARTAS_LOCAL)); estado.textContent="💾 Guardada y cargada ✅ Para que Fabio la vea en su celular, copia el archivo y pégalo en GitHub."; }catch(e){ estado.textContent="Este navegador no me deja guardar."; }
     puertas();
   };
-  const pintarMinis=()=>{ galeriaEd.replaceChildren(); if(!fotos.length) galeriaEd.append(el("p","Todavía sin fotos 📷"));
-    fotos.forEach((s,n)=>{ const m=el("div",undefined,"mini"), i=el("img"), q=el("button","✕"); i.alt="Foto "+(n+1); q.type="button"; q.setAttribute("aria-label","Quitar foto");
-      q.onclick=()=>{ fotos.splice(n,1); pintarMinis(); guardarYa(); };
-      fotoSrc(s).then(d=>{ if(d) i.src=d; else m.remove(); }); m.append(i,q); galeriaEd.append(m); }); };
-  subir.onchange=async()=>{ const L=[...subir.files]; subir.value=""; if(!L.length) return; estado.textContent="Preparando fotos…";
-    try{ for(const a of L){ const id=nuevoId("c-"); await FOTOS_DB.poner({id,d:await reducirFoto(a),t:Date.now()}); fotos.push("idb:"+id); }
-      pintarMinis(); guardarYa(); }
-    catch(e){ estado.textContent="No pude guardar la foto: "+(e.message||"error")+". Prueba con otra."; } };
   const ver=()=>{ guardarYa(); caja.replaceChildren(); pintar(c,caja); const p=el("p"); p.append(btn("✏️ Seguir editando",()=>{ caja.replaceChildren(); editarCarta(c,caja); })); caja.append(p); };
-  const copiar=async()=>{ guardarYa(); const s=await cartasJSFull();
+  const copiar=async()=>{ guardarYa(); const s=cartasJS();
     try{ await navigator.clipboard.writeText(s); estado.textContent="📋 Copiado. En GitHub abre cartas.js, borra todo, pega y dale «Commit changes»."; }
     catch(e){ const r=caja1(el("textarea")); r.value=s; r.rows=6; r.readOnly=true; caja.append(r); r.select(); estado.textContent="Selecciona todo el texto de abajo, cópialo y pégalo en cartas.js de GitHub."; } };
-  const bajar=async()=>{ guardarYa(); const js=await cartasJSFull(); const a=el("a"); a.href=URL.createObjectURL(new Blob([js],{type:"text/javascript"})); a.download="cartas.js"; document.body.append(a); a.click(); a.remove(); estado.textContent="⬇️ Se descargó cartas.js. Súbelo a GitHub reemplazando el anterior."; };
+  const bajar=()=>{ guardarYa(); const a=el("a"); a.href=URL.createObjectURL(new Blob([cartasJS()],{type:"text/javascript"})); a.download="cartas.js"; document.body.append(a); a.click(); a.remove(); estado.textContent="⬇️ Se descargó cartas.js. Súbelo a GitHub reemplazando el anterior."; };
   const quitar=()=>{ delete CARTAS_LOCAL[c.clave]; try{ localStorage.setItem("camo_cartas",JSON.stringify(CARTAS_LOCAL)); }catch(e){} location.reload(); };
   fila.style.cssText="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0";
   fila.append(btn("💾 Guardar",guardarYa),btn("👀 Ver cómo queda",ver),btn("📋 Copiar para GitHub",copiar),btn("⬇️ Descargar cartas.js",bajar),btn("↩️ Quitar lo de este dispositivo",quitar),btn("📚 Otras cartas",elegirCarta));
-  const bf=btn("📷 Agregar fotos",()=>subir.click()); pintarMinis();
-  caja.append(el("p",`Carta del ${c.dia} · ${c.lugar}`),t,x,el("p","Fotos de la carta"),galeriaEd,el("p"),subir,fila,estado); caja.children[caja.children.length-4].append(bf);
+  caja.append(el("p",`Carta del ${c.dia} · ${c.lugar}`),t,x,f,fila,estado);
 }
 const bannerEd=el("div","✏️ Modo editora"); bannerEd.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;background:#4a2d14;color:#fdf6e9;border:2px solid #e8c474;padding:4px 10px;font-size:13px;opacity:.9"; document.body.append(bannerEd);
-function refrescarEditar(){ document.body.classList.toggle("editando",!!EDITAR); $("editar-btn").textContent=EDITAR?"✅ Listo, salir de editar":"✏️ Editar cartas"; bannerEd.hidden=!EDITAR; puertas(); }
+function refrescarEditar(){ $("editar-btn").textContent=EDITAR?"✅ Listo, salir de editar":"✏️ Editar cartas"; bannerEd.hidden=!EDITAR; puertas(); }
 function elegirCarta(){
   const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="✏️ ¿Cuál carta quieres?";
   const r=el("div",undefined,"rejilla"); CAPITULOS.forEach(c=>{ const k=el("button",`${c.dia} · ${c.lugar}`,"puerta"); k.type="button"; k.onclick=()=>abrir(c); r.append(k); });
@@ -556,7 +482,7 @@ function abrir(c){
 function pintar(c, caja){
   if(String(c.texto||"").includes("\n")){ const h=el("div",undefined,"papel"); String(c.texto).split("\n").map(s=>s.trim()).filter(Boolean).forEach(s=>h.append(el("p",s))); caja.append(h); }
   else caja.append(el("p", c.texto));
-  (c.fotos||[]).forEach(src=>{ const i=el("img"); i.alt="Recuerdo"; caja.append(i); fotoSrc(src).then(d=>{ if(d){ i.src=d; i.onclick=()=>verGrande(d,PIES[src]||""); } else i.remove(); }); });
+  (c.fotos||[]).forEach(src=>{ const i=el("img"); i.src=src; i.alt="Recuerdo"; caja.append(i); });
   if(c.fotos && !c.fotos.length) caja.append(el("div","📷 Aquí van sus fotos","foto"));
   if(c.tipo==="certificado"){
     const t=el("div",undefined,"tarjeta"); t.style.border="6px double #a52a35";
@@ -2459,84 +2385,11 @@ addEventListener("keyup",e=>delete teclas[e.key]);
 reiniciar(); requestAnimationFrame(ciclo);
 
 /* ---------- Páginas, galería e intro ---------- */
-let FOTOS_ALBUM=[], vistaAl=0;
-const DOS_HOJAS=matchMedia("(min-width:800px)");
-async function fotosPropias(){
-  const items=[], vistos=new Set(), add=it=>{ if(!vistos.has(it.key)){ vistos.add(it.key); items.push(it); } };
-  GALERIA.forEach(x=>{ if(x.foto) add({key:x.foto,def:x.pie}); });
-  (await idsGaleria()).forEach(id=>add({key:"idb:"+id,g:id}));
-  CAPITULOS.forEach(c=>(c.fotos||[]).forEach(s=>add({key:s,def:c.lugar})));
-  const L=[]; for(const it of items){ const d=await fotoSrc(it.key); if(d) L.push({...it,d}); }
-  FOTOS_ALBUM=L; pintarLibro();
-}
-function figuraAlbum(it){
-  const f=el("figure"), i=el("img"), cap=el("figcaption"), barra=el("div",undefined,"barra-foto solo-editora"), ed=el("button","✏️");
-  const pie=()=>PIES[it.key]||it.def||"";
-  cap.textContent=pie(); i.src=it.d; i.alt=pie()||"Foto"; i.onclick=()=>verGrande(it.d,pie());
-  ed.type="button"; ed.setAttribute("aria-label","Cambiar descripción");
-  ed.onclick=()=>{ const n=prompt("Descripción de la foto:",PIES[it.key]||""); if(n===null) return; PIES[it.key]=n.trim(); guardarPies(); cap.textContent=pie(); i.alt=pie()||"Foto"; };
-  barra.append(ed);
-  if(it.g){ const q=el("button","🗑"); q.type="button"; q.setAttribute("aria-label","Borrar foto");
-    q.onclick=async()=>{ if(!confirm("¿Borrar esta foto del álbum?")) return; OCULTAS.push(it.g); guardarOcultas(); try{ await FOTOS_DB.borrar(it.g); }catch(e){} fotosPropias(); };
-    barra.append(q); }
-  f.append(i,barra,cap); return f;
-}
-function armarPaginas(){
-  const P=[{t:"portada"}];
-  if(!FOTOS_ALBUM.length) P.push({t:"vacia"});
-  for(let k=0;k<FOTOS_ALBUM.length;k+=2) P.push({t:"fotos",f:FOTOS_ALBUM.slice(k,k+2),n:P.length});
-  P.push({t:"fin"}); return P;
-}
-function armarVistas(P){
-  if(!DOS_HOJAS.matches) return P.map(p=>[p]);
-  const V=[[P[0]]], M=P.slice(1,-1); for(let k=0;k<M.length;k+=2) V.push(M.slice(k,k+2)); V.push([P[P.length-1]]); return V;
-}
-function hojaLibro(p){
-  const h=el("div",undefined,"hoja");
-  if(p.t==="portada"){ h.classList.add("portada"); h.append(el("p","❄️"),el("h2","Nuestro álbum"),el("p","CAMO ❤️"),el("p","Toca para abrir")); h.onclick=()=>pasarHoja(1); }
-  else if(p.t==="fin"){ h.classList.add("portada"); h.append(el("h2","Fin…"),el("p","por ahora ❤️")); }
-  else if(p.t==="fotos"){ h.classList.add("papel-pag"); p.f.forEach(it=>h.append(figuraAlbum(it))); h.append(el("span",String(p.n),"num")); }
-  else if(p.t==="vacia"){ h.classList.add("vacia"); h.append(el("p","📷 Aquí van nuestras fotos")); }
-  return h;
-}
-function pintarLibro(){
-  const P=armarPaginas(), V=armarVistas(P); vistaAl=Math.max(0,Math.min(vistaAl,V.length-1));
-  const v=V[vistaAl], h=$("hojas"); h.replaceChildren(...v.map(hojaLibro));
-  const solo=v.length===1&&(v[0].t==="portada"||v[0].t==="fin");
-  if(v.length===1&&!solo&&DOS_HOJAS.matches) h.append(el("div",undefined,"hoja papel-pag"));
-  h.className=(v.length===1&&!DOS_HOJAS.matches)||solo?"cerrado":"abierto";
-  const n=v.filter(p=>p.n).map(p=>p.n);
-  $("pag-txt").textContent=vistaAl===0?"Portada":vistaAl===V.length-1?"Contraportada":(n.length>1?`Páginas ${n[0]}–${n[1]}`:`Página ${n[0]||""}`);
-  $("lib-ant").disabled=vistaAl===0; $("lib-sig").disabled=vistaAl===V.length-1;
-}
-function pasarHoja(d){
-  const antes=vistaAl; vistaAl+=d; pintarLibro(); if(vistaAl===antes) return;
-  if(!matchMedia("(prefers-reduced-motion:reduce)").matches) $("hojas").animate([{transform:`perspective(900px) rotateY(${d>0?-14:14}deg)`,opacity:.35},{transform:"none",opacity:1}],{duration:350,easing:"ease-out"});
-}
-$("lib-ant").onclick=()=>pasarHoja(-1); $("lib-sig").onclick=()=>pasarHoja(1);
-DOS_HOJAS.addEventListener("change",()=>{ vistaAl=0; pintarLibro(); });
-(()=>{ let x0=null; const l=$("libro");
-  l.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; },{passive:true});
-  l.addEventListener("touchend",e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>50) pasarHoja(dx<0?1:-1); },{passive:true});
-  addEventListener("keydown",e=>{ if($("galeria-p").hidden||document.querySelector("dialog[open]")||["INPUT","TEXTAREA"].includes(e.target.tagName)) return; if(e.key==="ArrowRight") pasarHoja(1); else if(e.key==="ArrowLeft") pasarHoja(-1); });
-})();
-fotosPropias();
-$("fg-x").onclick=()=>$("foto-grande").close();
-(()=>{ const msg=$("gal-msg"), bajar=async()=>{ msg.textContent="Preparando…"; const js=await cartasJSFull(); return js; };
-  $("gal-bajar").onclick=async()=>{ const js=await bajar(); const a=el("a"); a.href=URL.createObjectURL(new Blob([js],{type:"text/javascript"})); a.download="cartas.js"; document.body.append(a); a.click(); a.remove(); msg.textContent="⬇️ Se descargó cartas.js (cartas + fotos + pies). Súbelo a GitHub reemplazando el anterior."; };
-  $("gal-copiar").onclick=async()=>{ const js=await bajar(); try{ await navigator.clipboard.writeText(js); msg.textContent="📋 Copiado. En GitHub abre cartas.js, borra todo, pega y dale «Commit changes»."; }catch(e){ msg.textContent="No pude copiar (el archivo es grande). Usa «Descargar para compartir»."; } };
-})();
-(()=>{ const dlg=$("foto-dlg"), arch=$("foto-file"), prev=$("foto-prev"), pie=$("foto-pie"), ok=$("foto-ok"), msg=$("foto-msg"); let dato=null;
-  const limpiar=()=>{ dato=null; arch.value=""; pie.value=""; prev.hidden=true; prev.removeAttribute("src"); ok.disabled=true; msg.textContent=""; };
-  $("foto-add").onclick=()=>{ limpiar(); dlg.showModal(); };
-  $("foto-no").onclick=()=>dlg.close();
-  arch.onchange=async()=>{ const a=arch.files[0]; dato=null; ok.disabled=true; if(!a) return; msg.textContent="Preparando foto…";
-    try{ dato=await reducirFoto(a); prev.src=dato; prev.hidden=false; ok.disabled=false; msg.textContent=""; }
-    catch(e){ prev.hidden=true; msg.textContent="No pude leer esa foto. Prueba con otra (JPG o PNG)."; } };
-  ok.onclick=async()=>{ if(!dato) return; ok.disabled=true;
-    try{ const id=nuevoId("g-"); await FOTOS_DB.poner({id,d:dato,t:Date.now()}); PIES["idb:"+id]=pie.value.trim(); guardarPies(); dlg.close(); fotosPropias(); }
-    catch(e){ msg.textContent="Este navegador no me deja guardar la foto."; ok.disabled=false; } };
-})();
+GALERIA.forEach(x=>{
+  const f=el("figure");
+  if(x.foto){ const i=el("img"); i.src=x.foto; i.alt=x.pie; f.append(i); } else f.append(el("div","📷","foto"));
+  f.append(el("figcaption",x.pie)); $("galeria").append(f);
+});
 function navegar(){
   const h=["#playlist","#galeria-p"].includes(location.hash)?location.hash:"#villa";
   $("villa").hidden=h!=="#villa"; $("playlist-p").hidden=h!=="#playlist"; $("galeria-p").hidden=h!=="#galeria-p";
@@ -2684,6 +2537,7 @@ function mpRecibir(de,d){
     mpAviso(`${String(d.n||"Alguien").slice(0,14)}: ${x}`);
     if(MP.host) mpDifundir({...d,id:de},de);
   } else if(d.t==="g"&&d.item&&d.item.k){ invAgregar(d.item); mpAviso(`🎁 ${String(d.n||"Alguien").slice(0,14)} te regaló ${String(d.item.n).slice(0,40)}`); if(MP.host) mpDifundir({...d},de); }
+  else if(d.t==="b") ptRecibir(de,d);
   else if(d.t==="m"&&MUSICA.length){ radioAplicar(d); if(MP.host) mpDifundir({...d},de); }
   else if(d.t==="a"&&COMPARTIR_PROGRESO&&Array.isArray(d.a)){
     const nuevos=d.a.filter(x=>CAPITULOS.some(c=>c.dia===x)&&!abiertos.includes(x));
@@ -3064,34 +2918,6 @@ function cuarto(W,H,o={}){
   R(0,M,W,6,"#0002"); R(-8,0,8,H,"#4a2d14"); R(W,0,8,H,"#4a2d14"); R(-8,H,W+16,8,"#4a2d14");
 }
 function suelo(W,H,col="#dfecf6",motas="#c3d8ea"){ R(-600,-600,W+1200,H+1200,col); let s=11; const a=()=>(s=(s*16807)%2147483647)/2147483647; for(let i=0;i<W*H/220;i++) R(a()*W,a()*H,1.5,1,i%3?motas:"#fff"); }
-/* Pasto nevado detallado: se pinta una sola vez en un lienzo aparte (como el piso de tablones) y luego se estampa.
-   Lleva manchas de pasto, montoncitos de nieve con sombra azulada, matitas asomando, piedras y ramitas con nieve, y destellos. */
-const NEVADOS=new Map();
-function nevada(W,H,col="#dfecf6",motas="#c3d8ea"){
-  R(-600,-600,W+1200,H+1200,col);
-  const clave=[W,H,col,motas].join(); let c=NEVADOS.get(clave);
-  if(!c){ c=document.createElement("canvas"); c.width=W*2; c.height=H*2; const antes=g; g=c.getContext("2d"); g.setTransform(2,0,0,2,0,0);
-    try{ pintarNevado(W,H,col,motas); } finally{ g=antes; } NEVADOS.set(clave,c); }
-  const sm=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(c,0,0,W,H); g.imageSmoothingEnabled=sm;
-}
-function pintarNevado(W,H,col,motas){
-  let sd=7; const a=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  R(0,0,W,H,col);
-  for(let i=0;i<W*H/420;i++){ const x=a()*W,y=a()*H; g.globalAlpha=.28; elipse(x,y,5+a()*12,2+a()*5,i%2?motas:mezcla(col,"#ffffff",.35)); }
-  g.globalAlpha=1;
-  for(let i=0;i<W*H/160;i++) R(a()*W,a()*H,1.5,1,i%3?motas:"#fff");
-  for(let i=0;i<W*H/2300;i++){ const x=a()*W,y=a()*H, rx=7+a()*14, ry=rx*.38;
-    elipse(x+1,y+ry*.55,rx,ry,"#aec3d8"); elipse(x,y+ry*.2,rx,ry,"#eef5fb"); elipse(x-rx*.15,y-ry*.1,rx*.7,ry*.6,"#fff");
-    if(a()<.6) elipse(x+rx*.5,y+ry*.15,rx*.4,ry*.5,"#fff"); }
-  for(let i=0;i<W*H/1100;i++){ const x=a()*W,y=a()*H, n=3+Math.floor(a()*3);
-    elipse(x,y+1.2,3.4,1.3,"#d6e4f0");
-    for(let k=0;k<n;k++){ const dx=(k-(n-1)/2)*1.1, h=2.5+a()*3.5, lean=(a()-.5)*2; g.strokeStyle=["#4f7d45","#6c9a52","#3a6540","#86a85a"][(k+i)%4]; g.lineWidth=.9; g.beginPath(); g.moveTo(x+dx,y+1); g.lineTo(x+dx+lean,y+1-h); g.stroke(); }
-    elipse(x,y+1.6,2.6,.9,"#fff"); }
-  for(let i=0;i<W*H/9000;i++){ const x=a()*W,y=a()*H;
-    if(a()<.5){ elipse(x,y+1,2.6,1.7,"#7d7468"); elipse(x-.3,y+.2,2.2,1.1,"#9b9285"); elipse(x-.2,y-.6,1.8,.8,"#fff"); }
-    else { g.strokeStyle="#6b4a30"; g.lineWidth=.9; g.beginPath(); g.moveTo(x-3,y+1); g.lineTo(x+3,y-.5); g.moveTo(x,y+.2); g.lineTo(x+1.5,y-2); g.stroke(); R(x-2,y-.6,3,1,"#fff"); } }
-  for(let i=0;i<W*H/700;i++){ const x=a()*W,y=a()*H; R(x,y,1,1,"#fff"); if(i%5===0){ R(x-1,y,3,.7,"#ffffffcc"); R(x,y-1,.7,3,"#ffffffcc"); } }
-}
 function ventanaE(x,y,w=44,h=38,marco="#7a4820"){ R(x-3,y-3,w+6,h+6,marco); R(x,y,w,h,"#1d3557"); const t=AN()/900; for(let i=0;i<9;i++) R(x+(i*17+Math.sin(t+i)*4+400)%w,y+(i*11+t*9)%h,1.5,1.5,"#fff"); elipse(x+w/2,y+h+2,w*.55,6,"#eef6ff"); R(x+w/2-1,y,2,h,marco); R(x,y+h/2,w,2,marco); R(x-6,y+h+3,w+12,4,marco); R(x-8,y-4,7,h+4,"#a52a35"); R(x+w+1,y-4,7,h+4,"#a52a35"); }
 function guirnalda(x0,x1,y,cae=10){ const t=AN()/350; for(let i=0;i<=24;i++){ const f=i/24, x=x0+(x1-x0)*f, yy=y+Math.sin(f*Math.PI)*cae; R(x,yy,(x1-x0)/24+1,1,"#3a2415"); elipse(x,yy+3,1.8,2.4,["#ffd866","#ff6b81","#7fe0a0","#7cc4ff"][(i+(t|0))%4]); } }
 function arbolito(x,y,s=2){ escala(x,y,s,()=>pino(x-8,y-23)); }
@@ -3236,6 +3062,8 @@ function dibujarEscena(t,zoomExtra=1){
   g.setTransform(1,0,0,1,0,0);
   if(YO.ride){ const c=todas().find(c=>c.id===YO.ride); if(c){ const i=jinetes(c.id).findIndex(j=>j.yo); asiento=c.asiento(Math.max(0,i),AN()); fx=asiento[0]; fy=asiento[1]-20; z*=1.35; } }
   z*=zoomExtra;
+  /* en partido la cámara se aleja y sigue la jugada, sin perderte de vista */
+  if(PT.on&&ESC.id==="cancha"){ z*=.72; const m=Math.max(0,r.width/z/2-30); fx=Math.max(YO.x-m,Math.min(YO.x+m,PT.x)); }
   cam.z=cam.z?cam.z+(z-cam.z)*.12:z*.82;
   E=cam.z*d; VW=r.width/cam.z; VH=r.height/cam.z;
   const enc=(tot,v,p)=>v>=tot+16?(tot-v)/2:Math.max(-8,Math.min(tot+8-v,p-v/2));
@@ -3724,15 +3552,15 @@ ESCENAS.correos={n:"📮 Oficina de correspondencia",W:440,H:300,ini:[220,274],
 const puestoE=(id,x,y,col,nombre,emoji,k,item,comida)=>cosa({id,x,y,w:70,h:64,n:nombre,s:[66,18],at:[x,y+18],
   d(){ sombra(x,y,38); R(x-32,y-56,3,56,"#5a3418"); R(x+29,y-56,3,56,"#5a3418"); caja3(x-33,y,66,20,col,"#c28a55"); for(let i=0;i<7;i++){ R(x-35+i*10,y-66,10,13,i%2?"#fdf6e9":col); elipse(x-30+i*10,y-53,5,4,i%2?"#fdf6e9":col); } cartelito(nombre,x,y-9,"#fdf6e9","#4a2d14",7); [-18,0,18].forEach(a=>emo(emoji,x+a,y-29,12)); },
   a(){ elegir("¿Te llevas uno?",[[`${emoji} ${item}`,()=>dar(k,emoji,item,comida)]],[x,y-68]); }});
-ESCENAS.kermes={n:"💒 Kermés",W:640,H:380,piso:92,ini:[320,352],nieve:true,saludo:"El juez de la kermés les espera en el arco 💒",
+ESCENAS.kermes={n:"💒 Kermés",W:640,H:380,piso:92,ini:[320,352],nieve:true,saludo:"La jueza de la kermés les espera en el arco 💒",
  fondo(){ suelo(640,380,"#e3d2b3","#c9b490"); for(let i=20;i<640;i+=62) arbolito(i,70,2.2); for(let j=0;j<6;j++){ guirnalda(j*107,(j+1)*107,42,14); } for(let i=0;i<640;i+=16){ forma([[i,84],[i+14,84],[i+7,98]],["#e0457b","#ffd866","#4aa063","#3a9ad0"][(i/16)%4]); } R(290,190,60,170,"#a52a35"); R(294,190,52,170,"#c8434e"); },
  cosas:()=>[
   cosa({id:"arco",x:320,y:172,w:120,h:100,n:"Casarnos en el arco",at:[302,188],orden:100,
     d(){ R(262,118,8,54,"#fdf6e9"); R(370,118,8,54,"#fdf6e9"); g.strokeStyle="#fdf6e9"; g.lineWidth=8; g.beginPath(); g.arc(320,122,54,Math.PI,0); g.stroke(); adornoArco(320,122,54,266,374,122,168,15,0,13); if(V("kermes","casados")) cartelito("¡Vivan los novios! 💕",320,56); },
     a(){ const faltan=[!tengo("anillos")&&"anillos 💍",!tengo("ramo")&&"ramo 💐"].filter(Boolean);
-      if(faltan.length) return elegir("El juez: «Para la boda faltan "+faltan.join(" y ")+"». Búscalos en los puestos.",[],[320,100]);
-      elegir(`El juez: «${mpNombre()}, ¿aceptas este matrimonio de kermés?»`,[["💍 ¡Acepto!",()=>{ setV("kermes","casados",true); decir("¡Acepto! 💍"); for(let i=0;i<14;i++) setTimeout(()=>flota(["💕","🎉","🌸"][i%3],280+Math.random()*80,100+Math.random()*60),i*120); dar("acta","📜","Acta de matrimonio de kermés"); }],["🏃 Huir",()=>aviso("La jueza te mira muy seria 😂")]],[320,100]); }}),
-  npc("jueza",340,166,NPCP("#333333","#1d1a1a",{piel:"#8d5a3b"}),"el Juez",["Traigan anillos y ramo, y párense en el arco.","Aquí el amor es de mentiritas... o no tanto."]),
+      if(faltan.length) return elegir("La jueza: «Para la boda faltan "+faltan.join(" y ")+"». Búscalos en los puestos.",[],[320,100]);
+      elegir(`La jueza: «${mpNombre()}, ¿aceptas este matrimonio de kermés?»`,[["💍 ¡Acepto!",()=>{ setV("kermes","casados",true); decir("¡Acepto! 💍"); for(let i=0;i<14;i++) setTimeout(()=>flota(["💕","🎉","🌸"][i%3],280+Math.random()*80,100+Math.random()*60),i*120); dar("acta","📜","Acta de matrimonio de kermés"); }],["🏃 Huir",()=>aviso("La jueza te mira muy seria 😂")]],[320,100]); }}),
+  npc("jueza",340,166,NPCP("#333333","#1d1a1a",{estilo:"largo",lentes:true}),"la Jueza",["Traigan anillos y ramo, y párense en el arco.","Aquí el amor es de mentiritas... o no tanto."]),
   puestoE("anillos",110,180,"#8a4fb0","ANILLOS","💍","anillos","Anillos de kermés"),
   puestoE("flores",110,300,"#e0457b","FLORES","💐","ramo","Ramo de novios"),
   puestoE("elotes",530,180,"#4aa063","ELOTES","🌽","elote","Elote preparado",true),
@@ -3815,7 +3643,7 @@ const bandCO=(x,y,w,h)=>{ R(x,y,w,h/2,"#f2c230"); R(x,y+h/2,w,h/4,"#1d3f8f"); R(
 const bandMX=(x,y,w,h)=>{ R(x,y,w/3,h,"#2f6b4f"); R(x+w/3,y,w/3,h,"#fdf6e9"); R(x+2*w/3,y,w/3,h,"#c8232f"); elipse(x+w/2,y+h/2,h*.12,h*.12,"#8a5a2b"); };
 function uniforme(i){ const p=CONFIG.personaje; if(i<0){ if(UNI.o) Object.assign(p,UNI.o); UNI.o=null; return; } if(!UNI.o) UNI.o={ropa:p.ropa,pantalon:p.pantalon}; p.ropa=EQ[i].ropa; p.pantalon=EQ[i].pant; }
 function penInicio(){ if(PEN.ani) return; elegir("¡Penales amistosos! ¿Con qué selección vas?",[["🇨🇴 Colombia",()=>penEmpieza(0)],["🇲🇽 México",()=>penEmpieza(1)]],[360,190]); }
-function penEmpieza(i){ uniforme(i); Object.assign(PEN,{on:true,t:0,g:[0,0],n:[0,0],ani:null}); aviso(`Tú con ${EQ[i].n} ${EQ[i].e}, y la otra persona con ${EQ[1-i].n} ${EQ[1-i].e}`); penTurno(); }
+function penEmpieza(i){ if(PT.on) ptTerminar(); uniforme(i); Object.assign(PEN,{on:true,t:0,g:[0,0],n:[0,0],ani:null}); aviso(`Tú con ${EQ[i].n} ${EQ[i].e}, y la otra persona con ${EQ[1-i].n} ${EQ[1-i].e}`); penTurno(); }
 function penTurno(){ const k=PEN.t; elegir(`${EQ[k].e} Patea ${EQ[k].n}. ¡Que ${EQ[1-k].n} no mire! 🙈 ¿Hacia dónde?`,LADO.map((l,i)=>[l,()=>penAtaja(i)]),[360,190]); }
 function penAtaja(tiro){ const d=1-PEN.t; elegir(`${EQ[d].e} Ataja ${EQ[d].n}. ¿Hacia dónde te lanzas? 🧤`,LADO.map((l,i)=>[l,()=>penDispara(tiro,i)]),[360,190]); }
 function penDispara(tiro,salto){
@@ -3826,6 +3654,84 @@ function penDispara(tiro,salto){
     else setTimeout(penTurno,1500); },1300);
 }
 function fig(x,y,e){ sombra(x,y,7); R(x-4,y-15,8,9,EQ[e].ropa); R(x-4,y-6,8,6,EQ[e].pant); elipse(x,y-19,4,4,"#f0c29a"); }
+/* ---- Partido libre: los dos corren y le pegan al balón (compartido en la villa) ---- */
+const PT={on:false,x:360,y:240,vx:0,vy:0,g:[0,0],eq:0,pausa:0,msg:"",mt:0,golpe:0,envio:0,visto:0,px:0,py:0};
+const ptDifundir=d=>{ if(MP.listo) mpDifundir({t:"b",...d}); };
+const ptEstado=()=>({k:"e",on:PT.on,x:PT.x,y:PT.y,vx:PT.vx,vy:PT.vy,g:PT.g,eq:PT.eq,p:Math.max(0,PT.pausa-ahora()),m:PT.mt>ahora()?PT.msg:""});
+/* uno solo lleva la cuenta: el anfitrión si está en la cancha; si no, el primero de los que estén */
+function ptMando(){
+  if(!MP.listo) return true;
+  const ids=[MP.id,...[...MP.otros.values()].filter(o=>o.esc==="cancha").map(o=>o.id)];
+  const jefe=ids.find(i=>String(i).startsWith("camo-"))||ids.sort()[0];
+  return jefe===MP.id || ahora()-PT.visto>1500;
+}
+function ptCentro(){ Object.assign(PT,{x:360,y:240,vx:0,vy:0}); }
+function ptElegir(){ if(PEN.ani) return; elegir("¡Partido libre! ¿Con qué selección juegas?",[["🇨🇴 Colombia",()=>ptEmpieza(0)],["🇲🇽 México",()=>ptEmpieza(1)]],[360,190]); }
+function ptEmpieza(i){
+  uniforme(i); PEN.on=false; ptCentro(); Object.assign(PT,{on:true,eq:i,g:[0,0],pausa:0,mt:0,visto:ahora()});
+  YO.ruta=[]; YO.meta=null; YO.x=i?430:290; YO.y=242;
+  ptDifundir(ptEstado()); aviso("Corre hacia el balón para pegarle ⚽ Cerquita de él, toca «¡Tirar!»");
+}
+function ptTerminar(){ PT.on=false; PT.mt=0; ptCentro(); ptDifundir(ptEstado()); }
+function ptGolpe(vx,vy){
+  PT.vx=vx; PT.vy=vy; PT.golpe=ahora()+220;
+  if(!ptMando()) ptDifundir({k:"g",x:PT.x,y:PT.y,vx,vy});
+}
+function ptTirar(){
+  if(!PT.on||PT.pausa>ahora()) return;
+  if(Math.hypot(PT.x-YO.x,PT.y-YO.y)>30) return aviso("Acércate un poquito más al balón ⚽");
+  const miEq=CONFIG.personaje.ropa===EQ[1].ropa?1:0, tx=miEq?44:676, ty=240+(Math.random()-.5)*60, d=Math.hypot(tx-PT.x,ty-PT.y)||1;
+  ptGolpe((tx-PT.x)/d*8,(ty-PT.y)/d*8); flota("💥",PT.x,PT.y-8);
+}
+function ptRecibir(de,d){
+  if(MP.host) mpDifundir(d,de);
+  if(d.k==="g"){ if(PT.on&&ptMando()) Object.assign(PT,{x:+d.x||360,y:+d.y||240,vx:+d.vx||0,vy:+d.vy||0}); return; }
+  const antes=PT.on, lejos=Math.hypot(d.x-PT.x,d.y-PT.y)>40||!antes;
+  Object.assign(PT,{on:!!d.on,eq:d.eq?1:0,g:[+d.g[0]||0,+d.g[1]||0],vx:+d.vx||0,vy:+d.vy||0,visto:ahora(),pausa:d.p?ahora()+d.p:0});
+  if(ahora()>PT.golpe){ if(lejos){ PT.x=+d.x; PT.y=+d.y; } else { PT.x+=(d.x-PT.x)*.5; PT.y+=(d.y-PT.y)*.5; } }
+  if(d.m){ PT.msg=String(d.m).slice(0,40); PT.mt=ahora()+900; }
+  if(PT.on&&!antes&&ESC&&ESC.id==="cancha"){ PEN.on=false; if(!UNI.o) uniforme(1-PT.eq); cerrarB(); aviso("¡Empezó el partido! Corre por el balón ⚽"); }
+}
+function ptTick(){
+  const b=ptBarra(); b.hidden=!PT.on;
+  const m=`🇨🇴 ${PT.g[0]} - ${PT.g[1]} 🇲🇽`; if(b.firstChild.textContent!==m) b.firstChild.textContent=m;
+  const mx=YO.x-PT.px, my=YO.y-PT.py; PT.px=YO.x; PT.py=YO.y;
+  if(!PT.on) return;
+  const t=ahora(), jefe=ptMando();
+  if(PT.pausa){ if(t>=PT.pausa){ PT.pausa=0; ptCentro(); } }
+  else {
+    PT.x+=PT.vx; PT.y+=PT.vy; PT.vx*=.972; PT.vy*=.972;
+    const porteria=PT.y>202&&PT.y<280;
+    if(PT.y<126||PT.y>356){ PT.y=Math.max(126,Math.min(356,PT.y)); PT.vy*=-.8; }
+    if(!porteria&&(PT.x<58||PT.x>662)){ PT.x=Math.max(58,Math.min(662,PT.x)); PT.vx*=-.8; }
+    if(porteria&&(PT.x<46||PT.x>674)){
+      if(jefe){ const eq=PT.x<360?1:0; PT.g=PT.g.map((n,i)=>n+(i===eq?1:0)); PT.msg=`¡GOOOL de ${EQ[eq].n}! ${EQ[eq].e}`; PT.mt=t+1800; PT.pausa=t+1800; PT.vx=PT.vy=0; ptDifundir(ptEstado()); }
+      else { PT.x=Math.max(40,Math.min(680,PT.x)); PT.vx=PT.vy=0; }
+    }
+    const dx=PT.x-YO.x, dy=PT.y-YO.y, d=Math.hypot(dx,dy);
+    if(!PT.pausa&&d<14&&t>PT.golpe){
+      const ux=d?dx/d:1, uy=d?dy/d:0, corre=Math.hypot(mx,my)<8?Math.hypot(mx,my):0, f=2.2+corre*.9;
+      ptGolpe(ux*f+(corre?mx*.5:0), uy*f+(corre?my*.5:0));
+    }
+  }
+  if(jefe&&t-PT.envio>80){ PT.envio=t; ptDifundir(ptEstado()); }
+}
+function ptBarra(){
+  if(ptBarra.b) return ptBarra.b;
+  const b=el("div"); b.id="pt-barra"; b.hidden=true;
+  const boton=(t,fn)=>{ const x=el("button",t); x.type="button"; x.onclick=fn; b.append(x); };
+  const marca=el("p"); marca.id="pt-marca"; b.append(marca);
+  boton("✖ Terminar",ptTerminar); boton("🎯 ¡Tirar!",ptTirar);
+  $("escenario").append(b); return ptBarra.b=b;
+}
+function ptClic(x,y){
+  if(!PT.on||x<40||x>680||y<110||y>372) return false;
+  cerrarB(); YO.sit=null; YO.meta=null;
+  /* tocar el balón: correr y pasar a través de él */
+  if(Math.hypot(x-PT.x,y-PT.y)<24){ const d=Math.hypot(PT.x-YO.x,PT.y-YO.y)||1; x=PT.x+(PT.x-YO.x)/d*16; y=PT.y+(PT.y-YO.y)/d*16; }
+  YO.ruta=caminoA(x,y); return true;
+}
+addEventListener("keydown",e=>{ if(e.key.toLowerCase()==="x"&&ESC&&ESC.id==="cancha"&&e.target.tagName!=="INPUT"&&!$("ventana").open) ptTirar(); });
 function canchaFondo(){
   R(0,0,720,470,"#3a4258"); R(0,0,360,112,"#2a3f7a"); R(360,0,360,112,"#2f6b4f");
   R(0,372,360,98,"#e9dfb8"); R(360,372,360,98,"#cfe0d2"); R(358,372,4,98,"#fdf6e9");
@@ -3842,21 +3748,23 @@ function canchaFondo(){
   pts.forEach(([x,y],i)=>forma([[x,y],[x+16,y],[x+8,y+14]],x<360?["#f2c230","#1d3f8f","#c8232f"][i%3]:["#2f6b4f","#fdf6e9","#c8232f"][i%3]));
   cartelito("RINCÓN COLOMBIA",140,428,"#f2c230","#1d3f8f",8); cartelito("RINCÓN MÉXICO",580,428,"#fdf6e9","#2f6b4f",8);
 }
-ESCENAS.cancha={n:"⚽ Estadio Colombia · México",W:720,H:470,piso:96,ini:[360,442],saludo:"Colombia 🇨🇴 vs México 🇲🇽: toquen el balón para los penales ⚽",
- fondo(){ pisoFijo("cancha2",0,0,720,470,canchaFondo); const [a,b]=PEN.g;
+ESCENAS.cancha={n:"⚽ Estadio Colombia · México",W:720,H:470,piso:96,ini:[360,442],saludo:"Colombia 🇨🇴 vs México 🇲🇽: toquen el balón para jugar partido o penales ⚽",
+ tick:ptTick, clic:ptClic,
+ fondo(){ pisoFijo("cancha2",0,0,720,470,canchaFondo); const [a,b]=PT.on?PT.g:PEN.g;
    R(246,4,228,60,"#10243c"); R(246,4,228,3,"#e8c474"); bandCO(254,12,16,11); bandMX(450,12,16,11); txt("COLOMBIA",312,21,8,"#f2c230"); txt("MÉXICO",410,21,8,"#7fe0a0");
-   txt(a,330,48,24,"#f2c230"); txt("-",360,46,18,"#fff"); txt(b,390,48,24,"#7fe0a0"); txt(PEN.on?`Patea ${EQ[PEN.t].e}`:"Penales amistosos",360,60,7,"#9fd0ff"); },
+   txt(a,330,48,24,"#f2c230"); txt("-",360,46,18,"#fff"); txt(b,390,48,24,"#7fe0a0"); txt(PT.on?"Partido libre":PEN.on?`Patea ${EQ[PEN.t].e}`:"Penales amistosos",360,60,7,"#9fd0ff"); },
  encima(){ const t=ahora(), a=PEN.ani;
+   if(PT.on){ sombra(PT.x,PT.y+1,6); emo("⚽",PT.x,PT.y,13); if(PT.mt>t) cartelito(PT.msg,360,150,"#ffd866","#a52a35",18); return; }
    if(PEN.on||a){ const k=a?a.k:PEN.t, sp=k?152:568, gx=k?44:676, d=k?-1:1, u=a?Math.min(1,(t-a.t0)/600):0, v=a?Math.min(1,(t-a.t0)/450):0;
      fig(sp-14*d,244,k); fig(gx-8*d,240+(a?(PTY[a.salto]-240)*v:0),1-k);
      const bx=sp+(gx-sp)*u, by=240+(a?(PTY[a.tiro]-240)*u:0)-Math.sin(u*Math.PI)*10; sombra(bx,240+(a?(PTY[a.tiro]-240)*u:0),6); emo("⚽",bx,by,13); }
    if(PEN.mt>t) cartelito(PEN.msg,360,150,"#ffd866","#a52a35",22); },
- cosas:()=>{ const sal=salida(360,466); const a0=sal.a; sal.a=()=>{ uniforme(-1); PEN.on=false; PEN.ani=null; a0(); };
+ cosas:()=>{ const sal=salida(360,466); const a0=sal.a; sal.a=()=>{ uniforme(-1); PEN.on=false; PEN.ani=null; if(PT.on&&![...MP.otros.values()].some(o=>o.esc==="cancha")) ptTerminar(); PT.on=false; ptBarra().hidden=true; a0(); };
   const vit=(id,x,y,e,k,n)=>fuente(id,x,y,"Tomar: "+n,e,k,n,false);
   return [
    cosa({id:"gradas",x:360,y:96,w:420,h:70,n:"Sentarse en las gradas",at:[360,108],d(){},a(){ sentarEn(360,100,"¡Vamos, equipos! 📣"); }}),
-   cosa({id:"balon",x:360,y:240,w:44,h:34,n:"Penales amistosos",at:[360,258],d(){ if(!PEN.on){ sombra(360,240,8); emo("⚽",360,238,15); cartelito("PENALES",360,214,"#fdf6e9","#1d3557",8); } else emo("🔔",360,238,13); },
-    a(){ if(PEN.ani) return; if(PEN.on) elegir("Esta tanda sigue en pie.",[["▶️ Seguir",penTurno],["🔁 Empezar de nuevo",penInicio]],[360,190]); else penInicio(); }}),
+   ...(PT.on?[]:[cosa({id:"balon",x:360,y:240,w:44,h:34,n:"Jugar con el balón",at:[360,258],d(){ if(!PEN.on){ sombra(360,240,8); emo("⚽",360,238,15); cartelito("JUGAR",360,214,"#fdf6e9","#1d3557",8); } else emo("🔔",360,238,13); },
+    a(){ if(PEN.ani) return; if(PEN.on) elegir("Esta tanda sigue en pie.",[["▶️ Seguir",penTurno],["🔁 Empezar de nuevo",penInicio],["⚽ Partido libre",ptElegir]],[360,190]); else elegir("¿A qué jugamos?",[["⚽ Partido libre",ptElegir],["🥅 Penales",penInicio]],[360,190]); }})]),
    cosa({id:"vestidor",x:360,y:418,w:70,h:56,n:"Cambiar de uniforme",s:[64,8],at:[360,432],d(){ R(326,366,3,52,"#555"); R(391,366,3,52,"#555"); R(326,366,68,3,"#555"); [["#f2c230",0],["#2f6b4f",1]].forEach(([c,i])=>{ R(334+i*30,372,22,24,c); R(330+i*30,372,30,7,c); R(334+i*30,392,22,4,i?"#f4f4f4":"#1d3f8f"); }); },
     a(){ elegir("Elige uniforme:",[["🇨🇴 Colombia",()=>uniforme(0)],["🇲🇽 México",()=>uniforme(1)],["👕 Mi ropa",()=>uniforme(-1)]],[360,360]); }}),
    vit("vcb",90,454,"🇨🇴","banderinCO","Banderín de Colombia"), vit("vcs",140,454,"🧣","bufandaCO","Bufanda tricolor"), vit("vcl",190,454,"⚽","balonCO","Balón amarillo"),
@@ -3879,7 +3787,7 @@ ESCENAS.pastel={n:"🍰 Pastelería",W:520,H:320,ini:[260,292],saludo:"Toca dire
 
 /* ---------- 8. Banquitas escondidas ---------- */
 ESCENAS.banquitas={n:"🫂 Las banquitas",W:480,H:340,piso:100,ini:[240,312],nieve:true,saludo:"Un rincón tranquilo. Aquí se vale estar mal un ratito.",
- fondo(){ nevada(480,340,"#c9dccf","#a9c4b2"); for(let i=10;i<480;i+=34) arbolito(i,86+(i%2)*14,2.7); elipse(240,220,170,85,"#dfecf6"); trazo([[240,340],[240,240]],30,"#d8cbbb"); [[70,300],[380,310],[400,150],[60,160]].forEach(([x,y])=>flores(x,y,5)); const t=ahora()/900; for(let i=0;i<12;i++){ g.globalAlpha=.5+Math.sin(t*2+i)*.5; elipse(30+(i*97)%420+Math.sin(t+i)*14,100+(i*53)%200+Math.cos(t+i)*8,1.8,1.8,"#fff3a0"); g.globalAlpha=1; } },
+ fondo(){ suelo(480,340,"#c9dccf","#a9c4b2"); for(let i=10;i<480;i+=34) arbolito(i,86+(i%2)*14,2.7); elipse(240,220,170,85,"#dfecf6"); trazo([[240,340],[240,240]],30,"#d8cbbb"); [[70,300],[380,310],[400,150],[60,160]].forEach(([x,y])=>flores(x,y,5)); const t=ahora()/900; for(let i=0;i<12;i++){ g.globalAlpha=.5+Math.sin(t*2+i)*.5; elipse(30+(i*97)%420+Math.sin(t+i)*14,100+(i*53)%200+Math.cos(t+i)*8,1.8,1.8,"#fff3a0"); g.globalAlpha=1; } },
  cosas:()=>[
   banco("b1",160,210), banco("b2",320,210),
   cosa({id:"farol",x:240,y:190,w:26,h:90,n:"Farolito",s:[10,6],at:[240,206],d(){ const on=V("banquitas","luz",false); if(on) elipse(240,116,54,44,"#ffd86633"); R(238,122,4,68,"#333"); R(231,104,18,20,"#333"); R(234,108,12,12,on?"#ffd866":"#555f70"); },a(){ const on=!V("banquitas","luz",false); setV("banquitas","luz",on); aviso(on?"Una lucecita para los días difíciles 🏮":"Apagado"); }}),
@@ -3918,7 +3826,7 @@ let TZ=[];
 const HIERBAS=[["manzanilla","🌼"],["menta","🌿"],["jamaica","🌺"],["lavanda","💜"],["canela","🪵"],["miel","🍯"]];
 const BEBIDAS=[["🧋","Té de burbujas"],["🍵","Matcha"],["🧃","Té helado de durazno"],["🫖","Té negro con leche"]];
 ESCENAS.te={n:"🍵 Casa de té",W:560,H:330,ini:[280,302],saludo:"A la izquierda, bebidas listas. A la derecha, haz tu propia tisana.",
- fondo(){ cuarto(560,330,{pared:"#cfe0c8",piso:"#b08a60",papel:"#b9cfb0",tablon:true}); /* piso detallado: sombras bajo los muebles, alfombra de pasillo con rombos y flecos, y alfombras redondas bajo las mesas */ R(20,158,180,6,"#0003"); R(340,182,180,6,"#0003"); [[150,"#5d7a58"],[415,"#4b6e8a"]].forEach(([cx,c])=>{ elipse(cx,274,66,26,"#0003"); elipse(cx,271,64,24,c); elipse(cx,271,56,20,"#e9ddbd"); elipse(cx,271,48,16,c); elipse(cx,271,38,11,"#e9ddbd"); [-24,0,24].forEach(a=>forma([[cx+a,265],[cx+a+4,271],[cx+a,277],[cx+a-4,271]],c)); }); R(233,209,98,122,"#0003"); R(230,206,98,122,"#7a2e3a"); R(234,210,90,114,"#e8d9b0"); R(238,214,82,106,"#8a3a46"); for(let j=0;j<5;j++) for(let i=0;i<3;i++){ const x=256+i*24, y=232+j*20; forma([[x,y-8],[x+8,y],[x,y+8],[x-8,y]],"#e8c474"); forma([[x,y-4],[x+4,y],[x,y+4],[x-4,y]],"#7a2e3a"); } for(let i=0;i<9;i++){ R(231+i*11,203,2,4,"#e8d9b0"); R(231+i*11,328,2,4,"#e8d9b0"); } R(238,214,82,2,"#fff3"); R(238,318,82,2,"#0003"); ventanaE(250,22,60,44); cartelito("BEBIDAS LISTAS",110,24); cartelito("TISANERÍA",430,24); [[24,40],[210,30],[540,44],[330,36]].forEach(([x,y])=>{ R(x-1,6,1,y-6,"#3a2415"); elipse(x,y+10,11,12,"#e8c474"); elipse(x,y+10,18,19,"#ffd86622"); }); },
+ fondo(){ cuarto(560,330,{pared:"#cfe0c8",piso:"#b08a60",papel:"#b9cfb0"}); ventanaE(250,22,60,44); cartelito("BEBIDAS LISTAS",110,24); cartelito("TISANERÍA",430,24); [[24,40],[210,30],[540,44],[330,36]].forEach(([x,y])=>{ R(x-1,6,1,y-6,"#3a2415"); elipse(x,y+10,11,12,"#e8c474"); elipse(x,y+10,18,19,"#ffd86622"); }); },
  cosas:()=>[
   cosa({id:"vitrina",x:110,y:158,w:170,h:80,n:"Vitrina de bebidas",s:[170,18],at:[110,176],orden:158,d(){ R(25,78,170,80,"#5a3418"); R(30,83,160,66,"#cfe8f4"); R(30,116,160,3,"#5a3418"); R(30,83,160,4,"#fff"); g.fillStyle="#ffffff33"; g.fillRect(40,83,14,66); },a(){ aviso("Toca la bebida que se te antoje 🧊"); }}),
   ...BEBIDAS.map(([e,n],i)=>cosa({id:"bb"+i,x:66+(i%2)*88,y:i<2?114:147,w:44,h:28,n:n,orden:160,at:[66+(i%2)*88,176],d(){ emo(e,this.x,this.y-4,22); },a(){ dar("bebida"+i,e,n,true); }})),
@@ -3959,7 +3867,7 @@ let MEMO=null;
 function memoNuevo(){ const ic=CAPITULOS[10].iconos; MEMO={c:[...ic,...ic].sort(()=>Math.random()-.5),v:[],ok:new Set(),n:ic.length}; }
 memoNuevo();
 ESCENAS.feria={n:"🎡 La feria",W:840,H:580,piso:110,ini:[420,552],nieve:true,saludo:"Pide boletos en la taquilla y súbete a todo 🎟️",
- fondo(){ nevada(840,580,"#d9c6a8","#c2ab88"); for(let i=20;i<840;i+=56) arbolito(i,62,2.2); for(let j=0;j<7;j++) guirnalda(j*120,(j+1)*120,76,14); trazo([[420,580],[420,330],[150,300]],44,"#e8d9bd"); trazo([[420,330],[720,300]],44,"#e8d9bd"); },
+ fondo(){ suelo(840,580,"#d9c6a8","#c2ab88"); for(let i=20;i<840;i+=56) arbolito(i,62,2.2); for(let j=0;j<7;j++) guirnalda(j*120,(j+1)*120,76,14); trazo([[420,580],[420,330],[150,300]],44,"#e8d9bd"); trazo([[420,330],[720,300]],44,"#e8d9bd"); },
  cosas:()=>[ rueda, barco, carru, sillas, avion,
   cosa({id:"taquilla",x:330,y:540,w:66,h:80,n:"Taquilla",s:[64,20],at:[330,558],d(){ caja3(298,540,64,44,"#c8232f","#fdf6e9"); R(308,500,44,22,"#1d3557"); for(let i=0;i<6;i++) R(296+i*11.5,462,11.5,18,i%2?"#fdf6e9":"#c8232f"); cartelito("BOLETOS",330,534); persona(330,524,NPCP("#8a4fb0","#4a2d1a"),0,"sit"); },a(){ elegir("«¡Para los enamorados los boletos son gratis!»",[["🎟️ 1 boleto",()=>dar("boleto","🎟️","Boleto de la feria")],["🎟️×5",()=>{ invAgregar({k:"boleto",e:"🎟️",n:"Boleto de la feria"},5); aviso("5 boletos en la mochila"); }]],[330,465]); }}),
   cosa({id:"algodon",x:520,y:540,w:50,h:60,n:"Algodón de azúcar",s:[46,14],at:[520,558],d(){ caja3(496,540,48,24,"#e0457b","#fdf6e9"); elipse(510,498,12,13,"#ffb8d2"); elipse(530,494,12,13,"#bfe0ff"); R(509,508,2,10,"#8a5a2b"); R(529,505,2,12,"#8a5a2b"); },a(){ dar("algodon","🍭","Algodón de azúcar",true); }}),
