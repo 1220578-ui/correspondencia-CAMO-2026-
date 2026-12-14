@@ -199,9 +199,14 @@ body:not(.editando) #rc-lista .rc-ed{display:none}
 #rc-lista .rc-ed button{width:auto;display:inline-flex;padding:2px 10px;border:2px solid #8a5a2b;background:var(--crema);font-size:.95rem}
 #rc-lista .rc-ed button:disabled{opacity:.35}
 #rc-barra button{margin:2px}
-#estante{margin:24px 0 0}
+#estante{margin:24px 0 0;padding:14px 10px 16px;background:#4a2d14;border:6px solid #8a5a2b;outline:3px solid #2e1a0a;box-shadow:inset 0 -10px 0 #2e1a0a;text-align:center}
+.letrero{display:inline-block;position:relative;margin:0 auto 14px;padding:6px 22px;background:linear-gradient(#e8c474,#c8a24c);color:#4a2d14;border:3px solid #2e1a0a;box-shadow:0 3px 0 #000a;transform:rotate(-1.5deg)}
+.letrero::before,.letrero::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#4a2d14}
+.letrero::before{left:6px}.letrero::after{right:6px}
+.letrero b{display:block;letter-spacing:.2em;font-size:1.05rem}
+.letrero small{display:block;margin-top:2px;font-size:.72rem;line-height:1.2}
 #estante[hidden]{display:none}
-#vinilos{display:flex;gap:14px;overflow-x:auto;padding:14px 10px 16px;background:#4a2d14;border:6px solid #8a5a2b;outline:3px solid #2e1a0a;box-shadow:inset 0 -10px 0 #2e1a0a;text-align:center}
+#vinilos{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 6px;text-align:center}
 .vin{flex:none;width:92px;background:none;border:0;box-shadow:none;padding:0;color:var(--crema);cursor:pointer}
 .vin:hover,.vin:active{background:none;transform:none;box-shadow:none}
 .vin:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
@@ -224,6 +229,14 @@ body:not(.editando) #rc-lista .rc-ed{display:none}
 .td-brazo::after{content:"";position:absolute;left:-3px;bottom:-8px;width:11px;height:14px;background:#222;border:1px solid #000}
 .sonando .td-brazo{transform:rotate(24deg)}
 #rc-aviso{min-height:1.2em}
+@media (min-width:860px){
+  #playlist{max-width:1060px;display:grid;grid-template-columns:270px minmax(0,1fr);column-gap:24px}
+  #playlist>*{grid-column:1/-1}
+  #playlist>#estante{grid-column:1;grid-row:1;margin:24px 0 32px;display:flex;flex-direction:column;min-height:0}
+  #playlist>#rocola{grid-column:2;grid-row:1}
+  #estante[hidden]{display:none}
+  #vinilos{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-content:start;gap:16px 8px;overflow-x:hidden;overflow-y:auto;max-height:640px}
+}
 #vin-dlg input[type=text]{width:100%;margin:8px 0;padding:8px;background:#fffaf0;color:#2b2b2b;box-sizing:border-box}
 #vin-colores{display:flex;gap:8px;justify-content:center;margin:8px 0}
 #vin-colores button{width:34px;height:34px;padding:0;border:3px solid #4a2d14;border-radius:50%;box-shadow:none}
@@ -318,7 +331,7 @@ body:not(.editando) #rc-lista .rc-ed{display:none}
 <p id="mi-codigo-linea" class="tarjeta"></p>
 </div></div>
 <div id="playlist-p" class="pagina" hidden><h1>Playlist</h1><p>Canciones para escucharnos de lejos.</p><div id="playlist">
-<div id="estante" hidden><h2 class="rc-h">Viniles <small>toca uno para ponerlo en el tocadiscos</small></h2><div id="vinilos"></div></div>
+<div id="estante" hidden><div class="letrero"><b>VINILES</b><small>toca uno para ponerlo en el tocadiscos</small></div><div id="vinilos"></div></div>
 <div id="rocola" hidden>
   <div class="rc-techo"><span>♪ TOCADISCOS CAMO ♪</span><span class="rc-luces" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="rc-cuerpo">
