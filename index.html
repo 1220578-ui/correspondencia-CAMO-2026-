@@ -87,9 +87,6 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 #escenario.dentro #pueblo{height:100%}
 #e-nombre{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--crema);color:#2b2b2b;border:4px solid #8a5a2b;padding:0 12px;font-weight:700;white-space:nowrap;pointer-events:none}
 #e-salir{position:absolute;right:10px;top:10px;padding:4px 10px}
-#pt-barra{position:absolute;right:8px;bottom:58px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5}
-#pt-barra[hidden]{display:none}
-#pt-marca{margin:0;padding:4px 10px;background:#10243c;color:#fff;border:3px solid #e8c474}
 #e-accion{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;background:var(--verde)}
 #e-mudanza{position:absolute;left:10px;top:96px;background:var(--crema);color:#2b2b2b;border:3px solid #8a5a2b;padding:0 8px;font-size:14px;font-weight:700;pointer-events:none}
 #e-mudanza[hidden]{display:none}
@@ -2537,7 +2534,6 @@ function mpRecibir(de,d){
     mpAviso(`${String(d.n||"Alguien").slice(0,14)}: ${x}`);
     if(MP.host) mpDifundir({...d,id:de},de);
   } else if(d.t==="g"&&d.item&&d.item.k){ invAgregar(d.item); mpAviso(`🎁 ${String(d.n||"Alguien").slice(0,14)} te regaló ${String(d.item.n).slice(0,40)}`); if(MP.host) mpDifundir({...d},de); }
-  else if(d.t==="b") ptRecibir(de,d);
   else if(d.t==="m"&&MUSICA.length){ radioAplicar(d); if(MP.host) mpDifundir({...d},de); }
   else if(d.t==="a"&&COMPARTIR_PROGRESO&&Array.isArray(d.a)){
     const nuevos=d.a.filter(x=>CAPITULOS.some(c=>c.dia===x)&&!abiertos.includes(x));
@@ -3062,8 +3058,6 @@ function dibujarEscena(t,zoomExtra=1){
   g.setTransform(1,0,0,1,0,0);
   if(YO.ride){ const c=todas().find(c=>c.id===YO.ride); if(c){ const i=jinetes(c.id).findIndex(j=>j.yo); asiento=c.asiento(Math.max(0,i),AN()); fx=asiento[0]; fy=asiento[1]-20; z*=1.35; } }
   z*=zoomExtra;
-  /* en partido la cámara se aleja y sigue la jugada, sin perderte de vista */
-  if(PT.on&&ESC.id==="cancha"){ z*=.72; const m=Math.max(0,r.width/z/2-30); fx=Math.max(YO.x-m,Math.min(YO.x+m,PT.x)); }
   cam.z=cam.z?cam.z+(z-cam.z)*.12:z*.82;
   E=cam.z*d; VW=r.width/cam.z; VH=r.height/cam.z;
   const enc=(tot,v,p)=>v>=tot+16?(tot-v)/2:Math.max(-8,Math.min(tot+8-v,p-v/2));
@@ -3643,7 +3637,7 @@ const bandCO=(x,y,w,h)=>{ R(x,y,w,h/2,"#f2c230"); R(x,y+h/2,w,h/4,"#1d3f8f"); R(
 const bandMX=(x,y,w,h)=>{ R(x,y,w/3,h,"#2f6b4f"); R(x+w/3,y,w/3,h,"#fdf6e9"); R(x+2*w/3,y,w/3,h,"#c8232f"); elipse(x+w/2,y+h/2,h*.12,h*.12,"#8a5a2b"); };
 function uniforme(i){ const p=CONFIG.personaje; if(i<0){ if(UNI.o) Object.assign(p,UNI.o); UNI.o=null; return; } if(!UNI.o) UNI.o={ropa:p.ropa,pantalon:p.pantalon}; p.ropa=EQ[i].ropa; p.pantalon=EQ[i].pant; }
 function penInicio(){ if(PEN.ani) return; elegir("¡Penales amistosos! ¿Con qué selección vas?",[["🇨🇴 Colombia",()=>penEmpieza(0)],["🇲🇽 México",()=>penEmpieza(1)]],[360,190]); }
-function penEmpieza(i){ if(PT.on) ptTerminar(); uniforme(i); Object.assign(PEN,{on:true,t:0,g:[0,0],n:[0,0],ani:null}); aviso(`Tú con ${EQ[i].n} ${EQ[i].e}, y la otra persona con ${EQ[1-i].n} ${EQ[1-i].e}`); penTurno(); }
+function penEmpieza(i){ uniforme(i); Object.assign(PEN,{on:true,t:0,g:[0,0],n:[0,0],ani:null}); aviso(`Tú con ${EQ[i].n} ${EQ[i].e}, y la otra persona con ${EQ[1-i].n} ${EQ[1-i].e}`); penTurno(); }
 function penTurno(){ const k=PEN.t; elegir(`${EQ[k].e} Patea ${EQ[k].n}. ¡Que ${EQ[1-k].n} no mire! 🙈 ¿Hacia dónde?`,LADO.map((l,i)=>[l,()=>penAtaja(i)]),[360,190]); }
 function penAtaja(tiro){ const d=1-PEN.t; elegir(`${EQ[d].e} Ataja ${EQ[d].n}. ¿Hacia dónde te lanzas? 🧤`,LADO.map((l,i)=>[l,()=>penDispara(tiro,i)]),[360,190]); }
 function penDispara(tiro,salto){
@@ -3654,84 +3648,6 @@ function penDispara(tiro,salto){
     else setTimeout(penTurno,1500); },1300);
 }
 function fig(x,y,e){ sombra(x,y,7); R(x-4,y-15,8,9,EQ[e].ropa); R(x-4,y-6,8,6,EQ[e].pant); elipse(x,y-19,4,4,"#f0c29a"); }
-/* ---- Partido libre: los dos corren y le pegan al balón (compartido en la villa) ---- */
-const PT={on:false,x:360,y:240,vx:0,vy:0,g:[0,0],eq:0,pausa:0,msg:"",mt:0,golpe:0,envio:0,visto:0,px:0,py:0};
-const ptDifundir=d=>{ if(MP.listo) mpDifundir({t:"b",...d}); };
-const ptEstado=()=>({k:"e",on:PT.on,x:PT.x,y:PT.y,vx:PT.vx,vy:PT.vy,g:PT.g,eq:PT.eq,p:Math.max(0,PT.pausa-ahora()),m:PT.mt>ahora()?PT.msg:""});
-/* uno solo lleva la cuenta: el anfitrión si está en la cancha; si no, el primero de los que estén */
-function ptMando(){
-  if(!MP.listo) return true;
-  const ids=[MP.id,...[...MP.otros.values()].filter(o=>o.esc==="cancha").map(o=>o.id)];
-  const jefe=ids.find(i=>String(i).startsWith("camo-"))||ids.sort()[0];
-  return jefe===MP.id || ahora()-PT.visto>1500;
-}
-function ptCentro(){ Object.assign(PT,{x:360,y:240,vx:0,vy:0}); }
-function ptElegir(){ if(PEN.ani) return; elegir("¡Partido libre! ¿Con qué selección juegas?",[["🇨🇴 Colombia",()=>ptEmpieza(0)],["🇲🇽 México",()=>ptEmpieza(1)]],[360,190]); }
-function ptEmpieza(i){
-  uniforme(i); PEN.on=false; ptCentro(); Object.assign(PT,{on:true,eq:i,g:[0,0],pausa:0,mt:0,visto:ahora()});
-  YO.ruta=[]; YO.meta=null; YO.x=i?430:290; YO.y=242;
-  ptDifundir(ptEstado()); aviso("Corre hacia el balón para pegarle ⚽ Cerquita de él, toca «¡Tirar!»");
-}
-function ptTerminar(){ PT.on=false; PT.mt=0; ptCentro(); ptDifundir(ptEstado()); }
-function ptGolpe(vx,vy){
-  PT.vx=vx; PT.vy=vy; PT.golpe=ahora()+220;
-  if(!ptMando()) ptDifundir({k:"g",x:PT.x,y:PT.y,vx,vy});
-}
-function ptTirar(){
-  if(!PT.on||PT.pausa>ahora()) return;
-  if(Math.hypot(PT.x-YO.x,PT.y-YO.y)>30) return aviso("Acércate un poquito más al balón ⚽");
-  const miEq=CONFIG.personaje.ropa===EQ[1].ropa?1:0, tx=miEq?44:676, ty=240+(Math.random()-.5)*60, d=Math.hypot(tx-PT.x,ty-PT.y)||1;
-  ptGolpe((tx-PT.x)/d*8,(ty-PT.y)/d*8); flota("💥",PT.x,PT.y-8);
-}
-function ptRecibir(de,d){
-  if(MP.host) mpDifundir(d,de);
-  if(d.k==="g"){ if(PT.on&&ptMando()) Object.assign(PT,{x:+d.x||360,y:+d.y||240,vx:+d.vx||0,vy:+d.vy||0}); return; }
-  const antes=PT.on, lejos=Math.hypot(d.x-PT.x,d.y-PT.y)>40||!antes;
-  Object.assign(PT,{on:!!d.on,eq:d.eq?1:0,g:[+d.g[0]||0,+d.g[1]||0],vx:+d.vx||0,vy:+d.vy||0,visto:ahora(),pausa:d.p?ahora()+d.p:0});
-  if(ahora()>PT.golpe){ if(lejos){ PT.x=+d.x; PT.y=+d.y; } else { PT.x+=(d.x-PT.x)*.5; PT.y+=(d.y-PT.y)*.5; } }
-  if(d.m){ PT.msg=String(d.m).slice(0,40); PT.mt=ahora()+900; }
-  if(PT.on&&!antes&&ESC&&ESC.id==="cancha"){ PEN.on=false; if(!UNI.o) uniforme(1-PT.eq); cerrarB(); aviso("¡Empezó el partido! Corre por el balón ⚽"); }
-}
-function ptTick(){
-  const b=ptBarra(); b.hidden=!PT.on;
-  const m=`🇨🇴 ${PT.g[0]} - ${PT.g[1]} 🇲🇽`; if(b.firstChild.textContent!==m) b.firstChild.textContent=m;
-  const mx=YO.x-PT.px, my=YO.y-PT.py; PT.px=YO.x; PT.py=YO.y;
-  if(!PT.on) return;
-  const t=ahora(), jefe=ptMando();
-  if(PT.pausa){ if(t>=PT.pausa){ PT.pausa=0; ptCentro(); } }
-  else {
-    PT.x+=PT.vx; PT.y+=PT.vy; PT.vx*=.972; PT.vy*=.972;
-    const porteria=PT.y>202&&PT.y<280;
-    if(PT.y<126||PT.y>356){ PT.y=Math.max(126,Math.min(356,PT.y)); PT.vy*=-.8; }
-    if(!porteria&&(PT.x<58||PT.x>662)){ PT.x=Math.max(58,Math.min(662,PT.x)); PT.vx*=-.8; }
-    if(porteria&&(PT.x<46||PT.x>674)){
-      if(jefe){ const eq=PT.x<360?1:0; PT.g=PT.g.map((n,i)=>n+(i===eq?1:0)); PT.msg=`¡GOOOL de ${EQ[eq].n}! ${EQ[eq].e}`; PT.mt=t+1800; PT.pausa=t+1800; PT.vx=PT.vy=0; ptDifundir(ptEstado()); }
-      else { PT.x=Math.max(40,Math.min(680,PT.x)); PT.vx=PT.vy=0; }
-    }
-    const dx=PT.x-YO.x, dy=PT.y-YO.y, d=Math.hypot(dx,dy);
-    if(!PT.pausa&&d<14&&t>PT.golpe){
-      const ux=d?dx/d:1, uy=d?dy/d:0, corre=Math.hypot(mx,my)<8?Math.hypot(mx,my):0, f=2.2+corre*.9;
-      ptGolpe(ux*f+(corre?mx*.5:0), uy*f+(corre?my*.5:0));
-    }
-  }
-  if(jefe&&t-PT.envio>80){ PT.envio=t; ptDifundir(ptEstado()); }
-}
-function ptBarra(){
-  if(ptBarra.b) return ptBarra.b;
-  const b=el("div"); b.id="pt-barra"; b.hidden=true;
-  const boton=(t,fn)=>{ const x=el("button",t); x.type="button"; x.onclick=fn; b.append(x); };
-  const marca=el("p"); marca.id="pt-marca"; b.append(marca);
-  boton("✖ Terminar",ptTerminar); boton("🎯 ¡Tirar!",ptTirar);
-  $("escenario").append(b); return ptBarra.b=b;
-}
-function ptClic(x,y){
-  if(!PT.on||x<40||x>680||y<110||y>372) return false;
-  cerrarB(); YO.sit=null; YO.meta=null;
-  /* tocar el balón: correr y pasar a través de él */
-  if(Math.hypot(x-PT.x,y-PT.y)<24){ const d=Math.hypot(PT.x-YO.x,PT.y-YO.y)||1; x=PT.x+(PT.x-YO.x)/d*16; y=PT.y+(PT.y-YO.y)/d*16; }
-  YO.ruta=caminoA(x,y); return true;
-}
-addEventListener("keydown",e=>{ if(e.key.toLowerCase()==="x"&&ESC&&ESC.id==="cancha"&&e.target.tagName!=="INPUT"&&!$("ventana").open) ptTirar(); });
 function canchaFondo(){
   R(0,0,720,470,"#3a4258"); R(0,0,360,112,"#2a3f7a"); R(360,0,360,112,"#2f6b4f");
   R(0,372,360,98,"#e9dfb8"); R(360,372,360,98,"#cfe0d2"); R(358,372,4,98,"#fdf6e9");
@@ -3748,23 +3664,21 @@ function canchaFondo(){
   pts.forEach(([x,y],i)=>forma([[x,y],[x+16,y],[x+8,y+14]],x<360?["#f2c230","#1d3f8f","#c8232f"][i%3]:["#2f6b4f","#fdf6e9","#c8232f"][i%3]));
   cartelito("RINCÓN COLOMBIA",140,428,"#f2c230","#1d3f8f",8); cartelito("RINCÓN MÉXICO",580,428,"#fdf6e9","#2f6b4f",8);
 }
-ESCENAS.cancha={n:"⚽ Estadio Colombia · México",W:720,H:470,piso:96,ini:[360,442],saludo:"Colombia 🇨🇴 vs México 🇲🇽: toquen el balón para jugar partido o penales ⚽",
- tick:ptTick, clic:ptClic,
- fondo(){ pisoFijo("cancha2",0,0,720,470,canchaFondo); const [a,b]=PT.on?PT.g:PEN.g;
+ESCENAS.cancha={n:"⚽ Estadio Colombia · México",W:720,H:470,piso:96,ini:[360,442],saludo:"Colombia 🇨🇴 vs México 🇲🇽: toquen el balón para los penales ⚽",
+ fondo(){ pisoFijo("cancha2",0,0,720,470,canchaFondo); const [a,b]=PEN.g;
    R(246,4,228,60,"#10243c"); R(246,4,228,3,"#e8c474"); bandCO(254,12,16,11); bandMX(450,12,16,11); txt("COLOMBIA",312,21,8,"#f2c230"); txt("MÉXICO",410,21,8,"#7fe0a0");
-   txt(a,330,48,24,"#f2c230"); txt("-",360,46,18,"#fff"); txt(b,390,48,24,"#7fe0a0"); txt(PT.on?"Partido libre":PEN.on?`Patea ${EQ[PEN.t].e}`:"Penales amistosos",360,60,7,"#9fd0ff"); },
+   txt(a,330,48,24,"#f2c230"); txt("-",360,46,18,"#fff"); txt(b,390,48,24,"#7fe0a0"); txt(PEN.on?`Patea ${EQ[PEN.t].e}`:"Penales amistosos",360,60,7,"#9fd0ff"); },
  encima(){ const t=ahora(), a=PEN.ani;
-   if(PT.on){ sombra(PT.x,PT.y+1,6); emo("⚽",PT.x,PT.y,13); if(PT.mt>t) cartelito(PT.msg,360,150,"#ffd866","#a52a35",18); return; }
    if(PEN.on||a){ const k=a?a.k:PEN.t, sp=k?152:568, gx=k?44:676, d=k?-1:1, u=a?Math.min(1,(t-a.t0)/600):0, v=a?Math.min(1,(t-a.t0)/450):0;
      fig(sp-14*d,244,k); fig(gx-8*d,240+(a?(PTY[a.salto]-240)*v:0),1-k);
      const bx=sp+(gx-sp)*u, by=240+(a?(PTY[a.tiro]-240)*u:0)-Math.sin(u*Math.PI)*10; sombra(bx,240+(a?(PTY[a.tiro]-240)*u:0),6); emo("⚽",bx,by,13); }
    if(PEN.mt>t) cartelito(PEN.msg,360,150,"#ffd866","#a52a35",22); },
- cosas:()=>{ const sal=salida(360,466); const a0=sal.a; sal.a=()=>{ uniforme(-1); PEN.on=false; PEN.ani=null; if(PT.on&&![...MP.otros.values()].some(o=>o.esc==="cancha")) ptTerminar(); PT.on=false; ptBarra().hidden=true; a0(); };
+ cosas:()=>{ const sal=salida(360,466); const a0=sal.a; sal.a=()=>{ uniforme(-1); PEN.on=false; PEN.ani=null; a0(); };
   const vit=(id,x,y,e,k,n)=>fuente(id,x,y,"Tomar: "+n,e,k,n,false);
   return [
    cosa({id:"gradas",x:360,y:96,w:420,h:70,n:"Sentarse en las gradas",at:[360,108],d(){},a(){ sentarEn(360,100,"¡Vamos, equipos! 📣"); }}),
-   ...(PT.on?[]:[cosa({id:"balon",x:360,y:240,w:44,h:34,n:"Jugar con el balón",at:[360,258],d(){ if(!PEN.on){ sombra(360,240,8); emo("⚽",360,238,15); cartelito("JUGAR",360,214,"#fdf6e9","#1d3557",8); } else emo("🔔",360,238,13); },
-    a(){ if(PEN.ani) return; if(PEN.on) elegir("Esta tanda sigue en pie.",[["▶️ Seguir",penTurno],["🔁 Empezar de nuevo",penInicio],["⚽ Partido libre",ptElegir]],[360,190]); else elegir("¿A qué jugamos?",[["⚽ Partido libre",ptElegir],["🥅 Penales",penInicio]],[360,190]); }})]),
+   cosa({id:"balon",x:360,y:240,w:44,h:34,n:"Penales amistosos",at:[360,258],d(){ if(!PEN.on){ sombra(360,240,8); emo("⚽",360,238,15); cartelito("PENALES",360,214,"#fdf6e9","#1d3557",8); } else emo("🔔",360,238,13); },
+    a(){ if(PEN.ani) return; if(PEN.on) elegir("Esta tanda sigue en pie.",[["▶️ Seguir",penTurno],["🔁 Empezar de nuevo",penInicio]],[360,190]); else penInicio(); }}),
    cosa({id:"vestidor",x:360,y:418,w:70,h:56,n:"Cambiar de uniforme",s:[64,8],at:[360,432],d(){ R(326,366,3,52,"#555"); R(391,366,3,52,"#555"); R(326,366,68,3,"#555"); [["#f2c230",0],["#2f6b4f",1]].forEach(([c,i])=>{ R(334+i*30,372,22,24,c); R(330+i*30,372,30,7,c); R(334+i*30,392,22,4,i?"#f4f4f4":"#1d3f8f"); }); },
     a(){ elegir("Elige uniforme:",[["🇨🇴 Colombia",()=>uniforme(0)],["🇲🇽 México",()=>uniforme(1)],["👕 Mi ropa",()=>uniforme(-1)]],[360,360]); }}),
    vit("vcb",90,454,"🇨🇴","banderinCO","Banderín de Colombia"), vit("vcs",140,454,"🧣","bufandaCO","Bufanda tricolor"), vit("vcl",190,454,"⚽","balonCO","Balón amarillo"),
