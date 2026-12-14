@@ -257,6 +257,9 @@ const GALERIA = [
 
 /* Música compartida: sube los mp3 a una carpeta "musica" junto a index.html.
    Cuando uno da play, pausa o cambia de canción, suena igual para todos en la villa. */
+/* Canción que suena primero al abrir la página: escribe parte del título (da igual mayúsculas y acentos).
+   Debe estar también en la lista MUSICA de abajo. */
+const CANCION_INICIAL = "coracao";
 const MUSICA = [
   {titulo:"Daylight - Bronze Radio Return", archivo:"./Daylight - Bronze Radio Return.mp3"},
   {titulo:"Dixieland Delight - Alabama", archivo:"./Dixieland Delight - Alabama.mp3"},
@@ -2498,6 +2501,20 @@ if(MUSICA.length){
   $("r-mute").onclick=()=>{ a.muted=!a.muted; $("r-mute").textContent=a.muted?"🔇":"🔊"; };
   a.onended=()=>radioAplicar({i:RADIO.i+1,play:true,pos:0});
   a.onplay=a.onpause=radioUI;
+}
+/* ---------- Canción inicial: queda lista al abrir y arranca con el primer toque ---------- */
+if(MUSICA.length&&CANCION_INICIAL){
+  const norm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const ini=MUSICA.findIndex(m=>norm(m.titulo).includes(norm(CANCION_INICIAL)));
+  if(ini>=0&&RADIO.i<0){
+    const a=$("radio-audio"); RADIO.i=ini; a.src=MUSICA[ini].archivo; radioUI();
+    /* los navegadores no dejan sonar solos: arranca con el primer clic o tecla (p. ej. «Comenzar») */
+    const arrancar=()=>{
+      removeEventListener("click",arrancar); removeEventListener("keydown",arrancar);
+      if(a.paused&&RADIO.i===ini&&a.currentTime===0&&!MP.listo) radioMandar({i:ini,play:true,pos:0});
+    };
+    addEventListener("click",arrancar); addEventListener("keydown",arrancar);
+  }
 }
 /* ---------- Página Playlist: la rocola (usa la radio compartida) ---------- */
 if(MUSICA.length){
