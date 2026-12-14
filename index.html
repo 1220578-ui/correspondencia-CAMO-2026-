@@ -2908,7 +2908,7 @@ if(MUSICA.length){
       b.onclick=()=>{ if(i===RADIO.i) $("r-play").click(); else radioMandar({i,play:true,pos:0}); };
       li.append(b);
       const ed=el("div",undefined,"rc-ed"), mk=(txt,lab,fn,off)=>{ const x=el("button",txt); x.type="button"; x.setAttribute("aria-label",lab); x.disabled=!!off; x.onclick=fn; ed.append(x); };
-      mk("↑","Subir",()=>mover(i,-1),i===0); mk("↓","Bajar",()=>mover(i,1),i===MUSICA.length-1);
+      mk("↑","Subir",()=>moverCancion(i,-1),i===0); mk("↓","Bajar",()=>moverCancion(i,1),i===MUSICA.length-1);
       mk("✏️","Cambiar título",()=>renombrar(i)); mk("🗑","Quitar de la lista",()=>quitar(i));
       if(m.local) mk("⬇️","Descargar el mp3",()=>descargarMp3(m));
       li.append(ed); lista.append(li); return b;
@@ -2974,7 +2974,7 @@ if(MUSICA.length){
     guardarMusica(); window.rocolaRefrescar();
   };
   window.rocolaCambio=cambiar;
-  function mover(i,d){ cambiar(()=>{ const j=i+d; if(j<0||j>=MUSICA.length) return; [MUSICA[i],MUSICA[j]]=[MUSICA[j],MUSICA[i]]; }); }
+  function moverCancion(i,d){ cambiar(()=>{ const j=i+d; if(j<0||j>=MUSICA.length) return; [MUSICA[i],MUSICA[j]]=[MUSICA[j],MUSICA[i]]; }); }
   function renombrar(i){ const n=prompt("Título (mejor «Canción - Artista»):",MUSICA[i].titulo); if(n===null||!n.trim()) return; cambiar(()=>{ MUSICA[i].titulo=n.trim(); }); }
   function quitar(i){ const m=MUSICA[i], enVinil=VINIL_ACTUAL!=="todas"; if(MUSICA.length<2) return rcMsg(enVinil?"Deja al menos una canción en el vinilo (o bórralo desde ✏️ Editar este vinilo) 🙂":"Deja al menos una canción 🙂");
     if(!confirm(enVinil?"¿Quitar «"+m.titulo+"» de este vinilo?":"¿Quitar «"+m.titulo+"» de la lista?")) return;
