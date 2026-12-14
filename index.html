@@ -3731,7 +3731,7 @@ ESCENAS.kermes={n:"💒 Kermés",W:640,H:380,piso:92,ini:[320,352],nieve:true,sa
     d(){ R(262,118,8,54,"#fdf6e9"); R(370,118,8,54,"#fdf6e9"); g.strokeStyle="#fdf6e9"; g.lineWidth=8; g.beginPath(); g.arc(320,122,54,Math.PI,0); g.stroke(); adornoArco(320,122,54,266,374,122,168,15,0,13); if(V("kermes","casados")) cartelito("¡Vivan los novios! 💕",320,56); },
     a(){ const faltan=[!tengo("anillos")&&"anillos 💍",!tengo("ramo")&&"ramo 💐"].filter(Boolean);
       if(faltan.length) return elegir("El juez: «Para la boda faltan "+faltan.join(" y ")+"». Búscalos en los puestos.",[],[320,100]);
-      elegir(`El juez: «${mpNombre()}, ¿aceptas este matrimonio de kermés?»`,[["💍 ¡Acepto!",()=>{ setV("kermes","casados",true); decir("¡Acepto! 💍"); for(let i=0;i<14;i++) setTimeout(()=>flota(["💕","🎉","🌸"][i%3],280+Math.random()*80,100+Math.random()*60),i*120); dar("acta","📜","Acta de matrimonio de kermés"); }],["🏃 Huir",()=>aviso("La jueza te mira muy seria 😂")]],[320,100]); }}),
+      elegir(`El juez: «${mpNombre()}, ¿aceptas este matrimonio de kermés?»`,[["💍 ¡Acepto!",()=>{ setV("kermes","casados",true); decir("¡Acepto! 💍"); for(let i=0;i<14;i++) setTimeout(()=>flota(["💕","🎉","🌸"][i%3],280+Math.random()*80,100+Math.random()*60),i*120); dar("acta","📜","Acta de matrimonio de kermés"); }],["🏃 Huir",()=>aviso("El juez te mira muy serio 😂")]],[320,100]); }}),
   npc("jueza",340,166,NPCP("#333333","#1d1a1a",{piel:"#8d5a3b"}),"el Juez",["Traigan anillos y ramo, y párense en el arco.","Aquí el amor es de mentiritas... o no tanto."]),
   puestoE("anillos",110,180,"#8a4fb0","ANILLOS","💍","anillos","Anillos de kermés"),
   puestoE("flores",110,300,"#e0457b","FLORES","💐","ramo","Ramo de novios"),
