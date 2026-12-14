@@ -1099,7 +1099,7 @@ const PIERNAS=espejo([
 function muneco(X=yo.x,Y=yo.y,p=CONFIG.personaje,pa=paso){
   const s=Math.floor(pa/8)%2;
   const col={H:p.pelo,h:tono(p.pelo,-.3),I:tono(p.pelo,.28),S:p.piel,s:tono(p.piel,-.18),r:"#e8928a",b:tono(p.pelo,-.35),
-    W:"#ffffff",E:p.ojos||"#2f7d4f",m:"#a5524a",C:p.ropa,c:tono(p.ropa,-.28),Y:"#e8c438",B:"#f4d94a",P:p.pantalon,p:tono(p.pantalon,-.3),w:"#c9c4bc"};
+    W:"#ffffff",E:p.ojos||"#6b3b1f",m:"#a5524a",C:p.ropa,c:tono(p.ropa,-.28),Y:"#e8c438",B:"#f4d94a",P:p.pantalon,p:tono(p.pantalon,-.3),w:"#c9c4bc"};
   const px=(x,y,c,w=1,h=1)=>{ g.fillStyle=c; g.fillRect(x,y,w+.09,h+.09); };   /* el extra evita rayitas entre pixeles */
   const filas=(m,dy,alza)=>m.forEach((f,j)=>[...f].forEach((ch,i)=>{ if(ch!==".") px(i,dy+j-(alza&&alza(i,j)?1:0),col[ch]); }));
   elipse(X,Y+5.6,6,1.6,"#00000028");
@@ -2750,6 +2750,75 @@ function pintarTablones(x0,y0,w,h,base){
   /* manchones grandes y difusos de tono, para que no se vea repetido */
   for(let i=0;i<w*h/7000;i++) brillo(x0+hz(i,1)*w,y0+hz(i,2)*h,40+hz(i,3)*55,hz(i,4)>.5?"255,200,110":"70,24,0",.05+hz(i,5)*.07);
 }
+/* ---- pisos detallados: se pintan una sola vez y se estampan ---- */
+function pisoFijo(nombre,x0,y0,w,h,pintor){
+  const clave=nombre+[x0,y0,w,h].join(); let c=PISOS.get(clave);
+  if(!c){ c=document.createElement("canvas"); c.width=w*3; c.height=h*3; const antes=g; g=c.getContext("2d"); g.setTransform(3,0,0,3,-x0*3,-y0*3);
+    try{ pintor(x0,y0,w,h); } finally{ g=antes; } PISOS.set(clave,c); }
+  const sm=g.imageSmoothingEnabled; g.imageSmoothingEnabled=false; g.drawImage(c,x0,y0,w,h); g.imageSmoothingEnabled=sm;
+}
+const azarFijo=(a,b)=>{ const v=Math.sin(a*12.9898+b*78.233)*43758.5453; return v-Math.floor(v); };
+/* loseta con bisel: luz arriba e izquierda, sombra abajo y derecha, y grano */
+function loseta(x,y,l,col,i,j,grano=9){
+  R(x+.6,y+.6,l-1.2,l-1.2,col);
+  R(x+.6,y+.6,l-1.2,1,"rgba(255,255,255,.45)"); R(x+.6,y+1.6,1,l-2.2,"rgba(255,255,255,.25)");
+  R(x+.6,y+l-1.6,l-1.2,1,"rgba(60,20,10,.22)"); R(x+l-1.6,y+1.6,1,l-3.2,"rgba(60,20,10,.16)");
+  for(let k=0;k<grano;k++) R(x+2+azarFijo(i+k,j)*(l-5),y+2+azarFijo(j,i+k*3)*(l-5),1,1,k%2?"rgba(255,255,255,.3)":"rgba(70,30,10,.14)");
+}
+/* pastelería: damero crema y rosa, con florecitas en los cruces y cenefa */
+function pintarPisoPastel(x0,y0,w,h){
+  const L=28;
+  R(x0,y0,w,h,"#b98a86");
+  for(let j=0;j*L<h;j++) for(let i=0;i*L<w;i++){ const x=x0+i*L, y=y0+j*L, rosa=(i+j)%2, t=azarFijo(i,j);
+    loseta(x,y,L,mezcla(rosa?"#e6a9b4":"#f8ead6",t>.5?"#ffffff":"#c98a80",Math.abs(t-.5)*.22),i,j);
+    const cx=x+L/2, cy=y+L/2;
+    if(rosa){ g.strokeStyle="rgba(255,240,235,.75)"; g.lineWidth=.8; g.beginPath(); g.moveTo(cx,y+5); g.lineTo(x+L-5,cy); g.lineTo(cx,y+L-5); g.lineTo(x+5,cy); g.closePath(); g.stroke(); elipse(cx,cy,2,2,"#fdf6e9"); }
+    else { [[0,-3],[3,0],[0,3],[-3,0]].forEach(([a,b])=>elipse(cx+a,cy+b,2,2,"#efc4c6")); elipse(cx,cy,1.6,1.6,"#e8b64c"); } }
+  for(let j=1;j*L<h;j++) for(let i=1;i*L<w;i++){ const x=x0+i*L, y=y0+j*L; g.fillStyle="#a8525f"; g.beginPath(); g.moveTo(x,y-3.4); g.lineTo(x+3.4,y); g.lineTo(x,y+3.4); g.lineTo(x-3.4,y); g.closePath(); g.fill(); R(x-1,y-1,1.5,1.5,"#f6d3d8"); }
+  R(x0,y0,w,9,"#8f3f4d"); R(x0,y0+1.5,w,1,"#e8c474"); R(x0,y0+7,w,1,"#e8c474"); for(let x=x0+5;x<x0+w;x+=10) elipse(x,y0+4.7,1.7,1.7,"#fdf6e9");
+}
+/* taquería: barro cocido con azulejos de talavera y cenefa */
+function talavera(x,y,l,v){
+  const azul="#1f4e8c", am="#e8a22c", cx=x+l/2, cy=y+l/2;
+  R(x+1,y+1,l-2,l-2,"#f6efdc"); g.strokeStyle=azul; g.lineWidth=1.2; g.strokeRect(x+2.5,y+2.5,l-5,l-5);
+  [[x+3,y+3],[x+l-3,y+3],[x+3,y+l-3],[x+l-3,y+l-3]].forEach(([a,b])=>elipse(a,b,3,3,azul));
+  [[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>elipse(cx+a*5,cy+b*5,a?4:2.6,b?4:2.6,v?"#2f8a5a":azul));
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>elipse(cx+a*4,cy+b*4,1.7,1.7,am));
+  elipse(cx,cy,3,3,am); elipse(cx,cy,1.3,1.3,"#b03a2e"); R(x+1,y+1,l-2,1,"rgba(255,255,255,.5)"); R(x+1,y+l-2,l-2,1,"rgba(40,20,10,.25)");
+}
+function pintarPisoTaqueria(x0,y0,w,h){
+  const L=29;
+  R(x0,y0,w,h,"#c9ab88");
+  for(let j=0;j*L<h;j++) for(let i=0;i*L<w;i++){ const x=x0+i*L, y=y0+j*L, t=azarFijo(i,j);
+    if(i%3===1&&j%3===1){ talavera(x,y,L,(i+j)%2); continue; }
+    const col=mezcla("#b45f3a",t>.6?"#e2945a":t<.3?"#7c3420":"#c4703f",.2+azarFijo(j,i)*.45);
+    loseta(x,y,L,col,i,j,16);
+    brillo(x+6+azarFijo(i,j+9)*(L-12),y+6+azarFijo(i+9,j)*(L-12),10,t>.5?"255,190,120":"80,25,10",.22);
+    if(t>.86){ g.strokeStyle="rgba(70,24,10,.45)"; g.lineWidth=.6; g.beginPath(); g.moveTo(x+4,y+7); g.lineTo(x+11,y+12); g.lineTo(x+13,y+20); g.stroke(); } }
+  const B=14; R(x0,y0,w,B+2,"#5a2a18");
+  for(let i=0;i*B<w;i++){ const x=x0+i*B, a=i%2; R(x+.5,y0+1,B-1,B,a?"#f6efdc":"#1f4e8c"); elipse(x+B/2,y0+1+B/2,4,4,a?"#1f4e8c":"#f6efdc"); elipse(x+B/2,y0+1+B/2,1.8,1.8,"#e8a22c"); }
+}
+/* agencia de viajes: mármol con terrazo, rosa de los vientos y ruta de vuelo */
+function pintarPisoViajes(x0,y0,w,h){
+  const L=40;
+  R(x0,y0,w,h,"#8f8a82");
+  for(let j=0;j*L<h;j++) for(let i=0;i*L<w;i++){ const x=x0+i*L, y=y0+j*L, osc=(i+j)%2;
+    loseta(x,y,L,osc?"#b8c2c6":"#e6e1d6",i,j,0);
+    for(let k=0;k<34;k++) R(x+2+azarFijo(i*7+k,j)*(L-5),y+2+azarFijo(j*5,i+k)*(L-5),k%7?1:2,1,["#7d8a92","#ffffff","#c2a27c","#8c7f74"][k%4]);
+    g.strokeStyle=osc?"rgba(255,255,255,.35)":"rgba(110,120,130,.3)"; g.lineWidth=.6; g.beginPath(); const a=y+6+azarFijo(i,j)*24; g.moveTo(x+2,a); g.bezierCurveTo(x+12,a-7,x+24,a+9,x+L-3,a+azarFijo(j,i)*8-4); g.stroke();
+    g.fillStyle="rgba(255,255,255,.16)"; g.beginPath(); g.moveTo(x+6,y+2); g.lineTo(x+15,y+2); g.lineTo(x+2,y+15); g.lineTo(x+2,y+6); g.fill(); }
+  const cx=x0+w/2, cy=y0+h*.68, rad=50;
+  elipse(cx,cy,rad+7,rad+7,"#b08d46"); elipse(cx,cy,rad+4,rad+4,"#1d3557"); elipse(cx,cy,rad,rad,"#efe6d0");
+  for(let k=0;k<32;k++){ const a=k*Math.PI/16; elipse(cx+Math.cos(a)*(rad-4),cy+Math.sin(a)*(rad-4),k%4?.8:1.6,k%4?.8:1.6,"#1d3557"); }
+  const punta=(a,largo,ancho,c1,c2)=>{ const px=Math.cos(a)*largo, py=Math.sin(a)*largo, ax=Math.cos(a+Math.PI/2)*ancho, ay=Math.sin(a+Math.PI/2)*ancho;
+    [[c1,1],[c2,-1]].forEach(([c,s])=>{ g.fillStyle=c; g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+ax*s,cy+ay*s); g.lineTo(cx+px,cy+py); g.closePath(); g.fill(); }); };
+  for(let k=0;k<4;k++) punta(k*Math.PI/2+Math.PI/4,rad*.56,7,"#35779a","#87b9d0");
+  for(let k=0;k<4;k++) punta(k*Math.PI/2,rad-8,9,k===3?"#a52a35":"#1d3557",k===3?"#e0707a":"#c9a04e");
+  elipse(cx,cy,6,6,"#b08d46"); elipse(cx,cy,3,3,"#fdf6e9");
+  g.save(); g.setLineDash([5,4]); g.strokeStyle="#a52a35"; g.lineWidth=1.4; g.beginPath(); g.moveTo(x0+70,y0+h-42); g.quadraticCurveTo(x0+w*.3,y0+h*.3,cx-rad-9,cy); g.moveTo(cx+rad+9,cy); g.quadraticCurveTo(x0+w*.74,y0+h*.92,x0+w-78,y0+h*.72); g.stroke(); g.restore();
+  [[x0+70,y0+h-42],[x0+w-78,y0+h*.72]].forEach(([x,y])=>{ elipse(x,y,5,5,"#a52a35"); elipse(x,y,2,2,"#fdf6e9"); });
+  R(x0,y0,w,7,"#1d3557"); R(x0,y0+7,w,1.5,"#c9a04e");
+}
 /* ---------- Luz y sombra de los interiores ---------- */
 function brillo(x,y,r,rgb,a){ const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(${rgb},${a})`); gr.addColorStop(1,`rgba(${rgb},0)`); g.fillStyle=gr; g.fillRect(x-r,y-r,r*2,r*2); }
 /* rayo de luna que entra por la ventana: cuatro cuadros con la cruz del marco, inclinados sobre el piso, con polvito flotando */
@@ -3479,14 +3548,14 @@ ESCENAS.direccion={n:"🏛️ Dirección · Planta alta",W:420,H:280,ini:[70,250
  fondo(){ cuarto(420,280,{pared:"#d8c3a0",piso:"#8a5a3a",papel:"#c4ab84"}); ventanaE(60,20,70,48); ventanaE(290,20,70,48); cartelito("DIRECCIÓN",210,30,"#243b57","#e8c474",10); R(185,42,50,38,"#e8c474"); R(189,46,42,30,"#35537a"); emo("🏫",210,68,18); R(110,150,200,100,"#7a1f28"); R(118,156,184,88,"#a52a35"); },
  cosas:()=>[
   cosa({id:"escdir",x:210,y:168,w:120,h:44,n:"Escritorio de dirección",s:[116,24],at:[210,188],d(){ caja3(152,168,116,26,"#4a2d14","#7a4820",12); emo("🖋️",180,133,12); emo("🌍",245,135,18); },a(){ elegir("Sobre el escritorio hay un sello oficial.",[["📜 Sellar nuestra constancia",()=>dar("constancia","📜","Constancia: compañeritos para siempre")]],[210,100]); }}),
-  npc("dire",210,134,NPCP("#333333","#cfcfcf",{barba:true,lentes:true}),"el Director",["Mmm. Aquí no se permiten tantas miradas bonitas.","Está bien... les firmo lo que quieran."]),
+  npc("dire",210,134,NPCP("#333333","#4b4b50",{lentes:true}),"el Director",["Mmm. Aquí no se permiten tantas miradas bonitas.","Está bien... les firmo lo que quieran."]),
   cosa({id:"trofeos",x:380,y:150,w:50,h:70,n:"Vitrina de trofeos",s:[50,18],at:[350,164],d(){ R(355,80,50,70,"#5a3418"); R(359,84,42,58,"#bfe0ee88"); emo("🏆",370,106,16); emo("🥇",390,132,14); R(359,112,42,2,"#5a3418"); },a(){ aviso("Trofeo a la mejor escapada entre clases 🏆"); }}),
   silla("sd",300,220,"#4a2d14"),
   cosa({id:"baja",x:40,y:276,w:60,h:40,n:"Bajar las escaleras",at:[60,258],puerta:true,d(){ for(let i=0;i<4;i++){ R(10+i*3,240+i*9,62-i*6,9,i%2?"#6b4a30":"#7a5a3a"); } cartelito("↓ BAJAR",40,238); },a(){ entrar("uni",[640,140]); }})]};
 
 /* ---------- 5. Viajes ---------- */
 ESCENAS.viajes={n:"✈️ Viajes",W:620,H:300,ini:[80,272],saludo:"Pide tu pase, empaca y súbete al avión 🛫",
- fondo(){ cuarto(620,300,{pared:"#cfe3ee",piso:"#b9b4ad",baldosa:"#aaa49c"}); R(150,16,180,56,"#1d3557"); txt("SALIDAS",240,29,9,"#e8c474"); txt("CDMX → COLOMBIA   ❤ A TIEMPO",240,45,8,"#7fe0a0"); txt("COLOMBIA → CDMX   ❤ TE ESPERO",240,60,8,"#fdf6e9");
+ fondo(){ cuarto(620,300,{pared:"#cfe3ee",piso:"#b9b4ad"}); pisoFijo("viajes",0,96,620,204,pintarPisoViajes); R(150,16,180,56,"#1d3557"); txt("SALIDAS",240,29,9,"#e8c474"); txt("CDMX → COLOMBIA   ❤ A TIEMPO",240,45,8,"#7fe0a0"); txt("COLOMBIA → CDMX   ❤ TE ESPERO",240,60,8,"#fdf6e9");
    R(390,10,200,86,"#8a5a2b"); R(396,16,188,74,"#87c7ee"); elipse(490,96,120,26,"#4aa063"); elipse(430,94,60,30,"#2f7a46"); emo("🌴",420,80,22); emo("☕",560,84,16); emo("🦜",540,44,16); cartelito("COLOMBIA",490,30,"#ffd866"); },
  cosas:()=>[
   cosa({id:"mostr",x:80,y:140,w:100,h:40,n:"Mostrador de vuelos",s:[100,18],at:[80,158],orden:141,d(){ caja3(30,140,100,28,"#35537a","#e9eef2"); txt("CHECK-IN",80,130,9,"#fdf6e9"); },a(){ elegir("«Dos asientos juntitos, ¿verdad?»",[["🎫 Pase de abordar",()=>dar("pase","🎫","Pase a Colombia")]],[80,90]); }}),
@@ -3495,9 +3564,12 @@ ESCENAS.viajes={n:"✈️ Viajes",W:620,H:300,ini:[80,272],saludo:"Pide tu pase,
     a(){ const dentro=V("viajes","maleta",[]); const ops=INV.filter(i=>i.k!=="pase").slice(0,5).map(i=>[`Meter ${i.e}`,()=>{ setV("viajes","maleta",[...V("viajes","maleta",[]),{...i,q:1}].slice(-12)); invQuitar(i.k); }]); if(dentro.length) ops.push(["📤 Sacar todo",()=>{ dentro.forEach(i=>invAgregar(i)); setV("viajes","maleta",[]); aviso("Todo volvió a la mochila"); }]); elegir(dentro.length?"Empacado: "+dentro.map(i=>i.e).join(" "):"La maleta está vacía.",ops,[180,180]); }}),
   cosa({id:"sellos",x:300,y:170,w:60,h:40,n:"Sellar el pasaporte",s:[58,16],at:[300,188],d(){ caja3(272,170,56,22,"#6b4226","#c28a55"); emo("📕",288,142,15); emo("🔖",314,142,14); },a(){ const l=CAPITULOS[4].lugares; elegir("¿Qué sello quieres?",l.map((s,i)=>[s[0],()=>{ dar("sello"+i,"📮",s[0]+" del pasaporte"); elegir(s[1],[],[300,120]); },true]),[300,120]); }}),
   fuente("cafe",560,160,"Probar café colombiano","☕","cafe","Café colombiano",true),
-  ...[0,1].map(i=>cosa({id:"asiento"+i,x:440+i*46,y:232,w:40,h:50,n:"Asiento de avión",at:[440+i*46,248],
-    d(){ const x=440+i*46; R(x-18,184,36,34,"#35537a"); elipse(x,186,18,10,"#35537a"); R(x-12,184,24,10,"#fdf6e9"); R(x-20,218,40,12,"#243b57"); },
-    a(){ if(!tengo("pase")) return aviso("Primero pide tu pase en el mostrador 🎫"); sentarEn(440+i*46,233,"Abróchense los cinturones... ¡Colombia, allá vamos! ✈️"); for(let k=0;k<8;k++) setTimeout(()=>flota(k%2?"☁️":"✈️",420+Math.random()*100,150),k*300); }})),
+  cosa({id:"abordar",x:470,y:236,w:96,h:104,n:"Abordar el avión",s:[92,14],at:[470,254],orden:236,d(){ sombra(470,236,52);
+    R(424,140,92,96,"#8d8f94"); R(428,144,84,92,"#e9eef2"); R(440,160,60,76,"#1d3557"); forma([[446,236],[456,172],[484,172],[494,236]],"#35537a");
+    for(let k=0;k<5;k++){ const y=178+k*12; R(455-k*2,y,3,3,(Math.floor(ahora()/200)+k)%5?"#e8c474":"#fff"); R(482+k*2,y,3,3,(Math.floor(ahora()/200)+k)%5?"#e8c474":"#fff"); }
+    emo("✈️",470,205,22); cartelito("PUERTA 13 · MEDELLÍN",470,152,"#ffd866","#1d3557",7); [418,522].forEach(x=>{ R(x-2,206,4,30,"#b08d46"); elipse(x,206,4,4,"#e8c474"); }); },
+    a(){ if(!tengo("pase")) return aviso("Primero pide tu pase en el mostrador 🎫"); entrar("avion"); }}),
+  mdeAlbum(300,262),
   carta(4,560,262), salida(80,300)]};
 
 /* ---------- 6. Cancha ---------- */
@@ -3521,7 +3593,7 @@ ESCENAS.cancha={n:"⚽ Nuestra cancha",W:720,H:400,piso:96,ini:[360,372],saludo:
 /* ---------- 7. Pastelería ---------- */
 const PASTELES=[["🍰","Rebanada de fresa","fresa"],["🎂","Pastel de cumpleaños","cumple"],["🧁","Cupcake de vainilla","cupcake"],["🍩","Dona glaseada","dona"],["🥐","Cuernito","cuerno"],["🍮","Flan","flan"],["🍪","Galleta de chispas","chispas"],["🥧","Pay de manzana","pay"]];
 ESCENAS.pastel={n:"🍰 Pastelería",W:520,H:320,ini:[260,292],saludo:"Toca directamente el postre que quieras de la vitrina 🧁",
- fondo(){ cuarto(520,320,{pared:"#f6d3d8",piso:"#e8d5c0",baldosa:"#d9a9ae",papel:"#efbcc4"}); ventanaE(30,22); ventanaE(446,22); cartelito("PASTELERÍA DULCE CAMO",260,26,"#7a1f28","#fdf6e9",10); [150,190,330,370].forEach((x,i)=>{ R(x-14,62,32,3,"#8a5a2b"); emo(["🫙","🍯","🫖","🥛"][i],x+2,60,16); }); guirnalda(10,510,40,8); },
+ fondo(){ cuarto(520,320,{pared:"#f6d3d8",piso:"#e8d5c0",papel:"#efbcc4"}); pisoFijo("pastel",0,96,520,224,pintarPisoPastel); ventanaE(30,22); ventanaE(446,22); cartelito("PASTELERÍA DULCE CAMO",260,26,"#7a1f28","#fdf6e9",10); [150,190,330,370].forEach((x,i)=>{ R(x-14,62,32,3,"#8a5a2b"); emo(["🫙","🍯","🫖","🥛"][i],x+2,60,16); }); guirnalda(10,510,40,8); },
  cosas:()=>[
   ...PASTELES.map(([e,n,k],i)=>{ const x=140+(i%4)*80, y=i<4?142:172; return cosa({id:"pt"+k,x,y,w:56,h:28,n:n,orden:178+i/10,at:[x,196],
     d(){ if(i===0){ R(98,112,324,68,"#8a5a2b"); R(102,112,316,62,"#cfe8f455"); R(102,144,316,3,"#8a5a2b"); R(98,108,324,5,"#e8c474"); R(98,174,324,6,"#5a3418"); } elipse(x,y-3,17,5,"#fdf6e9"); emo(e,x,y-5,21); },
@@ -3549,7 +3621,7 @@ ESCENAS.banquitas={n:"🫂 Las banquitas",W:480,H:340,piso:100,ini:[240,312],nie
 let TQ=[];
 const ING=[["tortilla","🫓","tortilla",150],["pastor","🥓","pastor",195],["asada","🥩","asada",240],["pollo","🍗","pollo",285],["nopal","🌵","nopales",330],["cebolla","🧅","cebolla",375],["cilantro","🌿","cilantro",420],["salsa","🌶️","salsa",465],["limon","🍋","limón",510]];
 ESCENAS.taqueria={n:"🌮 Taquería",W:580,H:340,ini:[290,312],saludo:"Toca los ingredientes del asador en orden: primero la tortilla.",
- fondo(){ cuarto(580,340,{pared:"#e08a3c",piso:"#9a5a3a",baldosa:"#b46a44",muro:100}); for(let f=0;f<2;f++) for(let i=0;i<580;i+=26){ const y=8+f*17+Math.sin(i/90+f)*5; R(i,y,22,13,["#e0457b","#4aa063","#3a9ad0","#ffd866","#8a4fb0"][(i/26+f)%5]); [4,11,17].forEach(a=>R(i+a,y+5,2,3,"#e08a3c")); } cartelito("TAQUERÍA LA NOCHE MEXICANA",290,60,"#245c45","#fdf6e9",11);
+ fondo(){ cuarto(580,340,{pared:"#e08a3c",piso:"#9a5a3a",muro:100}); pisoFijo("taqueria",0,100,580,240,pintarPisoTaqueria); for(let f=0;f<2;f++) for(let i=0;i<580;i+=26){ const y=8+f*17+Math.sin(i/90+f)*5; R(i,y,22,13,["#e0457b","#4aa063","#3a9ad0","#ffd866","#8a4fb0"][(i/26+f)%5]); [4,11,17].forEach(a=>R(i+a,y+5,2,3,"#e08a3c")); } cartelito("TAQUERÍA LA NOCHE MEXICANA",290,60,"#245c45","#fdf6e9",11);
    /* trompo */ R(68,44,3,62,"#555"); const s=Math.sin(ahora()/300); for(let k=0;k<7;k++) elipse(69.5,56+k*7,10+k*.8+(k%2?s:-s),5,k%2?"#b0452a":"#c8663a"); emo("🍍",70,50,14); emo("🔥",92,98,14); },
  cosas:()=>[
   cosa({id:"asador",x:330,y:150,w:400,h:20,n:"Asador",s:[410,30],orden:150,at:[330,170],d(){ caja3(125,150,412,22,"#6a6f78","#3a3d44",20); R(170,109,180,18,"#222"); for(let i=174;i<348;i+=10) R(i,110,3,16,"#555"); for(let i=0;i<10;i++){ g.globalAlpha=.25; elipse(180+i*17,100-((ahora()/40+i*13)%26),3,4,"#fff"); g.globalAlpha=1; }
@@ -3760,16 +3832,214 @@ ESCENAS.papas={n:"🏡 "+CASA_PAPAS.nombre,W:600,H:320,ini:[300,292],saludo:"El 
  fondo(){ cuarto(600,320,{pared:"#d9c2a0",piso:"#c97c32",papel:"#c6ab84",tablon:true}); ventanaE(60,22); ventanaE(276,22); R(160,28,40,32,"#e8c474"); R(164,32,32,24,"#fdf6e9"); emo("👨‍👩‍👧",180,50,14); R(196,100,6,60,"#8a5a2b"); R(390,100,6,60,"#8a5a2b"); R(396,104,204,216,"#8a6a8a44"); cartelito("COCINA",90,90); cartelito("VESTIDOR",500,22); elipse(300,230,80,34,"#a52a35"); elipse(300,230,64,26,"#c9a56a"); },
  encima(t){ luzInterior(600,320,96,[[60,44],[276,44]],t); brillo(60,152,90,"255,150,60",.2+.04*Math.sin(t/140)); },
  cosas:()=>[
-  cosa({id:"estufa",x:60,y:140,w:70,h:40,n:"Estufa de la abuela",s:[70,22],at:[60,160],d(){ caja3(25,140,70,30,"#e9eef2","#555",10); R(38,118,44,14,"#0002"); emo("🍲",45,104,18); emo("♨️",75,104,13); },a(){ elegir("Huele a ponche...",[["🍲 Servir sopa",()=>dar("sopa","🍲","Sopa de casa",true)],["🍹 Ponche",()=>dar("ponche","🍹","Ponche navideño",true)]],[60,90]); }}),
+  cosa({id:"estufa",x:60,y:140,w:70,h:40,n:"Estufa",s:[70,22],at:[60,160],d(){ caja3(25,140,70,30,"#e9eef2","#555",10); R(38,118,44,14,"#0002"); emo("🍲",45,104,18); emo("♨️",45,88,11); elipse(77,105,16,6.5,"#333"); [[71,104],[82,103],[77,108]].forEach(([a,b])=>{ elipse(a,b,5.5,2.8,"#f6e3a8"); elipse(a-1,b-.3,1.6,.8,"#c98a3a"); }); },a(){ elegir("Huele a ajiaco y arepitas...",[["🍲 Ajiaco",()=>dar("ajiaco","🍲","Ajiaco santafereño",true)],["🫓 Arepa con queso",()=>dar("arepa","🫓","Arepa con queso",true)],["🟤 Buñuelos",()=>dar("bunuelo","🟤","Buñuelos",true)],["🍮 Natilla",()=>dar("natilla","🍮","Natilla navideña",true)],["☕ Chocolate con queso",()=>dar("chocoqueso","☕","Chocolate con queso",true)]],[60,90]); }}),
   mesaE("comedor",110,240,"#8a5a2b","#fdf6e9"), silla("s1",68,244), silla("s2",154,244),
   cosa({id:"sofa",x:300,y:170,w:80,h:36,n:"Sillón de la sala",s:[76,14],at:[300,188],d(){ MUEBLE.sofa[3](300,170); },a(){ sentarEn(286+(MP.host?0:28),170.5,"Siéntate como en tu casa."); }}),
-  npc("mama",230,122,NPCP("#8a4fb0","#4a2d1a",{estilo:"largo",lentes:true}),"mamá",["¡Qué gusto! ¿Ya comieron? Hay sopa en la estufa.","El armario del fondo es todo tuyo.","Cuídense mucho, y abríguense."]),
-  npc("papa",365,122,NPCP("#35779a","#777",{barba:true}),"papá",["Pasen, pasen. El gato ya los estaba esperando.","A las diez se apaga la tele, ¿eh?"]),
+  npc("mama",230,122,NPCP("#8a4fb0","#83391f",{estilo:"largo"}),"mamá",["¡Qué gusto! ¿Ya comieron? Hay ajiaco y arepitas en la estufa.","El armario del fondo es todo tuyo.","Cuídense mucho, y abríguense."]),
+  npc("papa",365,122,NPCP("#35779a","#4b4b50",{lentes:true}),"papá",["Pasen, pasen. El gato ya los estaba esperando.","A las diez se apaga la tele, ¿eh?"]),
   cosa({id:"armario",x:520,y:136,w:80,h:100,n:"Abrir el armario",s:[80,20],at:[520,190],d(){ const ab=Math.hypot(YO.x-520,YO.y-190)<50; R(480,36,80,100,"#6b4226"); R(476,32,88,6,"#8a5a2b"); if(ab){ R(486,44,68,86,"#2a1a10"); R(490,52,60,2,"#aaa"); ["#2f6b4f","#a52a35","#35779a","#6b4a9a","#333"].forEach((c,i)=>{ R(492+i*12,56,10,30,c); R(490+i*12,56,14,8,c); }); R(466,44,20,90,"#8a5a2b"); R(554,44,20,90,"#8a5a2b"); } else { R(484,42,35,90,"#8a5a2b"); R(521,42,35,90,"#8a5a2b"); elipse(514,88,2.5,2.5,"#e8c474"); elipse(526,88,2.5,2.5,"#e8c474"); } },
     a(){ probador.i=probador.i||3; probador(); }}),
   cosa({id:"espejo",x:440,y:140,w:36,h:80,n:"Espejo",s:[30,8],at:[440,160],d(){ R(420,60,40,80,"#e8c474"); R(424,64,32,70,"#cfe4f0"); if(Math.abs(YO.x-440)<34&&YO.y<200){ g.save(); g.beginPath(); g.rect(424,64,32,70); g.clip(); g.globalAlpha=.85; persona(440,128,CONFIG.personaje,paso); g.restore(); g.globalAlpha=1; } },a(){ aviso(`Qué bien te ves, ${mpNombre()} ✨`); }}),
   cosa({id:"gato",x:390,y:262,w:30,h:36,n:"Acariciar al gato gris",at:[364,266],d(){ escala(390,262,1.8,()=>gatoGris(390,262,ahora())); },a(){ flota("💕",390,225); aviso("Prrrrr... 🐱"); }}),
   salida(300,320)]};
+/* ---------- Medellín: un pedacito del viaje ---------- */
+/* Si quieren que sus fotos reales salgan para cualquiera que abra la página, súbanlas junto a index.html y escriban aquí el nombre, ej. comuna:"comuna.jpg" */
+const FOTOS_MEDELLIN={comuna:"",escaleras:"",plaza:"",metrocable:"",sabores:""};
+const POSTALES=[
+  ["comuna","Comuna 13","Busca el mural del colibrí","medellin",[190,262]],
+  ["escaleras","Las escaleras de colores","Sube por la Comuna 13","medellin",[385,238]],
+  ["plaza","Plaza Botero","Junto a las esculturas gorditas","medellin",[700,330]],
+  ["metrocable","Medellín desde las alturas","Súbete al metrocable","metrocable",[240,238]],
+  ["sabores","Sabores paisas","En los puestos de comida","medellin",[1150,372]]];
+const MDE_C=["#f2c230","#e0457b","#3a9ad0","#4aa063","#f08a2c","#8a4fb0","#c8232f","#2fb3a6"];
+function mdeCasa(x,y,w,h,i){
+  const c=MDE_C[i%8];
+  R(x,y-h,w,h,c); R(x,y-h,w,2,"rgba(255,255,255,.35)"); R(x+w-3,y-h,3,h,"rgba(0,0,0,.18)");
+  R(x-2,y-h-4,w+4,4,i%3?"#b0603c":"#8d8f94"); R(x-2,y-h-4,w+4,1,"rgba(255,255,255,.3)");
+  for(let a=x+4,k=0;a<x+w-9;a+=13,k++){ R(a,y-h+6,8,9,"#fdf6e9"); R(a+1,y-h+7,6,7,(i+k)%4?"#35537a":"#ffd866"); R(a+3.5,y-h+7,1,7,"#fdf6e9"); }
+  if(h>24){ R(x+w/2-4,y-12,8,12,"#5a3418"); R(x+w/2+1.5,y-6,1.5,1.5,"#e8c474"); }
+}
+/* montañas verdes con barrios trepados en las laderas */
+function mdeMontanas(x0,W,base){
+  const capa=(yy,amp,col,f)=>{ const p=[[x0,base]]; for(let x=0;x<=W;x+=20) p.push([x0+x,yy+Math.sin(x/f)*amp+Math.sin(x/(f*.37)+2)*amp*.4]); p.push([x0+W,base]); forma(p,col); };
+  capa(base-100,24,"#7fae8e",120); capa(base-70,20,"#4f8f62",90);
+  for(let i=0;i<W/6;i++){ const x=x0+azarFijo(i,1)*W, y=base-52+azarFijo(1,i)*30; R(x,y,7,6,i%3?"#c8663a":MDE_C[i%8]); R(x-.5,y-2,8,2,"#8a4a34"); R(x+2,y+2,2,2,"#fdf6e9"); }
+  capa(base-32,9,"#2f7a46",60);
+  for(let i=0;i<W/9;i++){ const x=x0+azarFijo(i,3)*W, y=base-22+azarFijo(3,i)*16; elipse(x,y,5,4,i%2?"#3f8f55":"#26663a"); }
+}
+function mdeMural(x,y,w,h,tipo){
+  R(x-3,y-3,w+6,h+6,"#6f6a66"); R(x,y,w,h,["#1f6f8b","#f08a2c","#5b3a8c"][tipo]);
+  const cx=x+w/2, cy=y+h/2;
+  if(tipo===0){ /* colibrí */ forma([[cx-6,cy],[cx-34,cy-22],[cx-4,cy-9]],"#7fe0a0"); forma([[cx-4,cy-4],[cx-20,cy-27],[cx+6,cy-9]],"#2fb3a6");
+    elipse(cx,cy,13,9,"#2f9a56"); elipse(cx+11,cy-6,7,6,"#3a9ad0"); trazo([[cx+16,cy-7],[cx+36,cy-11]],1.8,"#1a1420"); elipse(cx+12,cy-7,1.5,1.5,"#fff"); elipse(cx+5,cy-1,4,4,"#e0457b"); forma([[cx-10,cy+3],[cx-28,cy+20],[cx-18,cy+4]],"#3a9ad0");
+    [[x+w-12,y+h-10],[x+12,y+h-9]].forEach(([a,b])=>{ for(let k=0;k<5;k++) elipse(a+Math.cos(k*1.26)*5,b+Math.sin(k*1.26)*5,3.5,3.5,"#e0457b"); elipse(a,b,3,3,"#ffd866"); }); }
+  if(tipo===1){ /* rostro con flores en el pelo */ elipse(cx,cy+2,24,28,"#3a2415"); elipse(cx,cy+6,15,20,"#c98a5e"); [-7,7].forEach(a=>{ trazo([[cx+a-4,cy+2],[cx+a,cy+4],[cx+a+4,cy+2]],1.4,"#3a2415"); elipse(cx+a,cy+10,3,2,"#e8707f88"); }); trazo([[cx-5,cy+16],[cx,cy+19],[cx+5,cy+16]],2,"#a52a35");
+    [-22,-11,0,11,22].forEach((a,i)=>{ const b=cy-18+Math.abs(a)*.4; for(let k=0;k<5;k++) elipse(cx+a+Math.cos(k*1.26)*4,b+Math.sin(k*1.26)*4,3.4,3.4,MDE_C[(i*3)%8]); elipse(cx+a,b,2.6,2.6,"#fdf6e9"); }); }
+  if(tipo===2){ /* mariposa y montañas */ forma([[x,y+h],[x+w*.3,y+h*.55],[x+w*.55,y+h],[x+w*.75,y+h*.6],[x+w,y+h]],"#2f9a56");
+    [-1,1].forEach(s=>{ elipse(cx+s*15,cy-9,14,12,"#ffd866"); elipse(cx+s*12,cy+8,10,9,"#f08a2c"); elipse(cx+s*16,cy-9,5,5,"#e0457b"); }); R(cx-2,cy-18,4,34,"#1a1420"); }
+}
+/* escultura gordita de bronce sobre pedestal (diseños propios, con ese aire redondo de la plaza) */
+function mdeEstatua(x,y,tipo){
+  sombra(x,y,38); R(x-30,y-20,60,20,"#b9b4ad"); R(x-33,y-24,66,5,"#d8d3c8"); R(x-30,y-3,60,3,"#8f8a82");
+  const B="#4a4a3c", L="#73745c", O="#33332a";
+  if(tipo===0){ /* perrito redondo */ [-16,12].forEach(a=>R(x+a,y-34,9,11,O)); elipse(x-2,y-44,27,19,B); elipse(x-8,y-51,13,7,L); elipse(x+20,y-61,15,14,B); elipse(x+16,y-67,6,4,L); elipse(x+9,y-64,5,11,O); elipse(x+32,y-64,4,9,O); elipse(x+23,y-64,2,2,O); elipse(x+27,y-57,7,5,L); elipse(x+32,y-59,2.5,2,O); trazo([[x-27,y-50],[x-34,y-62]],5,B); }
+  if(tipo===1){ /* rana panzona */ [-1,1].forEach(s=>{ elipse(x+s*22,y-31,11,8,O); elipse(x+s*13,y-66,9,9,B); elipse(x+s*13,y-67,4,4,L); elipse(x+s*13,y-67,2,2,O); }); elipse(x,y-46,28,23,B); elipse(x-6,y-44,17,15,L); trazo([[x-13,y-55],[x,y-51],[x+13,y-55]],2,O); }
+  if(tipo===2){ /* señor gordito con sombrero */ [-11,2].forEach(a=>R(x+a,y-34,9,11,O)); elipse(x,y-46,22,19,B); elipse(x-7,y-50,10,10,L); [-21,21].forEach(a=>elipse(x+a,y-45,7,13,B)); elipse(x,y-70,11,11,B); elipse(x-3,y-73,5,5,L); elipse(x,y-78,21,5,O); elipse(x,y-83,9,7,B); R(x-9,y-81,18,2,L); [-4,4].forEach(a=>elipse(x+a,y-70,1.3,1.3,O)); }
+}
+function mdeEstacion(x,y){
+  R(x-70,y-96,140,96,"#e9eef2"); R(x-70,y-96,140,4,"#fff"); forma([[x-80,y-96],[x,y-124],[x+80,y-96]],"#c8232f"); R(x-80,y-98,160,5,"#8f1a24");
+  R(x-58,y-78,116,46,"#35537a"); for(let a=-58;a<58;a+=19) R(x+a,y-78,2,46,"#e9eef2"); R(x-18,y-50,36,50,"#243b57"); R(x-1,y-50,2,50,"#e9eef2"); cartelito("METROCABLE",x,y-86,"#245c45","#fdf6e9",9);
+}
+function mdeCabina(x,y,col){ trazo([[x,y],[x,y+10]],2,"#333"); R(x-11,y+10,22,20,col); R(x-13,y+9,26,4,"#e9eef2"); R(x-8,y+15,7,8,"#cfe8f4"); R(x+1,y+15,7,8,"#cfe8f4"); R(x-11,y+27,22,3,"rgba(0,0,0,.25)"); }
+function mdeFondo(x0,y0,W,H){
+  const cielo=g.createLinearGradient(0,0,0,150); cielo.addColorStop(0,"#7cc4ef"); cielo.addColorStop(1,"#e8f6f2"); g.fillStyle=cielo; g.fillRect(0,0,W,160);
+  [[120,34],[520,22],[860,44],[1230,28]].forEach(([x,y])=>{ elipse(x,y,30,10,"#fff"); elipse(x+22,y+4,24,8,"#fff"); elipse(x-20,y+5,20,7,"#fff"); });
+  mdeMontanas(0,W,160);
+  R(0,160,W,H-160,"#cbbfae");
+  for(let j=160;j<H;j+=16) for(let i=((j/16)%2)*12-12;i<W;i+=24){ const t=azarFijo(i,j); R(i+.5,j+.5,23,15,t>.66?"#d6cbba":t>.33?"#c6b9a6":"#bfb29f"); R(i+.5,j+.5,23,1,"rgba(255,255,255,.35)"); }
+  /* Comuna 13: casitas escalonadas */
+  R(0,150,450,H-150,"#b98f74"); for(let j=170;j<H;j+=18) R(0,j,450,1,"rgba(60,30,20,.18)");
+  [[70,0],[112,3],[156,5]].forEach(([y,d],f)=>{ for(let x=-8+f*9,i=0;x<330;i++){ const w=34+Math.floor(azarFijo(i,f)*18); mdeCasa(x,y+azarFijo(f,i)*8,w,30+Math.floor(azarFijo(i+4,f)*14),i+d); x+=w+3; } });
+  /* salpicones de pintura y pasos de colores en el piso del barrio */
+  for(let i=0;i<90;i++){ const x=8+azarFijo(i,11)*430, y=185+azarFijo(11,i)*325; elipse(x,y,2+azarFijo(i,12)*3,1.5+azarFijo(12,i)*2,MDE_C[i%8]+"99"); }
+  /* escaleras pintadas, del mirador a la calle */
+  R(340,108,90,6,"#5a3418");
+  for(let k=0;k<17;k++){ const y=114+k*11; R(352,y,66,11,MDE_C[k%8]); R(352,y,66,2,"rgba(255,255,255,.45)"); R(352,y+9,66,2,"rgba(0,0,0,.28)"); elipse(385,y+5.5,3,3,MDE_C[(k+3)%8]); }
+  [346,421].forEach(x=>{ R(x,100,4,200,"#8d8f94"); R(x,100,1.5,200,"#fff6"); });
+  forma([[336,100],[385,78],[434,100]],"#f08a2c"); R(336,98,98,6,"#c46a14"); cartelito("COMUNA 13",170,24,"#fdf6e9","#a52a35",12);
+  /* Plaza Botero: edificio de rayas al fondo y jardineras */
+  R(540,72,260,128,"#f1e6cc"); for(let j=80;j<196;j+=12) R(540,j,260,6,"#4a4a50"); for(let x=558;x<790;x+=38){ R(x,112,20,34,"#1d3557"); elipse(x+10,112,10,9,"#1d3557"); R(x+2,166,16,30,"#5a3418"); }
+  forma([[628,72],[670,34],[712,72]],"#f1e6cc"); elipse(670,58,9,9,"#1d3557"); R(530,68,280,7,"#8a6a4a");
+  R(470,200,400,H-200,"#d8d0c0"); for(let i=470;i<870;i+=40) for(let j=200;j<H;j+=40){ R(i+1,j+1,38,38,((i-470)/40+(j-200)/40)%2?"#e4ddce":"#cfc6b4"); R(i+17,j+17,6,6,"#a8947a"); }
+  cartelito("PLAZA BOTERO",670,22,"#fdf6e9","#245c45",12);
+  [[455,330],[455,430],[885,230],[885,480]].forEach(([x,y])=>{ R(x-14,y-10,28,12,"#8a5a2b"); elipse(x,y-20,17,13,"#2f7a46"); elipse(x-5,y-25,8,6,"#4aa063"); [-8,2,10].forEach(a=>elipse(x+a,y-18,2.5,2.5,"#e0457b")); });
+  cartelito("SABORES PAISAS",1095,238,"#fdf6e9","#7a1f28",10);
+}
+const mdeVuela=(x0,x1,y0,y1,f)=>[x0+(x1-x0)*f, y0+(y1-y0)*f];
+function mdePostal(id){ const p=POSTALES.find(p=>p[0]===id), tiene=V("medellin","postales",[]); if(!tiene.includes(id)){ setV("medellin","postales",[...tiene,id]); aviso(`📮 Postal «${p[1]}» → álbum (${tiene.length+1}/${POSTALES.length})`); } else aviso("Esta postal ya está en su álbum 💛"); flota("📸"); }
+function mdeFoto(id,n,x,y){ return cosa({id:"ft"+id,x,y,w:30,h:40,n:"Tomar postal: "+n,at:[x,y+14],s:[12,6],
+  d(){ const ya=V("medellin","postales",[]).includes(id); sombra(x,y,11); trazo([[x-7,y],[x,y-18]],2,"#333"); trazo([[x+7,y],[x,y-18]],2,"#333"); R(x-10,y-30,20,13,"#2b2b2b"); elipse(x,y-23.5,5,5,"#87c7ee"); elipse(x-1,y-25,1.5,1.5,"#fff"); R(x+3,y-33,6,3,"#c8232f"); if(!ya) emo("✨",x+14,y-32+Math.sin(ahora()/300)*2,10); else emo("✅",x+13,y-30,9); },
+  a(){ mdePostal(id); }}); }
+/* dibuja la postal con el lugar de verdad y tu personaje */
+function mdeLienzo(id){
+  const [, , ,sala,[cx,cy]]=POSTALES.find(p=>p[0]===id), e=ESCENAS[sala], c=document.createElement("canvas"); c.width=480; c.height=330;
+  const antes=g; g=c.getContext("2d"); g.imageSmoothingEnabled=false;
+  try{ const z=2, tx=Math.max(0,Math.min(e.W-240,cx-120)), ty=Math.max(0,Math.min(e.H-165,cy-118)); g.setTransform(z,0,0,z,-tx*z,-ty*z); e.fondo(performance.now());
+    const o=e.cosas().filter(k=>!k.puerta&&!k.id.startsWith("ft")&&k.id!=="album").map(k=>[k.orden??k.y,()=>k.d(performance.now())]);
+    o.push([cy+.2,()=>persona(cx,cy,CONFIG.personaje,0,sala==="metrocable"?"sit":"")]); o.sort((a,b)=>a[0]-b[0]).forEach(k=>k[1]());
+  } finally{ g=antes; }
+  c.style.cssText="width:100%;border:6px solid #fdf6e9;outline:2px solid #5a3418;box-sizing:border-box"; return c;
+}
+function mdeSubirFoto(id,archivo){
+  const lee=new FileReader(); lee.onload=()=>{ const i=new Image(); i.onload=()=>{ const k=Math.min(1,560/Math.max(i.width,i.height)), c=document.createElement("canvas"); c.width=i.width*k; c.height=i.height*k; c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    setV("medellin","fotos",{...V("medellin","fotos",{}),[id]:c.toDataURL("image/jpeg",.72)}); abrirAlbum(); }; i.onerror=()=>aviso("No pude leer esa foto"); i.src=lee.result; }; lee.readAsDataURL(archivo);
+}
+function abrirAlbum(){
+  const caja=$("cuerpo"), tiene=V("medellin","postales",[]); caja.replaceChildren(); $("titulo").textContent="📔 Álbum de viaje · Medellín";
+  caja.append(el("p",`Postales: ${tiene.length} de ${POSTALES.length}`));
+  POSTALES.forEach(([id,n,pista])=>{ const d=el("div",undefined,"tarjeta");
+    d.append(el("h3",n));
+    if(!tiene.includes(id)){ d.append(el("div","❔ "+pista,"foto")); caja.append(d); return; }
+    d.append(mdeLienzo(id));
+    const foto=V("medellin","fotos",{})[id]||FOTOS_MEDELLIN[id]; if(foto){ const i=el("img"); i.src=foto; i.alt=n; i.style.maxWidth="100%"; d.append(i); }
+    const nota=el("input"); nota.maxLength=140; nota.placeholder="Escribe aquí su recuerdo…"; nota.value=V("medellin","notas",{})[id]||""; nota.setAttribute("aria-label","Recuerdo de "+n); nota.style.width="100%"; nota.style.boxSizing="border-box";
+    nota.onchange=()=>setV("medellin","notas",{...V("medellin","notas",{}),[id]:nota.value.trim()});
+    const lbl=el("label","📷 Agregar una foto de ese día","boton"), f=el("input"); f.type="file"; f.accept="image/*"; f.hidden=true; f.onchange=()=>f.files[0]&&mdeSubirFoto(id,f.files[0]); lbl.append(f); lbl.style.padding="6px 10px"; lbl.style.marginTop="6px";
+    d.append(nota,lbl); caja.append(d); });
+  if(!$("ventana").open) $("ventana").showModal();
+}
+function mdeAlbum(x,y){ return cosa({id:"album",x,y,w:60,h:56,n:"Abrir el álbum de viaje",s:[56,16],at:[x,y+16],
+  d(){ sombra(x,y,32); caja3(x-26,y,52,22,"#245c45","#c28a55"); emo("📔",x-6,y-26,18); emo("📮",x+14,y-25,14); cartelito("ÁLBUM",x,y-49); },a(){ abrirAlbum(); }}); }
+function mdePuesto(x,y,k,e,n,letrero,col){ return cosa({id:"pu"+k,x,y,w:64,h:74,n:"Pedir "+n.toLowerCase(),s:[60,18],at:[x,y+18],
+  d(){ sombra(x,y,36); [-28,25].forEach(a=>R(x+a,y-66,3,50,"#5a3418")); caja3(x-30,y,60,24,"#8a5a2b","#c28a55"); for(let i=0;i<8;i++){ R(x-32+i*8,y-74,8,11,i%2?"#fdf6e9":col); elipse(x-28+i*8,y-63,4,3,i%2?"#fdf6e9":col); } [-16,0,16].forEach(a=>emo(e,x+a,y-24,13)); cartelito(letrero,x,y-10,"#fdf6e9","#4a2d14",7); },
+  a(){ dar(k,e,n,true); }}); }
+ESCENAS.medellin={n:"🇨🇴 Medellín",W:1320,H:520,piso:206,ini:[900,440],saludo:"¡Llegaron a Medellín! Busquen las 5 cámaras y junten las postales 📮",
+ fondo(){ pisoFijo("medellin",0,0,1320,520,mdeFondo);
+   /* cabinas del metrocable */
+   trazo([[1150,128],[860,22]],1.6,"#444"); R(866,22,5,140,"#8d8f94"); for(let k=0;k<3;k++){ const [x,y]=mdeVuela(1150,870,128,26,(performance.now()/14000+k/3)%1); mdeCabina(x,y,["#c8232f","#3a9ad0","#f2c230"][k]); } },
+ cosas:()=>[
+  cosa({id:"estacion",x:1190,y:214,w:140,h:110,n:"Subir al metrocable",s:[140,12],at:[1190,230],d(){ mdeEstacion(1190,214); },a(){ elegir("La cabina va llegando...",[["🚡 Subir juntos",()=>entrar("metrocable")]],[1190,180]); }}),
+  cosa({id:"mural0",x:105,y:250,w:100,h:66,n:"Mural del colibrí",s:[100,8],at:[105,268],d(){ mdeMural(58,188,94,60,0); },a(){ elegir("Un colibrí enorme, lleno de color.",[],[105,200]); }}),
+  cosa({id:"mural1",x:262,y:334,w:96,h:68,n:"Mural de las flores",s:[96,8],at:[262,352],d(){ mdeMural(217,270,90,62,1); },a(){ elegir("Ella te mira desde la pared, con la cabeza llena de flores.",[],[262,290]); }}),
+  cosa({id:"mural2",x:100,y:438,w:96,h:64,n:"Mural de la mariposa",s:[96,8],at:[100,456],d(){ mdeMural(56,380,88,56,2); },a(){ elegir("Cada color cuenta que el barrio volvió a florecer.",[],[100,390]); }}),
+  mdeFoto("comuna","Comuna 13",190,262), mdeFoto("escaleras","las escaleras",318,232),
+  ...[0,1,2].map(i=>cosa({id:"gordo"+i,x:[570,690,800][i],y:[300,284,390][i],w:66,h:86,n:["El perrito redondo","La rana panzona","El señor del sombrero"][i],s:[64,22],at:[[570,690,800][i],[318,302,408][i]],
+    d(){ mdeEstatua([570,690,800][i],[300,284,390][i],i); },a(){ elegir(["Dicen que si le acarician la nariz, vuelven a Medellín.","Redondita y feliz. Como después de una bandeja paisa.","Se quita el sombrero por ustedes dos."][i],[],[[570,690,800][i],[220,205,310][i]]); }})),
+  mdeFoto("plaza","Plaza Botero",652,346), banco("bmde",590,450), banco("bmde2",760,470),
+  mdePuesto(960,330,"arepa","🫓","Arepa con queso","AREPAS","#c8232f"),
+  mdePuesto(1050,330,"empanada","🥟","Empanada","EMPANADAS","#f08a2c"),
+  mdePuesto(1140,330,"bunuelo","🟤","Buñuelos","BUÑUELOS","#3a9ad0"),
+  mdePuesto(1230,330,"cafe","☕","Café colombiano","CAFÉ","#245c45"),
+  mesaE("mm1",1010,430,"#8a5a2b","#fdf6e9"), silla("ms1",970,434), silla("ms2",1050,434),
+  mdeFoto("sabores","los sabores",1200,392),
+  npc("arriero",1100,412,NPCP("#fdf6e9","#3a2415",{gorro:"#e8c474"}),"don Aurelio",["¡Bienvenidos a la ciudad de la eterna primavera!","¿Ya subieron al metrocable? Desde arriba se ve todo el valle.","Pruebe la arepita, pues, que está calientica."]),
+  mdeAlbum(900,398),
+  salida(900,500,"viajes",[440,272],"Volver")]};
+ESCENAS.metrocable={n:"🚡 Metrocable",W:480,H:300,piso:999,ini:[240,238],saludo:"Miren por la ventana: todo Medellín abajo 💚",
+ tick(){ if(!YO.sit){ const x=MP.host?212:268; sentarEn(x,238); } },
+ fondo(){ const t=performance.now();
+   const c=g.createLinearGradient(0,0,0,170); c.addColorStop(0,"#6fb8ea"); c.addColorStop(1,"#f6e9d8"); R(-600,-600,1680,1500,"#1a1420"); g.fillStyle=c; g.fillRect(0,0,480,300);
+   g.save(); g.beginPath(); g.rect(0,0,480,300); g.clip();
+   [[60,30],[250,52],[410,24]].forEach(([x,y],i)=>{ const a=(x-t/(260+i*40)%560+560)%560-40; elipse(a,y,28,9,"#fff"); elipse(a+18,y+4,20,7,"#fff"); });
+   const d=(t/90)%480; g.translate(-d,0); [0,480].forEach(x=>mdeMontanas(x,480.5,180)); g.translate(d,0);
+   R(0,178,480,122,"#5d8a5a");
+   for(let f=0;f<5;f++){ const vel=40-f*6, paso=18+f*5, desv=(t/vel)%paso; for(let i=-1;i<480/paso+2;i++){ const id=i+Math.floor(t/vel/paso), x=i*paso-desv+azarFijo(id,f)*6, y=190+f*22+azarFijo(f,id)*8, w=paso*.75, h=8+f*3;
+       R(x,y-h,w,h,azarFijo(id,f+7)>.45?"#c8663a":MDE_C[((id+f)%8+8)%8]); R(x-1,y-h-3,w+2,3,"#8a4a34"); R(x+w*.3,y-h+3,w*.25,h*.35,"#fdf6e9"); } }
+   g.restore();
+   /* la cabina por dentro */
+   trazo([[0,8],[480,8]],2,"#333"); R(236,8,8,16,"#333");
+   R(96,22,288,14,"#c8232f"); R(96,22,288,3,"#fff5"); [96,236,374].forEach(x=>R(x,36,10,204,"#c8232f")); R(106,120,268,3,"#c8232f");
+   g.fillStyle="rgba(255,255,255,.14)"; g.beginPath(); g.moveTo(130,40); g.lineTo(175,40); g.lineTo(120,190); g.lineTo(108,190); g.lineTo(108,100); g.fill();
+   R(96,212,288,62,"#a52a35"); R(96,212,288,4,"#e8c474"); R(120,232,240,14,"#35537a"); R(120,232,240,3,"#fff4"); R(96,268,288,6,"#5a3418"); },
+ cosas:()=>[ mdeFoto("metrocable","desde las alturas",335,232), salida(240,298,"medellin",[1190,238],"Bajar") ]};
+/* ---------- El vuelo a Medellín ---------- */
+const VUELO={t0:0,visto:0,avisado:-1,dura:36};
+const vueloSeg=()=>Math.min(VUELO.dura,(performance.now()-VUELO.t0)/1000);
+const VUELO_FASES=[[0,"Abróchense los cinturones 💺"],[5,"Rodando por la pista..."],[10,"¡Despegamos! 🛫"],[16,"Entre las nubes, rumbo a Colombia ☁️"],[25,"Ya se ven las montañas de Medellín ⛰️"],[31,"Aterrizando... 🛬"],[36,"¡Bienvenidos a Medellín! 🇨🇴"]];
+/* lo que se ve por la ventanilla, según el momento del vuelo */
+function vueloVista(x,y,w,h,s,i){
+  g.save(); g.beginPath(); g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7); g.clip();
+  const alt=s<10?0:s<16?(s-10)/6:s<25?1:s<36?1-(s-25)/11:0, sube=alt*alt*(3-2*alt);
+  R(x,y,w,h,mezcla("#8fd0f0","#3f82c8",sube));
+  const corre=s<5?0:s<10?(s-5)*(s-5)*14:s<36?350+(s-10)*(s<31?150:150-(s-31)*24):0;
+  if(sube>.45) for(let k=0;k<4;k++){ const a=x+w-((corre*(.5+k*.14)+k*47+i*29)%(w+60))+20, b=y+10+(k*23)%(h-14); elipse(a,b,15,6,"#fff"); elipse(a+9,b+3,11,5,"#eef6ff"); }
+  const suelo=y+h*.66+sube*h*.8, medellin=s>=23;
+  if(medellin){ elipse(x+w*.2,suelo+4,w*.7,26,"#4f8f62"); elipse(x+w*.9,suelo+8,w*.6,30,"#2f7a46"); }
+  R(x,suelo,w,h,medellin?"#3f8f55":"#8f8a82");
+  const mueve=corre%30;
+  for(let k=-1;k<4;k++){ const a=x+k*30-mueve+30; if(medellin){ R(a+4,suelo+4,9,7,MDE_C[(k+i+8)%8]); R(a+3,suelo+2,11,3,"#8a4a34"); R(a+17,suelo+12,8,6,"#c8663a"); } else { R(a,suelo+14,16,3,"#fdf6e9"); R(a+8,suelo-14,10,14,"#b9c6d0"); R(a+10,suelo-11,6,4,"#35537a"); } }
+  g.fillStyle="rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(x+8,y); g.lineTo(x+20,y); g.lineTo(x+4,y+h); g.lineTo(x-4,y+h); g.fill();
+  g.restore();
+}
+/* asiento de avión visto de frente: respaldo ancho, cabecera, orejas y descansabrazos */
+function vueloAsiento(x){
+  const rr=(a,b,w,h,r,c)=>{ g.fillStyle=c; g.beginPath(); g.roundRect(a,b,w,h,r); g.fill(); };
+  rr(x-25,150,50,86,9,"#243b57"); rr(x-22,153,44,80,8,"#35537a"); rr(x-27,160,9,30,4,"#2c4668"); rr(x+18,160,9,30,4,"#2c4668");
+  rr(x-13,156,26,17,4,"#fdf6e9"); txt("CAMO",x,167,7,"#a52a35"); R(x-12,184,1,42,"#ffffff22"); R(x+11,184,1,42,"#ffffff22");
+}
+function vueloRegazo(x){
+  R(x-24,229,48,16,"#2c4668"); R(x-24,229,48,3,"#4a6a94"); R(x-18,226,36,4,"#1a1a22"); R(x-4,224,8,8,"#c9ced4"); R(x-2,226,4,4,"#6a6f78");
+  [-32,24].forEach(a=>{ R(x+a,208,8,36,"#1d2c44"); R(x+a-1,206,10,5,"#8d8f94"); }); R(x-20,245,6,18,"#555"); R(x+14,245,6,18,"#555");
+}
+const VUELO_SILLAS=[208,272];
+ESCENAS.avion={n:"✈️ Vuelo CDMX → Medellín",W:480,H:300,piso:999,ini:[208,236],saludo:"Abróchense los cinturones 💺",
+ tick(){ const ahoraMs=performance.now(); if(ahoraMs-VUELO.visto>1500){ VUELO.t0=ahoraMs; VUELO.avisado=0; } VUELO.visto=ahoraMs;
+   if(!YO.sit){ sentarEn(VUELO_SILLAS[MP.host?0:1],236); }
+   const f=VUELO_FASES.filter(f=>vueloSeg()>=f[0]).length-1; if(f!==VUELO.avisado){ VUELO.avisado=f; aviso(VUELO_FASES[f][1]); if(f===6) elegir("Ya aterrizamos 🎉",[["🧳 Bajar del avión",()=>entrar("medellin")]],[240,160]); } },
+ fondo(){ const s=vueloSeg(), t=performance.now(), tiembla=(s>5&&s<16)||(s>31&&s<35.5)?Math.sin(t/38)*1.2:0;
+   R(-600,-600,1680,1500,"#1a1420"); g.save(); g.translate(0,tiembla);
+   R(0,0,480,300,"#dfe4ea"); R(0,0,480,54,"#c3ccd6"); R(0,54,480,4,"#fff");
+   for(let i=0;i<4;i++){ R(8+i*118,8,110,40,"#e9eef2"); R(8+i*118,8,110,3,"#fff"); R(51+i*118,38,24,4,"#8d8f94"); }
+   [52,142,338,428].forEach((x,i)=>{ g.fillStyle="#fff"; g.beginPath(); g.ellipse(x,112,30,39,0,0,7); g.fill(); g.fillStyle="#aab4c0"; g.beginPath(); g.ellipse(x,112,26,35,0,0,7); g.fill(); vueloVista(x-22,81,44,62,s,i); });
+   /* pantalla con la ruta */
+   const k=Math.max(0,Math.min(1,(s-5)/31)); R(184,66,112,70,"#2b2b2b"); R(188,70,104,62,"#1d3557"); txt("CDMX",206,122,8,"#fdf6e9"); txt("MDE",276,122,8,"#e8c474");
+   g.strokeStyle="#ffffff66"; g.lineWidth=1.2; g.setLineDash([3,3]); g.beginPath(); g.moveTo(206,108); g.quadraticCurveTo(241,62,276,108); g.stroke(); g.setLineDash([]);
+   elipse(206,108,3,3,"#fdf6e9"); elipse(276,108,3,3,"#e8c474"); const ax=(1-k)*(1-k)*206+2*(1-k)*k*241+k*k*276, ay=(1-k)*(1-k)*108+2*(1-k)*k*62+k*k*108; emo("✈️",ax,ay+4,12);
+   R(0,196,480,4,"#aab4c0"); R(0,250,480,50,"#6b4a7a"); for(let i=0;i<480;i+=24) R(i+8,262+(i%48?14:0),6,6,"#8a6a9a");
+   [48,112,368,432].forEach(x=>{ vueloAsiento(x); vueloRegazo(x); }); VUELO_SILLAS.forEach(vueloAsiento); g.restore(); },
+ encima(){ VUELO_SILLAS.forEach(vueloRegazo); R(120,282,240,8,"#1d3557"); R(122,284,236*vueloSeg()/VUELO.dura,4,"#e8c474"); },
+ clic(){ if(vueloSeg()<VUELO.dura||!burbuja.hidden) return false; elegir("Ya aterrizamos 🎉",[["🧳 Bajar del avión",()=>entrar("medellin")]],[240,160]); return true; },
+ cosas:()=>[ cosa({id:"sobrecargo",x:430,y:278,w:30,h:30,n:"Pedir algo a bordo",at:[430,270],d(){ caja3(414,280,32,18,"#8d8f94","#e9eef2"); emo("☕",423,260,11); emo("🍪",439,261,11); },a(){ elegir("«¿Un tintico o unas galletas?»",[["☕ Tinto",()=>dar("cafe","☕","Café colombiano",true)],["🍪 Galletas",()=>dar("chispas","🍪","Galleta de chispas",true)]],[400,230]); }}), salida(60,298,"viajes",[470,270],"Volver") ]};
 Object.keys(ESCENAS).forEach(k=>ESCENAS[k].id=k);
 { const q=(new URLSearchParams(location.search).get("sala")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(q.length===5){ $("mp-cod").value=q; $("mp-dlg").showModal(); mpMsj("Entrando a la villa…"); mpUnir(q); } }
