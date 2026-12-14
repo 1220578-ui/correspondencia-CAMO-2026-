@@ -16,7 +16,7 @@ main{max-width:640px;margin:auto;padding:24px 16px}
 section{margin:40px 0}
 button,input,.boton{font:inherit;border-radius:0;border:2px solid var(--oro);padding:8px 16px}
 button,.boton{background:var(--rojo);color:#fff;cursor:pointer;display:inline-block;text-decoration:none}
-button:disabled{opacity:.4;cursor:default}
+button:disabled{opacity:.4;cursor:default} .papel{background:#fffaf0;color:#3a2a1a;border:2px solid #e8c474;padding:16px 18px;margin:10px 0;text-align:left;line-height:1.6} .papel p{margin:0 0 .8em}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .puerta{min-height:110px;font-weight:700}
 .puerta.abierta{background:var(--verde)}
@@ -88,6 +88,8 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 #e-nombre{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--crema);color:#2b2b2b;border:4px solid #8a5a2b;padding:0 12px;font-weight:700;white-space:nowrap;pointer-events:none}
 #e-salir{position:absolute;right:10px;top:10px;padding:4px 10px}
 #e-accion{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;background:var(--verde)}
+#e-mudanza{position:absolute;left:10px;top:96px;background:var(--crema);color:#2b2b2b;border:3px solid #8a5a2b;padding:0 8px;font-size:14px;font-weight:700;pointer-events:none}
+#e-mudanza[hidden]{display:none}
 #e-soltar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);white-space:nowrap}
 #e-burbuja{position:absolute;width:max-content;max-width:min(340px,92%);background:var(--crema);color:#2b2b2b;border:4px solid #8a5a2b;outline:3px solid #4a2d14;padding:8px 26px 4px 10px;line-height:1.35}
 #e-burbuja p{margin:0 0 8px}
@@ -237,8 +239,8 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
   <h2 id="cuenta"></h2>
   <p id="progreso"></p>
 </header>
-<div id="escenario"><canvas id="pueblo" width="480" height="640" aria-label="Pueblo nevado"></canvas><div id="mp-hud" hidden><span id="mp-quien"></span><form id="mp-chat"><input id="mp-txt" maxlength="60" placeholder="Escribe y pulsa Enter…" autocomplete="off" aria-label="Chat"></form><div class="mp-emo"><button type="button">❤️</button><button type="button">👋</button><button type="button">😂</button><button type="button">⛄</button></div></div><p id="aviso" role="status"></p><canvas id="minimapa" width="160" height="104" aria-label="Mapa de la villa: toca un lugar para ir"></canvas><button id="vista-btn">🔍 Ver todo</button><div id="radio" hidden><button id="r-ant" aria-label="Anterior">⏮</button><button id="r-play" aria-label="Reproducir o pausar">▶</button><button id="r-sig" aria-label="Siguiente">⏭</button><button id="r-mute" aria-label="Silenciar solo para mí">🔊</button><span id="r-tit">🎵 Radio</span><audio id="radio-audio" preload="auto"></audio></div></div>
-<section><details><summary>Ver lista de capítulos</summary><div id="puertas" class="rejilla"></div></details></section>
+<div id="escenario"><canvas id="pueblo" width="480" height="640" aria-label="Pueblo nevado"></canvas><div id="mp-hud" hidden><span id="mp-quien"></span><form id="mp-chat"><input id="mp-txt" maxlength="60" placeholder="Di algo lindo…" autocomplete="off" aria-label="Chat"></form><div class="mp-emo"><button type="button">❤️</button><button type="button">👋</button><button type="button">😂</button><button type="button">⛄</button></div></div><p id="aviso" role="status"></p><canvas id="minimapa" width="160" height="104" aria-label="Mapa de la villa: toca un lugar para ir"></canvas><button id="vista-btn">🔍 Ver todo</button><div id="radio" hidden><button id="r-ant" aria-label="Anterior">⏮</button><button id="r-play" aria-label="Reproducir o pausar">▶</button><button id="r-sig" aria-label="Siguiente">⏭</button><button id="r-mute" aria-label="Silenciar solo para mí">🔊</button><span id="r-tit">🎵 Radio</span><audio id="radio-audio" preload="auto"></audio></div></div>
+<section><p><button id="editar-btn" type="button"></button></p></section>
 <section><h2>La distancia</h2><div id="mapa"></div></section>
 </div>
 <div id="vestidor-hold" hidden><div id="vestidor">
@@ -283,6 +285,7 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 <dialog id="ventana"><h2 id="titulo"></h2><div id="cuerpo"></div><p><button id="cerrar">Cerrar</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="cartas.js"></script>
 <script>
 /* ================= EDITA AQUÍ ================= */
 const CONFIG = {
@@ -293,7 +296,7 @@ const CONFIG = {
   // Spotify: Compartir > Insertar playlist > copia solo la dirección que va en src="..."
   playlist: "",
   // Cómo se ve su personaje
-  personaje: {piel:"#f0c29a", pelo:"#b0452a", ropa:"#2f6b4f", pantalon:"#4a6a8a", gorro:"no", lentes:false}
+  personaje: {piel:"#f0c29a", pelo:"#b0452a", ropa:"#2f6b4f", pantalon:"#4a6a8a", gorro:"no", lentes:false, estilo:"corto"}
 };
 
 /* Galería general: sube las fotos junto a index.html */
@@ -358,7 +361,7 @@ const CAPITULOS = [
  {dia:16, lugar:"Universidad", nombre:"Mi compañerito de facu", clave:"facu", tipo:"horario", texto:"Abril. Las escapadas entre clases y nuestros ratitos en la universidad.",
    horario:[["Lunes","Entre clases","Escaparnos un ratito"],["Miércoles","Receso","Encontrarnos"],["Viernes","Salida","Quedarnos un rato más"]]},
  {dia:17, lugar:"Viajes", nombre:"Pasaporte a tu mundo", clave:"colombia", tipo:"lugares", texto:"Mayo. Mi viaje a Colombia: conocer tu país y una parte de tu mundo.",
-   lugares:[["Sello 1","Escribe aquí un lugar y su recuerdo"],["Sello 2","Otro lugar y su recuerdo"]]},
+   lugares:[["Sello 1","Ese lugar que nos encantó…"],["Sello 2","Y ese otro que no se nos olvida…"]]},
  {dia:18, lugar:"Cancha", nombre:"Nuestro propio Mundial", clave:"golazo", tipo:"marcador", texto:"Junio. Los partidos que vimos juntos.",
    partidos:[["Equipo A 0 - 0 Equipo B","Dónde y cómo lo vimos"]]},
  {dia:19, lugar:"Pastelería", nombre:"El día que llegaste al mundo", clave:"cumple", tipo:"certificado", texto:"Julio. Tu cumpleaños, tus cualidades y todas las razones por las que celebro que existas."},
@@ -373,6 +376,11 @@ const CAPITULOS = [
    preguntas:[["¿Cuántos meses celebramos?",["Siete","Nueve","Doce"],1],["¿Qué solemos compartir?",["Tés","Refrescos","Nada"],0]],
    final:"Feliz Navidad, mi amor. Gracias por estos nueve meses. Quiero soñar lo que viene contigo."}
 ];
+/* Si existe cartas.js, lo que pongas ahí reemplaza el contenido de cada carta (se une por su "clave"). */
+if(typeof CARTAS!=="undefined") CAPITULOS.forEach(c=>Object.assign(c,CARTAS[c.clave]||{}));
+let EDITAR = location.search.includes("editar") || (()=>{ try{ return localStorage.getItem("camo_editar")==="1"; }catch(e){ return false; } })();
+let CARTAS_LOCAL={}; try{ CARTAS_LOCAL=JSON.parse(localStorage.getItem("camo_cartas"))||{}; }catch(e){}
+CAPITULOS.forEach(c=>Object.assign(c,CARTAS_LOCAL[c.clave]||{}));
 /* ============================================== */
 
 const $ = id => document.getElementById(id);
@@ -390,16 +398,65 @@ function contar(){
 contar(); setInterval(contar, 30000);
 
 function puertas(){
+  if(!$("puertas")) return;
   $("puertas").replaceChildren(...CAPITULOS.map(c=>{
-    const lista = abiertos.includes(c.dia), aun = !PRUEBA && new Date() < new Date(2026,11,c.dia);
+    const lista = abiertos.includes(c.dia), aun = !PRUEBA && !EDITAR && new Date() < new Date(2026,11,c.dia);
     const b = el("button", aun ? `🔒 ${c.dia} · ${c.lugar}` : lista ? `${c.dia} · ${c.nombre}` : `🎁 ${c.dia} · ${c.lugar}`, "puerta"+(lista?" abierta":""));
     b.disabled = aun; b.onclick = () => abrir(c);
     return b;
   }));
 }
 
+/* ---- modo editora: abre el juego con ?editar al final del link ---- */
+function lit(v){ return typeof v==="string"&&v.includes("\n") ? "`"+v.replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${")+"`" : JSON.stringify(v); }
+function cartasJS(){
+  const L=["/* CARTAS — aquí viven los textos y fotos de cada carta (se unen por su palabra secreta). */","const CARTAS = {"];
+  CAPITULOS.forEach(c=>{
+    const campos=Object.keys(c).filter(k=>!["dia","lugar","clave","tipo"].includes(k));
+    L.push("","  /* "+c.dia+" · "+c.lugar+" */","  "+JSON.stringify(c.clave)+": {");
+    L.push(campos.map(k=>"    "+k+": "+lit(c[k])).join(",\n"));
+    L.push("  },");
+  });
+  L.push("};","","const FOTOS_POSTALES = "+JSON.stringify(typeof FOTOS_POSTALES!=="undefined"?FOTOS_POSTALES:{},null,2)+";","");
+  return L.join("\n");
+}
+function editarCarta(c,caja){
+  const btn=(t,fn)=>{ const k=el("button",t); k.type="button"; k.onclick=fn; return k; };
+  const caja1=(e)=>{ e.style.cssText="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px;font:inherit;border:2px solid #e8c474;background:#fffaf0;color:#2b2b2b;text-align:left"; return e; };
+  const estado=el("p"), t=caja1(el("input")), x=caja1(el("textarea")), f=caja1(el("input")), fila=el("div");
+  t.value=c.nombre||""; t.placeholder="Título"; t.setAttribute("aria-label","Título");
+  x.value=c.texto||""; x.rows=14; x.placeholder="Tu carta…"; x.setAttribute("aria-label","Tu carta");
+  f.value=(c.fotos||[]).join(", "); f.placeholder="Fotos, separadas por coma (opcional)"; f.setAttribute("aria-label","Fotos");
+  const guardarYa=()=>{
+    const datos={nombre:t.value.trim()||c.nombre, texto:x.value.replace(/\r/g,"").trim()}, fs=f.value.split(",").map(s=>s.trim()).filter(Boolean);
+    if(fs.length||c.fotos) datos.fotos=fs;
+    CARTAS_LOCAL[c.clave]={...(CARTAS_LOCAL[c.clave]||{}),...datos}; Object.assign(c,datos);
+    try{ localStorage.setItem("camo_cartas",JSON.stringify(CARTAS_LOCAL)); estado.textContent="💾 Guardada y cargada ✅ Para que Fabio la vea en su celular, copia el archivo y pégalo en GitHub."; }catch(e){ estado.textContent="Este navegador no me deja guardar."; }
+    puertas();
+  };
+  const ver=()=>{ guardarYa(); caja.replaceChildren(); pintar(c,caja); const p=el("p"); p.append(btn("✏️ Seguir editando",()=>{ caja.replaceChildren(); editarCarta(c,caja); })); caja.append(p); };
+  const copiar=async()=>{ guardarYa(); const s=cartasJS();
+    try{ await navigator.clipboard.writeText(s); estado.textContent="📋 Copiado. En GitHub abre cartas.js, borra todo, pega y dale «Commit changes»."; }
+    catch(e){ const r=caja1(el("textarea")); r.value=s; r.rows=6; r.readOnly=true; caja.append(r); r.select(); estado.textContent="Selecciona todo el texto de abajo, cópialo y pégalo en cartas.js de GitHub."; } };
+  const bajar=()=>{ guardarYa(); const a=el("a"); a.href=URL.createObjectURL(new Blob([cartasJS()],{type:"text/javascript"})); a.download="cartas.js"; document.body.append(a); a.click(); a.remove(); estado.textContent="⬇️ Se descargó cartas.js. Súbelo a GitHub reemplazando el anterior."; };
+  const quitar=()=>{ delete CARTAS_LOCAL[c.clave]; try{ localStorage.setItem("camo_cartas",JSON.stringify(CARTAS_LOCAL)); }catch(e){} location.reload(); };
+  fila.style.cssText="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0";
+  fila.append(btn("💾 Guardar",guardarYa),btn("👀 Ver cómo queda",ver),btn("📋 Copiar para GitHub",copiar),btn("⬇️ Descargar cartas.js",bajar),btn("↩️ Quitar lo de este dispositivo",quitar),btn("📚 Otras cartas",elegirCarta));
+  caja.append(el("p",`Carta del ${c.dia} · ${c.lugar}`),t,x,f,fila,estado);
+}
+const bannerEd=el("div","✏️ Modo editora"); bannerEd.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;background:#4a2d14;color:#fdf6e9;border:2px solid #e8c474;padding:4px 10px;font-size:13px;opacity:.9"; document.body.append(bannerEd);
+function refrescarEditar(){ $("editar-btn").textContent=EDITAR?"✅ Listo, salir de editar":"✏️ Editar cartas"; bannerEd.hidden=!EDITAR; puertas(); }
+function elegirCarta(){
+  const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="✏️ ¿Cuál carta quieres?";
+  const r=el("div",undefined,"rejilla"); CAPITULOS.forEach(c=>{ const k=el("button",`${c.dia} · ${c.lugar}`,"puerta"); k.type="button"; k.onclick=()=>abrir(c); r.append(k); });
+  caja.append(r); if(!$("ventana").open) $("ventana").showModal();
+}
+$("editar-btn").onclick=()=>{ EDITAR=!EDITAR; try{ localStorage.setItem("camo_editar",EDITAR?"1":"0"); }catch(e){} refrescarEditar(); if(EDITAR) elegirCarta(); };
+refrescarEditar();
+
 function abrir(c){
   const caja = $("cuerpo"); caja.replaceChildren();
+  if(EDITAR){ $("titulo").textContent="✏️ "+c.lugar; editarCarta(c,caja); if(!$("ventana").open) $("ventana").showModal(); return; }
   $("titulo").textContent = abiertos.includes(c.dia) || PRUEBA ? c.nombre : `${c.lugar} · carta del ${c.dia}`;
   if(abiertos.includes(c.dia) || PRUEBA) pintar(c, caja);
   else {
@@ -420,7 +477,8 @@ function abrir(c){
 }
 
 function pintar(c, caja){
-  caja.append(el("p", c.texto));
+  if(String(c.texto||"").includes("\n")){ const h=el("div",undefined,"papel"); String(c.texto).split("\n").map(s=>s.trim()).filter(Boolean).forEach(s=>h.append(el("p",s))); caja.append(h); }
+  else caja.append(el("p", c.texto));
   (c.fotos||[]).forEach(src=>{ const i=el("img"); i.src=src; i.alt="Recuerdo"; caja.append(i); });
   if(c.fotos && !c.fotos.length) caja.append(el("div","📷 Aquí van sus fotos","foto"));
   if(c.tipo==="certificado"){
@@ -493,7 +551,7 @@ mapa(); puertas();
 /* ---------- Pueblo pixel art ---------- */
 const lienzo=$("pueblo"); let g=lienzo.getContext("2d");
 const R=(x,y,w,h,col)=>{g.fillStyle=col; g.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,w,h);};
-const cerrada=c=>!PRUEBA && new Date()<new Date(2026,11,c.dia);
+const cerrada=c=>!PRUEBA && !EDITAR && new Date()<new Date(2026,11,c.dia);
 /* ---------- Árboles en pixel art: racimos de hojas, contorno, sombra y brillos ---------- */
 const ARBOL_C=new Map();
 function arbolSprite(tipo,W,H,sem=0,cuadro=0){
@@ -2347,7 +2405,7 @@ const OPCIONES=[
  ["barba","Barba",[false,true]]
 ];
 const BASE={...CONFIG.personaje, estilo:"corto", barba:false, nombre:""};
-function cargarPj(){ let p={}; try{ p=JSON.parse(localStorage.getItem("camo_pj"))||{}; }catch(e){} CONFIG.personaje={...BASE,...p}; }
+function cargarPj(){ let p={}; try{ p=JSON.parse(localStorage.getItem("camo_pj"))||{}; }catch(e){} try{ if(!localStorage.getItem("camo_pelo_corto")){ if(p.estilo==="largo") p.estilo="corto"; localStorage.setItem("camo_pelo_corto","1"); } }catch(e){} CONFIG.personaje={...BASE,...p}; }
 function guardar(){ try{ localStorage.setItem("camo_pj",JSON.stringify(CONFIG.personaje)); localStorage.setItem("camo",JSON.stringify(abiertos)); }catch(e){ $("aviso").textContent="Este navegador no permite guardar tu avance."; } }
 function vistaPrevia(){
   const antes=g, pos={...yo}, p0=paso; g=$("vista").getContext("2d"); yo.x=12; yo.y=22.5; paso=0;
@@ -2391,10 +2449,10 @@ function leerCodigo(txt){
   OPCIONES.forEach(([k,,vals],i)=>{ const v=vals[Math.floor(n/2**sh)%2**ANCHOS[i]]; look[k]=v===undefined?BASE[k]:v; sh+=ANCHOS[i]; });
   return {look, dias:CAPITULOS.filter((c,i)=>Math.floor(n/2**(18+i))%2).map(c=>c.dia)};
 }
-function mostrarCodigo(){ $("mi-codigo-linea").textContent="🔑 Tu código: "+codigoActual()+" · anótalo por si juegas en otro dispositivo"; }
+function mostrarCodigo(){ $("mi-codigo-linea").textContent="🔑 Tu código: "+codigoActual()+" · guárdalo por si juegas en otro dispositivo"; }
 function abrirMiCodigo(){
   const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="Mi código";
-  caja.append(el("h2",codigoActual()),el("p","Anótalo. Si juegas en otro dispositivo, en la pantalla de inicio toca «Tengo un código» y escríbelo."),el("p","Cambia cuando te cambias de ropa o abres una carta, así que anota el último."));
+  caja.append(el("h2",codigoActual()),el("p","Guárdalo bien: con él sigues donde te quedaste, hasta en otro dispositivo (en la pantalla de inicio está «Tengo un código»)."),el("p","Cambia cuando te cambias de ropa o abres una carta, así que quédate con el último."));
   if(!$("ventana").open) $("ventana").showModal();
 }
 function abrirCodigoCarga(){
@@ -2408,7 +2466,7 @@ function abrirCodigoCarga(){
     guardar(); creador(); puertas(); $("ventana").close(); fin();
   };
   const f=x=>{ const p=el("p"); p.append(x); return p; };
-  caja.append(el("p","Escribe tu nombre y el código que anotaste."),f(nom),f(cod),f(ok),msj);
+  caja.append(el("p","Tu nombre y tu código, y seguimos donde nos quedamos 💛"),f(nom),f(cod),f(ok),msj);
   $("ventana").showModal();
 }
 $("codigo-btn").onclick=abrirMiCodigo; $("tengo-codigo").onclick=abrirCodigoCarga;
@@ -2838,9 +2896,9 @@ function luzInterior(W,H,M,ventanas,t){
 function luzCasita(t){
   luzInterior(720,330,96,[[80,44],[580,60]],t);
   muebles().forEach(m=>{ if(m.id===cargando) return;
-    if(m.t==="chimenea"){ const f=Math.sin(t/130+m.x)*.04+Math.sin(t/47)*.02; brillo(m.x,m.y-18,100,"255,150,60",.28+f); brillo(m.x,m.y+34,90,"255,140,50",.16+f); }
-    if(m.t==="lampara") brillo(m.x,m.y-46,85,"255,216,102",.24);
-    if(m.t==="arbol") brillo(m.x,m.y-36,65,"255,200,120",.12+.03*Math.sin(t/400));
+    if(m.t==="chimenea"&&encendido("chimenea")){ const f=Math.sin(t/130+m.x)*.04+Math.sin(t/47)*.02; brillo(m.x,m.y-18,100,"255,150,60",.28+f); brillo(m.x,m.y+34,90,"255,140,50",.16+f); }
+    if(m.t==="lampara"&&encendido("lampara")) brillo(m.x,m.y-46,85,"255,216,102",.24);
+    if(m.t==="arbol"&&encendido("arbol")) brillo(m.x,m.y-36,65,"255,200,120",.12+.03*Math.sin(t/400));
     if(m.t==="mesa") brillo(m.x-7,m.y-30,42,"255,200,110",.2+Math.sin(t/90)*.03); });
 }
 function cuarto(W,H,o={}){
@@ -3217,13 +3275,13 @@ function crEstudio(rol){
   /* paso 1: carta */
   const grupoBtns=(lista,activo,fn,fabrica)=>{ const c=el("div",undefined,"opciones"); lista.forEach(it=>{ const x=fabrica(it); x.type="button"; x.setAttribute("aria-pressed",String(activo(it))); x.onclick=()=>{ fn(it); c.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed","false")); x.setAttribute("aria-pressed","true"); guardar(); }; c.append(x); }); return c; };
   const hoja=el("div",undefined,"cr-hoja"), ad=el("div",undefined,"cr-adornos");
-  const ta=el("textarea"); ta.maxLength=CR_MAX; ta.rows=8; ta.value=b.t; ta.placeholder="Escribe aquí lo que quieras decirle…"; ta.setAttribute("aria-label","Escribe tu carta");
+  const ta=el("textarea"); ta.maxLength=CR_MAX; ta.rows=8; ta.value=b.t; ta.placeholder="Lo que traes en el corazón…"; ta.setAttribute("aria-label","Tu carta");
   const fi=el("input"); fi.maxLength=40; fi.value=b.firma; fi.setAttribute("aria-label","Firma");
   const cont=el("small",undefined,"cr-cont"), hint=el("p",undefined,"cr-hint"); hint.setAttribute("aria-live","polite");
   hoja.append(ad,ta,fi);
   const sig=crBtn("Siguiente: sobre y sello ▶",()=>{ if(b.t.trim()) ir(2); }), env=crBtn("💌 Sellar y enviar",enviar);
   const estado=()=>{ cont.textContent=`${b.t.length}/${CR_MAX}`; const vacio=!b.t.trim(); sig.disabled=vacio; env.disabled=vacio||!b.sello;
-    hint.textContent=vacio?"Escribe algo en la carta primero ✍️":!b.sello?"Falta pegar el sello 🔖 (elige uno aquí abajo)":"Todo listo. Tu borrador se guarda solo."; };
+    hint.textContent=vacio?"A la carta todavía le falta algo ✍️":!b.sello?"Falta el sellito 🔖":"Todo listo. Tu borrador se guarda solo."; };
   const pintaHoja=()=>{ crTinta(hoja,crPapel(b.papel)); hoja.className="cr-hoja m-"+b.marco; ad.textContent=b.deco.join(" "); ad.hidden=!b.deco.length; };
   ta.oninput=()=>{ b.t=ta.value; guardar(); estado(); };
   fi.oninput=()=>{ b.firma=fi.value; guardar(); };
@@ -3283,7 +3341,7 @@ function crArchivo(rol,tab){
   [["rec",`📥 Recibidas (${rec.length})`],["env",`📤 Enviadas (${env.length})`]].forEach(([k,t])=>{ const b=crBtn(t,()=>crArchivo(rol,k)); b.setAttribute("aria-current",k===tab?"step":"false"); pasos.append(b); });
   raiz.append(pasos);
   const lista=tab==="rec"?rec:env, vYo=crVisto(rol), vOtro=crVisto(crOtro(rol));
-  if(!lista.length) raiz.append(el("p",tab==="rec"?"Aún no te ha llegado ninguna carta. Cuando llegue, se guardará aquí para que la releas 💌":"Todavía no has enviado cartas. ¿Y si escribes una?"));
+  if(!lista.length) raiz.append(el("p",tab==="rec"?"Aún no te ha llegado ninguna carta. Cuando llegue, se guardará aquí para que la releas 💌":"Todavía no has enviado cartas. ¿Y si le mandas una? 💌"));
   lista.forEach((c,i)=>{
     const nueva=tab==="rec"&&!vYo.includes(c.id), b=crBtn(undefined,()=>crVer(lista,i,{rol,tab}),"cr-item");
     b.style.borderLeft="10px solid "+crSobre(c.sobre).bg;
@@ -3572,24 +3630,61 @@ ESCENAS.viajes={n:"✈️ Viajes",W:620,H:300,ini:[80,272],saludo:"Pide tu pase,
   mdeAlbum(300,262),
   carta(4,560,262), salida(80,300)]};
 
-/* ---------- 6. Cancha ---------- */
-const BALON={x:360,y:230,vx:0,vy:0,gol:0};
-ESCENAS.cancha={n:"⚽ Nuestra cancha",W:720,H:400,piso:96,ini:[360,372],saludo:"Camina contra el balón para patearlo ⚽",
- fondo(){ suelo(720,400,"#e4eef6"); R(40,110,640,260,"#3f8f55"); for(let i=40;i<680;i+=80) R(i,110,40,260,"#4aa063"); g.strokeStyle="#fff"; g.lineWidth=2.5; g.strokeRect(52,120,616,240); g.beginPath(); g.moveTo(360,120); g.lineTo(360,360); g.stroke(); g.beginPath(); g.arc(360,240,40,0,7); g.stroke(); g.strokeRect(52,190,50,100); g.strokeRect(618,190,50,100);
-   [[30,200],[668,200]].forEach(([x,y])=>{ R(x,y,22,80,"#fff5"); for(let k=0;k<80;k+=8) R(x,y+k,22,1,"#fff"); R(x,y,22,3,"#fff"); R(x,y+80,22,3,"#fff"); });
-   for(let f=0;f<3;f++){ R(150,30+f*18,420,14,["#8a5a2b","#a86a35","#c28a55"][f]); for(let i=0;i<20;i++) if((i+f)%3) emo(["🙂","😄","🤩"][(i*f)%3],162+i*21,30+f*18+Math.sin(ahora()/200+i+f)*(BALON.gol>ahora()?4:.5),11); }
-   const m=V("cancha","marcador",[0,0]); R(590,20,110,56,"#1d3557"); txt("NOSOTROS",645,36,9,"#e8c474"); txt(m[0]+" - "+m[1],645,66,24,"#fff"); },
- tick(){ const b=BALON, d=Math.hypot(b.x-YO.x,b.y-YO.y); if(d<14&&(paso||d<6)){ const a=Math.atan2(b.y-YO.y,b.x-YO.x); b.vx=Math.cos(a)*6; b.vy=Math.sin(a)*6; }
-   b.x+=b.vx; b.y+=b.vy; b.vx*=.96; b.vy*=.96;
-   const enMeta=b.y>200&&b.y<280; if(enMeta&&(b.x<52||b.x>668)){ const m=V("cancha","marcador",[0,0]).slice(); m[b.x<52?1:0]++; setV("cancha","marcador",m); b.gol=ahora()+2500; decir("¡GOOOL! ⚽"); b.x=360; b.y=240; b.vx=b.vy=0; }
-   if(b.x<52||b.x>668){ b.vx*=-1; b.x=Math.max(52,Math.min(668,b.x)); } if(b.y<124||b.y>358){ b.vy*=-1; b.y=Math.max(124,Math.min(358,b.y)); } },
- encima(){ sombra(BALON.x,BALON.y,7); emo("⚽",BALON.x,BALON.y-1,13); if(BALON.gol>ahora()) cartelito("¡G O O O L!",360,150,"#ffd866","#a52a35",22); },
- cosas:()=>[
-  cosa({id:"gradas",x:360,y:96,w:420,h:70,n:"Sentarse en las gradas",at:[360,108],d(){},a(){ sentarEn(360,100,"¡Vamos, equipo! 📣"); }}),
-  cosa({id:"playeras",x:90,y:104,w:70,h:56,n:"Cambiar de playera",s:[66,8],at:[90,120],d(){ R(56,52,3,52,"#555"); R(121,52,3,52,"#555"); R(56,52,68,3,"#555"); ["#ffd866","#2f9a56","#a52a35","#35779a"].forEach((c,i)=>{ R(62+i*15,58,12,18,c); R(59+i*15,58,18,6,c); }); },a(){ elegir("Elige camiseta:",[["🇲🇽 Verde","#2f6b4f"],["🇨🇴 Amarilla","#e8c474"],["Roja","#a52a35"],["Azul","#35779a"]].map(([t,c])=>[t,()=>{ CONFIG.personaje.ropa=c; guardar(); },true]),[90,50]); }}),
-  fuente("palomitas",640,110,"Palomitas","🍿","palomitas","Palomitas del partido",true),
-  cosa({id:"silbato",x:520,y:108,w:30,h:30,n:"Silbato: balón al centro",at:[520,118],d(){ emo("📣",520,100,18); },a(){ Object.assign(BALON,{x:360,y:240,vx:0,vy:0}); setV("cancha","marcador",[0,0]); aviso("¡Priii! Partido nuevo."); }}),
-  carta(5,200,106), salida(360,400)]};
+/* ---------- 6. Cancha: estadio Colombia 🇨🇴 vs México 🇲🇽, penales amistosos ---------- */
+const EQ=[{n:"Colombia",e:"🇨🇴",ropa:"#f2c230",pant:"#1d3f8f"},{n:"México",e:"🇲🇽",ropa:"#2f6b4f",pant:"#f4f4f4"}];
+const PEN={on:false,t:0,g:[0,0],n:[0,0],ani:null,msg:"",mt:0}, UNI={o:null}, LADO=["⬆️ Arriba","⏺️ Al centro","⬇️ Abajo"], PTY=[212,240,268];
+const bandCO=(x,y,w,h)=>{ R(x,y,w,h/2,"#f2c230"); R(x,y+h/2,w,h/4,"#1d3f8f"); R(x,y+h*.75,w,h/4,"#c8232f"); };
+const bandMX=(x,y,w,h)=>{ R(x,y,w/3,h,"#2f6b4f"); R(x+w/3,y,w/3,h,"#fdf6e9"); R(x+2*w/3,y,w/3,h,"#c8232f"); elipse(x+w/2,y+h/2,h*.12,h*.12,"#8a5a2b"); };
+function uniforme(i){ const p=CONFIG.personaje; if(i<0){ if(UNI.o) Object.assign(p,UNI.o); UNI.o=null; return; } if(!UNI.o) UNI.o={ropa:p.ropa,pantalon:p.pantalon}; p.ropa=EQ[i].ropa; p.pantalon=EQ[i].pant; }
+function penInicio(){ if(PEN.ani) return; elegir("¡Penales amistosos! ¿Con qué selección vas?",[["🇨🇴 Colombia",()=>penEmpieza(0)],["🇲🇽 México",()=>penEmpieza(1)]],[360,190]); }
+function penEmpieza(i){ uniforme(i); Object.assign(PEN,{on:true,t:0,g:[0,0],n:[0,0],ani:null}); aviso(`Tú con ${EQ[i].n} ${EQ[i].e}, y la otra persona con ${EQ[1-i].n} ${EQ[1-i].e}`); penTurno(); }
+function penTurno(){ const k=PEN.t; elegir(`${EQ[k].e} Patea ${EQ[k].n}. ¡Que ${EQ[1-k].n} no mire! 🙈 ¿Hacia dónde?`,LADO.map((l,i)=>[l,()=>penAtaja(i)]),[360,190]); }
+function penAtaja(tiro){ const d=1-PEN.t; elegir(`${EQ[d].e} Ataja ${EQ[d].n}. ¿Hacia dónde te lanzas? 🧤`,LADO.map((l,i)=>[l,()=>penDispara(tiro,i)]),[360,190]); }
+function penDispara(tiro,salto){
+  PEN.ani={t0:ahora(),k:PEN.t,tiro,salto,gol:tiro!==salto};
+  setTimeout(()=>{ const a=PEN.ani; if(!a) return; PEN.n[a.k]++; if(a.gol) PEN.g[a.k]++; PEN.msg=a.gol?"¡GOOOL! ⚽":"¡LA ATAJÓ! 🧤"; PEN.mt=ahora()+1800; PEN.ani=null; PEN.t=1-a.k;
+    const [x,y]=PEN.g, [a1,b1]=PEN.n;
+    if(a1===b1&&a1>=5&&x!==y){ const w=x>y?0:1; PEN.on=false; setTimeout(()=>elegir(`${EQ[w].e} ¡Ganó ${EQ[w].n}! Pero hoy ganamos los dos 💛💚`,[["🔁 Otra tanda",penInicio]],[360,190]),1500); }
+    else setTimeout(penTurno,1500); },1300);
+}
+function fig(x,y,e){ sombra(x,y,7); R(x-4,y-15,8,9,EQ[e].ropa); R(x-4,y-6,8,6,EQ[e].pant); elipse(x,y-19,4,4,"#f0c29a"); }
+function canchaFondo(){
+  R(0,0,720,470,"#3a4258"); R(0,0,360,112,"#2a3f7a"); R(360,0,360,112,"#2f6b4f");
+  R(0,372,360,98,"#e9dfb8"); R(360,372,360,98,"#cfe0d2"); R(358,372,4,98,"#fdf6e9");
+  [0,1,2].forEach(f=>{ for(let x=6;x<714;x+=14){ const c=x<360?["#f2c230","#1d3f8f","#c8232f"][(x/14+f)%3|0]:["#2f9a56","#fdf6e9","#c8232f"][(x/14+f)%3|0], y=40+f*20; R(x,y+6,9,8,c); elipse(x+4.5,y+3,3.5,3.5,["#f0c29a","#d9a06a","#8a5a3b"][(x+f)%3|0]); } R(0,56+f*20,720,3,"rgba(0,0,0,.25)"); });
+  for(let x=14;x<710;x+=28) x<360?bandCO(x,98,18,11):bandMX(x,98,18,11);
+  R(50,34,130,18,"#f2c230"); R(50,34,130,2,"#c8232f"); txt("¡VAMOS COLOMBIA!",115,47,9,"#1d3f8f"); R(540,34,130,18,"#fdf6e9"); R(540,34,130,2,"#c8232f"); txt("¡VIVA MÉXICO!",605,47,9,"#2f6b4f");
+  R(40,110,640,260,"#3f8f55"); for(let i=40;i<680;i+=80) R(i,110,40,260,"#4aa063"); R(40,110,320,260,"rgba(242,194,48,.07)"); R(360,110,320,260,"rgba(47,154,86,.09)");
+  g.strokeStyle="#fff"; g.lineWidth=2.5; g.strokeRect(52,120,616,240); g.beginPath(); g.moveTo(360,120); g.lineTo(360,360); g.stroke(); g.beginPath(); g.arc(360,240,40,0,7); g.stroke(); g.strokeRect(52,190,50,100); g.strokeRect(618,190,50,100);
+  [152,568].forEach(x=>elipse(x,240,3,3,"#fff"));
+  [[30,200],[668,200]].forEach(([x,y])=>{ R(x,y,22,80,"#fff5"); for(let k=0;k<80;k+=8) R(x,y+k,22,1,"#fff"); R(x,y,22,3,"#fff"); R(x,y+80,22,3,"#fff"); });
+  for(let x=40,i=0;x<680;x+=40,i++) R(x,370,40,8,x<360?["#f2c230","#1d3f8f","#c8232f"][i%3]:["#2f6b4f","#fdf6e9","#c8232f"][i%3]);
+  [14,706].forEach(x=>{ [[24,110],[270,372]].forEach(([y0,y1])=>{ R(x-1.5,y0+10,3,y1-y0-10,"#666"); R(x-12,y0,24,12,"#ddd"); [-8,0,8].forEach(a=>R(x+a-2,y0+3,4,5,"#fff6c8")); elipse(x,y0+6,46,24,"rgba(255,246,200,.14)"); }); });
+  const pts=[]; for(let x=0;x<=720;x+=24) pts.push([x,386+Math.sin(x/720*Math.PI)*8]); trazo(pts,1.5,"#4a2d14");
+  pts.forEach(([x,y],i)=>forma([[x,y],[x+16,y],[x+8,y+14]],x<360?["#f2c230","#1d3f8f","#c8232f"][i%3]:["#2f6b4f","#fdf6e9","#c8232f"][i%3]));
+  cartelito("RINCÓN COLOMBIA",140,428,"#f2c230","#1d3f8f",8); cartelito("RINCÓN MÉXICO",580,428,"#fdf6e9","#2f6b4f",8);
+}
+ESCENAS.cancha={n:"⚽ Estadio Colombia · México",W:720,H:470,piso:96,ini:[360,442],saludo:"Colombia 🇨🇴 vs México 🇲🇽: toquen el balón para los penales ⚽",
+ fondo(){ pisoFijo("cancha2",0,0,720,470,canchaFondo); const [a,b]=PEN.g;
+   R(246,4,228,60,"#10243c"); R(246,4,228,3,"#e8c474"); bandCO(254,12,16,11); bandMX(450,12,16,11); txt("COLOMBIA",312,21,8,"#f2c230"); txt("MÉXICO",410,21,8,"#7fe0a0");
+   txt(a,330,48,24,"#f2c230"); txt("-",360,46,18,"#fff"); txt(b,390,48,24,"#7fe0a0"); txt(PEN.on?`Patea ${EQ[PEN.t].e}`:"Penales amistosos",360,60,7,"#9fd0ff"); },
+ encima(){ const t=ahora(), a=PEN.ani;
+   if(PEN.on||a){ const k=a?a.k:PEN.t, sp=k?152:568, gx=k?44:676, d=k?-1:1, u=a?Math.min(1,(t-a.t0)/600):0, v=a?Math.min(1,(t-a.t0)/450):0;
+     fig(sp-14*d,244,k); fig(gx-8*d,240+(a?(PTY[a.salto]-240)*v:0),1-k);
+     const bx=sp+(gx-sp)*u, by=240+(a?(PTY[a.tiro]-240)*u:0)-Math.sin(u*Math.PI)*10; sombra(bx,240+(a?(PTY[a.tiro]-240)*u:0),6); emo("⚽",bx,by,13); }
+   if(PEN.mt>t) cartelito(PEN.msg,360,150,"#ffd866","#a52a35",22); },
+ cosas:()=>{ const sal=salida(360,466); const a0=sal.a; sal.a=()=>{ uniforme(-1); PEN.on=false; PEN.ani=null; a0(); };
+  const vit=(id,x,y,e,k,n)=>fuente(id,x,y,"Tomar: "+n,e,k,n,false);
+  return [
+   cosa({id:"gradas",x:360,y:96,w:420,h:70,n:"Sentarse en las gradas",at:[360,108],d(){},a(){ sentarEn(360,100,"¡Vamos, equipos! 📣"); }}),
+   cosa({id:"balon",x:360,y:240,w:44,h:34,n:"Penales amistosos",at:[360,258],d(){ if(!PEN.on){ sombra(360,240,8); emo("⚽",360,238,15); cartelito("PENALES",360,214,"#fdf6e9","#1d3557",8); } else emo("🔔",360,238,13); },
+    a(){ if(PEN.ani) return; if(PEN.on) elegir("Esta tanda sigue en pie.",[["▶️ Seguir",penTurno],["🔁 Empezar de nuevo",penInicio]],[360,190]); else penInicio(); }}),
+   cosa({id:"vestidor",x:360,y:418,w:70,h:56,n:"Cambiar de uniforme",s:[64,8],at:[360,432],d(){ R(326,366,3,52,"#555"); R(391,366,3,52,"#555"); R(326,366,68,3,"#555"); [["#f2c230",0],["#2f6b4f",1]].forEach(([c,i])=>{ R(334+i*30,372,22,24,c); R(330+i*30,372,30,7,c); R(334+i*30,392,22,4,i?"#f4f4f4":"#1d3f8f"); }); },
+    a(){ elegir("Elige uniforme:",[["🇨🇴 Colombia",()=>uniforme(0)],["🇲🇽 México",()=>uniforme(1)],["👕 Mi ropa",()=>uniforme(-1)]],[360,360]); }}),
+   vit("vcb",90,454,"🇨🇴","banderinCO","Banderín de Colombia"), vit("vcs",140,454,"🧣","bufandaCO","Bufanda tricolor"), vit("vcl",190,454,"⚽","balonCO","Balón amarillo"),
+   vit("vmb",530,454,"🇲🇽","banderinMX","Banderín de México"), vit("vms",580,454,"🤠","sombreroMX","Sombrero de charro"), vit("vml",630,454,"⚽","balonMX","Balón verde"),
+   banco("bc1",250,436), banco("bc2",470,436), fuente("palomitas",404,458,"Palomitas","🍿","palomitas","Palomitas del partido",true),
+   carta(5,672,432), sal]; }};
 /* ---------- 7. Pastelería ---------- */
 const PASTELES=[["🍰","Rebanada de fresa","fresa"],["🎂","Pastel de cumpleaños","cumple"],["🧁","Cupcake de vainilla","cupcake"],["🍩","Dona glaseada","dona"],["🥐","Cuernito","cuerno"],["🍮","Flan","flan"],["🍪","Galleta de chispas","chispas"],["🥧","Pay de manzana","pay"]];
 ESCENAS.pastel={n:"🍰 Pastelería",W:520,H:320,ini:[260,292],saludo:"Toca directamente el postre que quieras de la vitrina 🧁",
@@ -3772,51 +3867,127 @@ const MUEBLE={
  cama:["Cama",64,74,(x,y)=>{ R(x-32,y-74,64,14,"#6b4226"); R(x-30,y-64,60,62,"#fdf6e9"); R(x-24,y-60,20,12,"#cfe8f4"); R(x+4,y-60,20,12,"#cfe8f4"); R(x-30,y-42,60,40,"#35779a"); R(x-30,y-42,60,5,"#e8c474");
   [[-22,-30],[-4,-22],[14,-30],[-14,-12],[8,-10]].forEach(([a,b])=>corazonPx(x+a,y+b,"#f2a0a8"));
   elipse(x,y-50,5,5,"#b07a46"); elipse(x,y-57,4,3.6,"#b07a46"); elipse(x-3.5,y-60,1.8,1.8,"#b07a46"); elipse(x+3.5,y-60,1.8,1.8,"#b07a46"); elipse(x,y-55.5,1.8,1.3,"#e2c597"); R(x-1.5,y-58,1,1,"#2b1a10"); R(x+.5,y-58,1,1,"#2b1a10"); R(x-5,y-52,10,1.5,"#c8232f"); }],
- mesa:["Mesa",54,26,(x,y)=>{ R(x-3,y-14,6,14,"#3a2415"); elipse(x,y-18,27,11,"#8a5a2b"); elipse(x,y-19,22,8,"#c28a55");
+ mesa:["Mesa y sillas",96,30,(x,y)=>{ [-1,1].forEach(d=>{ R(x+d*37-9,y-28,18,18,"#a86a35"); R(x+d*37-9,y-28,18,3,"#fff3"); R(x+d*37-10,y-13,20,6,"#c28a55"); R(x+d*37-8,y-7,3,7,"#3a2415"); R(x+d*37+5,y-7,3,7,"#3a2415"); }); R(x-3,y-14,6,14,"#3a2415"); elipse(x,y-18,27,11,"#8a5a2b"); elipse(x,y-19,22,8,"#c28a55");
   elipse(x-7.5,y-29,6,6,"#ffd86622"); R(x-10,y-27,5,7,"#fdf6e9"); R(x-10,y-27,5,1,"#e8c474"); elipse(x-7.5,y-30+Math.sin(giro(90))*.5,1.4,2.4,"#ffd866");
   R(x+6,y-26,6,6,"#fdf6e9"); R(x+12,y-25,2,3,"#fdf6e9"); R(x+7,y-26,4,1,"#6b4226"); R(x+8,y-31-Math.abs(Math.sin(giro(400)))*2,1,3,"#fff8"); }],
- silla:["Silla",24,30,(x,y)=>{ R(x-10,y-30,20,20,"#a86a35"); R(x-11,y-12,22,7,"#c28a55"); R(x-9,y-5,3,5,"#3a2415"); R(x+6,y-5,3,5,"#3a2415"); }],
  alfombra:["Alfombra",90,44,(x,y)=>{ elipse(x,y-22,45,22,"#245c45"); elipse(x,y-22,36,16,"#e8c474"); elipse(x,y-22,27,11,"#a52a35"); }],
- lampara:["Lámpara",30,56,(x,y)=>{ elipse(x,y-46,28,24,"#ffd86630"); R(x-1.5,y-42,3,42,"#444"); elipse(x,y,9,3,"#444"); forma([[x-13,y-40],[x+13,y-40],[x+7,y-56],[x-7,y-56]],"#e8c474"); }],
+ lampara:["Lámpara",30,56,(x,y)=>{ if(encendido("lampara")) elipse(x,y-46,28,24,"#ffd86630"); R(x-1.5,y-42,3,42,"#444"); elipse(x,y,9,3,"#444"); forma([[x-13,y-40],[x+13,y-40],[x+7,y-56],[x-7,y-56]],"#e8c474"); }],
  planta:["Planta",28,44,(x,y)=>{ R(x-9,y-16,18,16,"#b0452a"); [[-7,-24],[6,-28],[0,-36],[9,-18],[-9,-16]].forEach(([a,b])=>elipse(x+a,y+b,7,10,"#2f7a46")); }],
  librero:["Librero",52,66,(x,y)=>{ R(x-26,y-66,52,66,"#6b4226"); for(let f=0;f<3;f++){ for(let i=0;i<8;i++) R(x-22+i*5.6,y-62+f*21+(i%3),4,15-(i%3),["#a52a35","#245c45","#35779a","#e8c474"][(i+f)%4]); R(x-26,y-47+f*21,52,3,"#8a5a2b"); }
   R(x-20,y-73,12,7,"#e8c474"); R(x-19,y-72,10,5,"#a8d6ee"); R(x-15,y-70,2,2,"#d6303f"); R(x+4,y-72,7,6,"#b0452a"); elipse(x+7.5,y-75,4,3.5,"#2f7a46"); elipse(x+16,y-69,2.5,3,"#2f7a46"); }],
- arbol:["Arbolito de Navidad",40,70,(x,y)=>{ R(x-5,y-8,10,8,"#b0452a"); ponArbol(arbolSprite("navidad",44,60,3,Math.floor(ahora()/500)%4),x,y-3,48,66); }],
- chimenea:["Chimenea",64,58,(x,y)=>{ R(x-32,y-54,64,54,"#a8453c"); R(x-36,y-58,72,7,"#8d8078"); R(x-20,y-36,40,36,"#1a1420"); for(let i=-1;i<2;i++) emo("🔥",x+i*11,y-5+Math.sin(giro(90)+i)*1.5,14+Math.sin(giro(130)+i*2)*2);
+ arbol:["Arbolito de Navidad",40,70,(x,y)=>{ R(x-5,y-8,10,8,"#b0452a"); ponArbol(arbolSprite("navidad",44,60,3,encendido("arbol")?Math.floor(ahora()/500)%4:0),x,y-3,48,66); }],
+ chimenea:["Chimenea",64,58,(x,y)=>{ R(x-32,y-54,64,54,"#a8453c"); R(x-36,y-58,72,7,"#8d8078"); R(x-20,y-36,40,36,"#1a1420"); if(encendido("chimenea")) for(let i=-1;i<2;i++) emo("🔥",x+i*11,y-5+Math.sin(giro(90)+i)*1.5,14+Math.sin(giro(130)+i*2)*2);
   R(x-33,y-60,66,2,"#2f7a46"); for(let i=0;i<9;i++) R(x-31+i*7.5,y-61,2,2,i%2?"#c8232f":"#ffd866");
   [[x-30,"#c8232f"],[x-4,"#245c45"],[x+24,"#35779a"]].forEach(([a,c])=>{ R(a,y-51,6,2,"#fdf6e9"); R(a+1,y-49,4,8,c); R(a-2,y-43,6,3,c); R(a,y-51,6,1,"#fff"); }); }],
  regalos:["Regalos",44,26,(x,y)=>{ R(x-22,y-14,16,14,"#c8232f"); R(x-15,y-14,2,14,"#ffd866"); R(x-22,y-8,16,2,"#ffd866"); R(x-18,y-18,8,4,"#ffd866");
   R(x-4,y-10,16,10,"#4a78b0"); R(x+3,y-10,2,10,"#fdf6e9"); R(x-4,y-6,16,2,"#fdf6e9");
   R(x+10,y-16,12,16,"#2f7a46"); R(x+15,y-16,2,16,"#fdf6e9"); R(x+10,y-9,12,2,"#fdf6e9"); R(x+12,y-19,8,3,"#fdf6e9"); }],
  tocadiscos:["Tocadiscos",44,34,(x,y)=>{ R(x-18,y-13,3,13,"#3a2415"); R(x+15,y-13,3,13,"#3a2415"); R(x-22,y-22,44,9,"#5a3418"); R(x-22,y-22,44,2,"#c28a55");
-  elipse(x-4,y-20,13,4.5,"#15151b"); elipse(x-4,y-20,4,1.6,"#c8232f"); const a=giro(260); R(x-4+Math.cos(a)*9,y-20+Math.sin(a)*3.2,2,1,"#fff6"); R(x+12,y-28,1.5,8,"#cfd3da"); R(x+7,y-22,6,1.5,"#cfd3da"); }]
+  elipse(x-4,y-20,13,4.5,"#15151b"); elipse(x-4,y-20,4,1.6,"#c8232f"); const a=$("radio-audio").paused?0:giro(260); R(x-4+Math.cos(a)*9,y-20+Math.sin(a)*3.2,2,1,"#fff6"); R(x+12,y-28,1.5,8,"#cfd3da"); R(x+7,y-22,6,1.5,"#cfd3da"); }],
+ cuadros:["Nuestros retratos",84,30,(x,y)=>{ marcoFoto(x-15,y-26,30,18,0); marcoFoto(x-42,y-22,18,14,2); marcoFoto(x+24,y-22,18,14,1); }]
 };
-const MUEBLES0=[["sofa",150,170],["mesa",150,226],["chimenea",300,108],["cama",620,200],["librero",460,112],["alfombra",150,244],["lampara",60,140],["arbol",375,140],["planta",515,260],["silla",300,270],["regalos",372,164],["tocadiscos",212,120]];
-const muebles=()=>V("casita","muebles",MUEBLES0.map(([t,x,y],i)=>({id:"m"+i,t,x,y})));
+/* ---------- La mudanza: 12 cajas, 5 muebles y 7 accesorios ----------
+   Cada objeto: tipo:[caja x, caja y, lugar sugerido x, lugar sugerido y, cuarto, pista] */
+const MUDANZA={
+ sofa:[60,200,150,170,"SALA","Pesa muchísimo y caben dos."],
+ cama:[690,150,620,200,"RECÁMARA","Huele a domingo sin despertador."],
+ mesa:[340,205,150,236,"COMEDOR","Trae dos sillas, obvio."],
+ librero:[465,205,590,112,"ESTUDIO","Dice «libros» y pesa como piedras."],
+ chimenea:[200,146,300,108,"SALA","Para las noches de frío."],
+ alfombra:[110,296,150,246,"SALA","Viene enrollada."],
+ lampara:[556,148,60,140,"SALA","Frágil: tiene foco."],
+ planta:[690,240,515,260,"RECÁMARA","Tiene hoyitos para respirar."],
+ arbol:[330,274,375,140,"NAVIDAD","Se asoma una ramita verde."],
+ regalos:[595,292,372,166,"NAVIDAD","Suena algo adentro. ¡No agitar!"],
+ tocadiscos:[470,298,212,120,"MÚSICA","Para bailar en calcetines."],
+ cuadros:[262,262,300,46,"RECUERDOS","Frágil: somos nosotros."]
+};
+const PRINCIPALES=["sofa","cama","mesa","librero","chimenea"];
+/* Para empezar la mudanza de cero (por ejemplo, después de probarla): abre la página con ?mudanza=nueva */
+if(/[?&]mudanza=nueva/.test(location.search)){
+  Object.keys(MUDANZA).forEach(t=>{ if(MUNDO.casita) delete MUNDO.casita["o_"+t]; }); mGuardar();
+  try{ localStorage.removeItem("camo_casa_fiesta"); }catch(e){}
+  history.replaceState(null,"",location.pathname+location.search.replace(/([?&])mudanza=nueva&?/,"$1").replace(/[?&]$/,"")+location.hash);
+}
+const puesto_=t=>V("casita","o_"+t,null);
+const muebles=()=>Object.keys(MUDANZA).filter(puesto_).map(t=>({id:t,t,...puesto_(t)}));
+const encendido=t=>V("casita","luz_"+t,true);
+const completa=()=>muebles().length===Object.keys(MUDANZA).length;
 let cargando=null;
-function mueblesCosa(m){ const [n,w,h,dib]=MUEBLE[m.t]; const plano=m.t==="alfombra"; return cosa({id:m.id,x:m.x,y:m.y,w,h,n,piso:plano,s:plano?null:[w-8,m.t==="cama"?h-16:12],at:[m.x,Math.min(316,m.y+(plano?0:16))],
+const enPared=t=>t==="cuadros";
+/* dónde quedaría si lo suelto ahora (cerquita del lugar sugerido, se acomoda solo) */
+function destinoDe(t){
+  const [,,sx,sy]=MUDANZA[t], w=MUEBLE[t][1];
+  let x=Math.round(Math.max(w/2+2,Math.min(718-w/2,YO.x))), y=Math.round(Math.max(108,Math.min(326,YO.y-14)));
+  if(enPared(t)){ x=x<426?Math.max(180,Math.min(372,x)):Math.max(470,Math.min(525,x)); y=46; if(Math.abs(x-sx)<30) x=sx; }
+  else if(Math.hypot(x-sx,y-sy)<30){ x=sx; y=sy; }
+  return {x,y};
+}
+function colocar(t,p){
+  cargando=null; $("e-soltar").hidden=true; setV("casita","o_"+t,p); rejilla();
+  for(let i=0;i<5;i++) setTimeout(()=>flota(["✨","🏠"][i%2],p.x-24+i*12,p.y-30),i*90);
+  aviso(`${MUEBLE[t][0]} en su lugar · ${muebles().length} de 12`);
+}
+function soltar(){ if(cargando) colocar(cargando,destinoDe(cargando)); }
+function tomar(t){ cargando=t; YO.sit=null; aviso("Camina y toca «Soltar aquí». El brillo marca el lugar sugerido."); }
+function desempacar(t){
+  const [bx,by,sx,sy,,pista]=MUDANZA[t], n=MUEBLE[t][0];
+  flota("📦",bx,by-30); flota("✨",bx+10,by-36);
+  elegir(`¡${PRINCIPALES.includes(t)?"Mueble":"Adorno"} desempacado: ${n}! ${pista}`,[
+    ["🚶 Yo elijo dónde",()=>tomar(t)],["✨ Lugar sugerido",()=>colocar(t,{x:sx,y:sy})]],[bx,by-30]);
+}
+function cajaCosa(t){
+  const [x,y,,,cuarto_]=MUDANZA[t], grande=PRINCIPALES.includes(t), w=grande?38:30, h=grande?30:23;
+  return cosa({id:"caja-"+t,x,y,w,h:h+8,n:"Abrir la caja ("+cuarto_.toLowerCase()+")",s:[w-6,10],at:[x,Math.min(322,y+14)],
+    d(){ const cerca_=Math.hypot(YO.x-x,YO.y-y)<46, m=cerca_?Math.sin(AN()/90)*.8:0, X=x+m;
+      elipse(x+5,y+1,w*.62,4,"#0000002a"); R(X-w/2,y-h,w,h,"#c8955a"); R(X-w/2,y-h,w,6,"#dcae72"); R(X+w/2-5,y-h,5,h,"#0000001f"); R(X-3,y-h,6,h,"#efd9a0"); R(X-w/2,y-h+6,w,1,"#8a5a2b"); R(X-w/2,y-1,w,1,"#6b4226");
+      cartelito(cuarto_,X,y-h/2+3,"#fdf6e9","#4a2d14",6); if(cerca_) emo("✨",x+w/2+2,y-h-2,10); },
+    a(){ desempacar(t); }});
+}
+function mueblesCosa(m){ const [n,w,h,dib]=MUEBLE[m.t]; const plano=m.t==="alfombra"||enPared(m.t); return cosa({id:m.id,x:m.x,y:m.y,w,h,n,piso:plano,s:plano?null:[w-8,m.t==="cama"?h-16:12],at:[m.x,enPared(m.t)?114:Math.min(322,m.y+(plano?0:16))],
   d(){ if(!plano){ elipse(m.x+w*.3,m.y+1,w*.62,Math.max(3,w*.1),"#0000001c"); sombra(m.x,m.y,w/2); } dib(m.x,m.y); },
-  a(){ const ops=[];
-    if(m.t==="sofa") ops.push(["🛋️ Sentarse",()=>sentarEn(m.x-14+(MP.host?0:28),m.y+.5)]);
-    if(m.t==="silla") ops.push(["🪑 Sentarse",()=>sentarEn(m.x,m.y+.5)]);
-    if(m.t==="cama") ops.push(["😴 Descansar",()=>{ sentarEn(m.x,m.y-8); for(let i=0;i<6;i++) setTimeout(()=>flota("💤",m.x+12,m.y-70),i*500); }]);
-    if(m.t==="arbol") ops.push(["🎁 Preguntas de Navidad",()=>trivia1(0,m),true]);
-    if(m.t==="chimenea") ops.push(["🔥 Calentarse",()=>{ flota("🧡"); aviso("Qué calientito."); }]);
-    if(m.t==="tocadiscos") ops.push(["🎶 Poner música",()=>{ for(let i=0;i<6;i++) setTimeout(()=>flota(["🎵","🎶"][i%2],m.x-10+Math.random()*30,m.y-34),i*350); }]);
+  a(){ const ops=[], d=[m.x,enPared(m.t)?m.y+30:m.y-h-4], lado=MP.host?0:1;
+    const luz=(si,no)=>[encendido(m.t)?no:si,()=>{ setV("casita","luz_"+m.t,!encendido(m.t)); flota("✨",m.x,m.y-h); }];
+    if(m.t==="sofa") ops.push(["🛋️ Sentarse",()=>sentarEn(m.x-14+(MP.host?0:28),m.y+.5,"Qué rico estar aquí.")]);
+    if(m.t==="mesa") ops.push(["🪑 Sentarse",()=>sentarEn(m.x+(lado?37:-37),m.y+.5,"Mesa puesta para dos.")],["☕ Tomar un té",()=>{ flota("☕",m.x-20,m.y-34); flota("☕",m.x+20,m.y-34); decir("☕ ¡Salud!"); }]);
+    if(m.t==="cama") ops.push(["😴 Descansar",()=>{ sentarEn(m.x-14+lado*28,m.y-8); for(let i=0;i<6;i++) setTimeout(()=>flota("💤",m.x+12,m.y-70),i*500); }]);
+    if(m.t==="alfombra") ops.push(["🧸 Sentarse en el piso",()=>sentarEn(m.x-16+lado*32,m.y-14)]);
+    if(m.t==="librero") ops.push(["📖 Leer un ratito",()=>{ const l=["Un capítulo sobre una villa nevada.","Un álbum con espacio para muchas fotos.","Una receta de ajiaco con notas en la orilla."]; aviso(l[Math.random()*l.length|0]); flota("📖"); }]);
+    if(m.t==="chimenea") ops.push(luz("🔥 Encender","💨 Apagar"),["🧡 Calentarse",()=>{ flota("🧡"); aviso(encendido("chimenea")?"Qué calientito.":"Primero hay que encenderla."); }]);
+    if(m.t==="lampara") ops.push(luz("💡 Prender","🌙 Apagar"));
+    if(m.t==="planta") ops.push(["💧 Regar",()=>{ flota("💧",m.x,m.y-50); flota("🌱",m.x+10,m.y-40); aviso("Ya la estamos cuidando entre los dos."); }]);
+    if(m.t==="arbol") ops.push(luz("✨ Prender luces","🌙 Apagar luces"),["🎁 Preguntas de Navidad",()=>trivia1(0,m),true]);
+    if(m.t==="tocadiscos") ops.push(["🎶 Poner / pausar música",()=>{ $("r-play").click(); for(let i=0;i<4;i++) setTimeout(()=>flota(["🎵","🎶"][i%2],m.x-10+i*8,m.y-34),i*250); }]);
     if(m.t==="regalos") ops.push(["🎁 Abrir",()=>aviso("Esos se abren hasta Navidad 🎄")]);
-    ops.push(["↔️ Cargar y mover",()=>{ cargando=m.id; aviso("Camina y toca «Soltar aquí». El mueble va contigo."); }],["📦 Al baúl",()=>{ setV("casita","muebles",muebles().filter(q=>q.id!==m.id)); }]);
-    elegir(n,ops,[m.x,m.y-h-4]); }}); }
+    if(m.t==="cuadros") ops.push(["🖼️ Mirarlos",()=>{ flota("💕",m.x,m.y); aviso("Nuestros primeros retratos en nuestra casa."); }]);
+    ops.push(["↔️ Mover",()=>tomar(m.t)],["📦 A su caja",()=>{ setV("casita","o_"+m.t,null); rejilla(); }]);
+    elegir(n,ops,d); }}); }
 function trivia1(i,m){ const c=CAPITULOS[11], d=[m.x,m.y-76]; if(i>=c.preguntas.length){ for(let k=0;k<10;k++) setTimeout(()=>flota("❤️",m.x-30+Math.random()*60,m.y-40),k*150); return elegir(c.final,[],d); } const [q,ops,bien]=c.preguntas[i]; elegir(q,ops.map((o,k)=>[o,()=>k===bien?trivia1(i+1,m):aviso("Intenta otra vez 😉"),true]),d); }
-function soltar(){ const id=cargando; cargando=null; setV("casita","muebles",muebles().map(m=>m.id===id?{...m,x:Math.round(YO.x),y:Math.round(Math.max(108,YO.y-14))}:m)); flota("✨"); }
-ESCENAS.casita={n:"🏠 Nuestra casita",W:720,H:330,ini:[240,300],saludo:"Toca un mueble para sentarte o cargarlo y moverlo.",
- fondo(){ cuarto(720,330,{pared:"#e9d3ae",piso:"#cd8a38",papel:"#dcc095",tablon:true}); R(420,0,6,100,"#5a3418"); R(420,100,6,60,"#8a5a2b"); R(420,250,6,80,"#8a5a2b"); tablones(426,100,294,230,"#dc9c48"); R(426,6,294,68,"#c9b8d8"); ventanaE(80,22); ventanaE(580,22,60,40); cartelito("SALA",210,22); cartelito("RECÁMARA",520,22); guirnalda(20,400,8,10);
-  reloj(165,40,11); marcoFoto(285,26,30,18,0); marcoFoto(252,30,18,14,2); marcoFoto(330,30,18,14,1);
-  marcoFoto(436,24,18,14,1); marcoFoto(460,24,18,14,0); reloj(682,38,12); muerdago(423,160); },
- tick(){ $("e-soltar").hidden=!cargando; },
- encima(t){ luzCasita(t); if(!cargando) return; const m=muebles().find(q=>q.id===cargando); if(!m) return void(cargando=null); g.globalAlpha=.6; MUEBLE[m.t][3](YO.x,YO.y-14); g.globalAlpha=1; },
- cosas:()=>[...muebles().filter(m=>m.id!==cargando&&MUEBLE[m.t]).map(mueblesCosa),
-  cosa({id:"baul",x:40,y:300,w:44,h:36,n:"Baúl de muebles",s:[40,14],at:[68,304],d(){ dibujarBaul(); },a(){ elegir("¿Qué sacamos del baúl?",Object.entries(MUEBLE).map(([t,v])=>[v[0],()=>{ if(muebles().length>=30) return aviso("La casita ya está llena."); const id="n"+Math.random().toString(36).slice(2,7); setV("casita","muebles",[...muebles(),{id,t,x:Math.round(YO.x),y:Math.round(YO.y)}]); cargando=id; }]),[60,250]); }}),
-  carta(11,400,300), salida(240,330)]};
+/* marcador de la misión y final */
+const hudM=el("div"); hudM.id="e-mudanza"; hudM.hidden=true; $("escenario").append(hudM);
+function fiesta(){
+  try{ if(localStorage.getItem("camo_casa_fiesta")) return; localStorage.setItem("camo_casa_fiesta","1"); }catch(e){ if(fiesta.ya) return; fiesta.ya=true; }
+  const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="🏠 ¡Nuestra casita está lista!";
+  const b=el("button","💌 Leer nuestra carta"); b.type="button"; b.onclick=()=>abrir(CAPITULOS[11]);
+  caja.append(el("p","Cinco muebles, siete detalles y los dos aquí. Misión cumplida: ya no es una casa vacía, es nuestra casa. ❤️"),b);
+  $("ventana").showModal();
+  for(let i=0;i<24;i++) setTimeout(()=>flota(["❤️","✨","🎉"][i%3],YO.x-80+Math.random()*160,YO.y-20-Math.random()*60),i*110);
+}
+setInterval(()=>{ const aqui=!!ESC&&ESC.id==="casita"; hudM.hidden=!aqui; if(!aqui) return;
+  const l=muebles(), p=l.filter(m=>PRINCIPALES.includes(m.t)).length;
+  hudM.textContent=completa()?"🏠 Casita completa ❤️":`📦 Muebles ${p}/5 · Adornos ${l.length-p}/7`;
+},250);
+ESCENAS.casita={n:"🏠 Nuestra casita",W:720,H:330,ini:[240,300],saludo:"¡Día de mudanza! Acércate a una caja para desempacarla.",
+ fondo(){ cuarto(720,330,{pared:"#e9d3ae",piso:"#cd8a38",papel:completa()?"#dcc095":null,tablon:true}); R(420,0,6,100,"#5a3418"); R(420,100,6,60,"#8a5a2b"); R(420,250,6,80,"#8a5a2b"); tablones(426,100,294,230,"#dc9c48"); R(426,6,294,68,"#c9b8d8"); ventanaE(80,22); ventanaE(580,22,60,40); cartelito("SALA",210,16); cartelito("RECÁMARA",520,16);
+  if(completa()){ guirnalda(20,400,8,10); guirnalda(440,700,8,10); reloj(165,40,11); reloj(682,38,12); muerdago(423,160); } },
+ tick(){ $("e-soltar").hidden=!cargando; if(completa()&&!cargando&&!$("ventana").open&&burbuja.hidden) fiesta(); },
+ encima(t){ luzCasita(t); if(!cargando) return;
+  const [,,sx,sy]=MUDANZA[cargando], [,w,h,dib]=MUEBLE[cargando], p=destinoDe(cargando);
+  g.save(); g.setLineDash([5,4]); g.lineDashOffset=-AN()/60; g.lineWidth=2; g.strokeStyle="#fff3a8"; g.strokeRect(sx-w/2,sy-h,w,h); g.restore(); emo("✨",sx,sy-h-4,12);
+  g.globalAlpha=.6; dib(p.x,p.y); g.globalAlpha=1; },
+ cosas:()=>[...muebles().filter(m=>m.id!==cargando).map(mueblesCosa),
+  ...Object.keys(MUDANZA).filter(t=>!puesto_(t)&&t!==cargando).map(cajaCosa),
+  carta(11,400,314), salida(240,330)]};
 const bs=el("button","📍 Soltar aquí"); bs.id="e-soltar"; bs.hidden=true; bs.onclick=()=>{ soltar(); bs.hidden=true; }; $("escenario").append(bs);
 
 /* ---------- Casa de los papás: el vestidor ---------- */
@@ -3844,13 +4015,15 @@ ESCENAS.papas={n:"🏡 "+CASA_PAPAS.nombre,W:600,H:320,ini:[300,292],saludo:"El 
   salida(300,320)]};
 /* ---------- Medellín: un pedacito del viaje ---------- */
 /* Si quieren que sus fotos reales salgan para cualquiera que abra la página, súbanlas junto a index.html y escriban aquí el nombre, ej. comuna:"comuna.jpg" */
-const FOTOS_MEDELLIN={comuna:"",escaleras:"",plaza:"",metrocable:"",sabores:""};
+const FOTOS_MEDELLIN={comuna:"",escaleras:"",plaza:"",metrocable:"",sabores:"",unac:""};
+if(typeof FOTOS_POSTALES!=="undefined") Object.assign(FOTOS_MEDELLIN,FOTOS_POSTALES);
 const POSTALES=[
   ["comuna","Comuna 13","Busca el mural del colibrí","medellin",[190,262]],
   ["escaleras","Las escaleras de colores","Sube por la Comuna 13","medellin",[385,238]],
   ["plaza","Plaza Botero","Junto a las esculturas gorditas","medellin",[700,330]],
   ["metrocable","Medellín desde las alturas","Súbete al metrocable","metrocable",[240,238]],
-  ["sabores","Sabores paisas","En los puestos de comida","medellin",[1150,372]]];
+  ["sabores","Sabores paisas","En los puestos de comida","medellin",[1150,372]],
+  ["unac","La casita de la UNAC","Sube las escaleritas del campus","unac",[455,246]]];
 const MDE_C=["#f2c230","#e0457b","#3a9ad0","#4aa063","#f08a2c","#8a4fb0","#c8232f","#2fb3a6"];
 function mdeCasa(x,y,w,h,i){
   const c=MDE_C[i%8];
@@ -3942,7 +4115,7 @@ function abrirAlbum(){
     if(!tiene.includes(id)){ d.append(el("div","❔ "+pista,"foto")); caja.append(d); return; }
     d.append(mdeLienzo(id));
     const foto=V("medellin","fotos",{})[id]||FOTOS_MEDELLIN[id]; if(foto){ const i=el("img"); i.src=foto; i.alt=n; i.style.maxWidth="100%"; d.append(i); }
-    const nota=el("input"); nota.maxLength=140; nota.placeholder="Escribe aquí su recuerdo…"; nota.value=V("medellin","notas",{})[id]||""; nota.setAttribute("aria-label","Recuerdo de "+n); nota.style.width="100%"; nota.style.boxSizing="border-box";
+    const nota=el("input"); nota.maxLength=140; nota.placeholder="Lo que más nos gustó de ese día…"; nota.value=V("medellin","notas",{})[id]||""; nota.setAttribute("aria-label","Recuerdo de "+n); nota.style.width="100%"; nota.style.boxSizing="border-box";
     nota.onchange=()=>setV("medellin","notas",{...V("medellin","notas",{}),[id]:nota.value.trim()});
     const lbl=el("label","📷 Agregar una foto de ese día","boton"), f=el("input"); f.type="file"; f.accept="image/*"; f.hidden=true; f.onchange=()=>f.files[0]&&mdeSubirFoto(id,f.files[0]); lbl.append(f); lbl.style.padding="6px 10px"; lbl.style.marginTop="6px";
     d.append(nota,lbl); caja.append(d); });
@@ -3953,7 +4126,7 @@ function mdeAlbum(x,y){ return cosa({id:"album",x,y,w:60,h:56,n:"Abrir el álbum
 function mdePuesto(x,y,k,e,n,letrero,col){ return cosa({id:"pu"+k,x,y,w:64,h:74,n:"Pedir "+n.toLowerCase(),s:[60,18],at:[x,y+18],
   d(){ sombra(x,y,36); [-28,25].forEach(a=>R(x+a,y-66,3,50,"#5a3418")); caja3(x-30,y,60,24,"#8a5a2b","#c28a55"); for(let i=0;i<8;i++){ R(x-32+i*8,y-74,8,11,i%2?"#fdf6e9":col); elipse(x-28+i*8,y-63,4,3,i%2?"#fdf6e9":col); } [-16,0,16].forEach(a=>emo(e,x+a,y-24,13)); cartelito(letrero,x,y-10,"#fdf6e9","#4a2d14",7); },
   a(){ dar(k,e,n,true); }}); }
-ESCENAS.medellin={n:"🇨🇴 Medellín",W:1320,H:520,piso:206,ini:[900,440],saludo:"¡Llegaron a Medellín! Busquen las 5 cámaras y junten las postales 📮",
+ESCENAS.medellin={n:"🇨🇴 Medellín",W:1320,H:520,piso:206,ini:[900,440],saludo:"¡Llegaron a Medellín! Busquen las 6 cámaras y junten las postales 📮",
  fondo(){ pisoFijo("medellin",0,0,1320,520,mdeFondo);
    /* cabinas del metrocable */
    trazo([[1150,128],[860,22]],1.6,"#444"); R(866,22,5,140,"#8d8f94"); for(let k=0;k<3;k++){ const [x,y]=mdeVuela(1150,870,128,26,(performance.now()/14000+k/3)%1); mdeCabina(x,y,["#c8232f","#3a9ad0","#f2c230"][k]); } },
@@ -3974,7 +4147,68 @@ ESCENAS.medellin={n:"🇨🇴 Medellín",W:1320,H:520,piso:206,ini:[900,440],sal
   mdeFoto("sabores","los sabores",1200,392),
   npc("arriero",1100,412,NPCP("#fdf6e9","#3a2415",{gorro:"#e8c474"}),"don Aurelio",["¡Bienvenidos a la ciudad de la eterna primavera!","¿Ya subieron al metrocable? Desde arriba se ve todo el valle.","Pruebe la arepita, pues, que está calientica."]),
   mdeAlbum(900,398),
+  cosa({id:"puertaUNAC",x:1220,y:496,w:130,h:96,n:"Ir a la UNAC",at:[1220,508],puerta:true,
+    d(){ const x=1220,y=496; sombra(x,y,60); [-50,44].forEach(a=>{ R(x+a,y-70,10,70,"#f4efe4"); R(x+a,y-70,2,70,"#fff"); R(x+a+8,y-70,2,70,"rgba(0,0,0,.14)"); R(x+a-2,y-74,14,5,"#8d8f94"); });
+      R(x-58,y-100,116,30,"#35537a"); R(x-58,y-100,116,3,"#4f77a8"); R(x-58,y-72,116,2,"#1d3557"); txt("UNAC",x,y-85,14,"#fdf6e9"); txt("UNIVERSIDAD ADVENTISTA",x,y-75,6,"#e8c474");
+      R(x-40,y-3,80,3,"rgba(0,0,0,.12)"); },
+    a(){ elegir("¡Miren, la UNAC! 🎓 Pasen, pasen.",[["🎓 Entrar al campus",()=>entrar("unac",[450,482])]],[1220,392]); }}),
   salida(900,500,"viajes",[440,272],"Volver")]};
+/* ---------- UNAC: el campus y la casita blanca de la colina ---------- */
+function uArbol(x,y){ sombra(x,y,16); R(x-2.5,y-24,5,24,"#6b4423"); R(x-2.5,y-24,1.5,24,"#8a5a2b"); elipse(x,y-36,18,16,"#2f7a46"); elipse(x-6,y-41,10,8,"#4aa063"); elipse(x+9,y-31,8,7,"#26663a"); }
+function uBloque(x,y,w,h,banda){
+  R(x,y-h,w,h,"#f4efe4"); R(x,y-h,w,3,"#fff"); R(x+w-4,y-h,4,h,"rgba(0,0,0,.12)"); R(x-3,y-h-5,w+6,5,"#8d8f94"); R(x,y-12,w,12,banda);
+  for(let a=x+8;a<x+w-14;a+=20){ [10,28].forEach(d=>{ R(a,y-h+d,12,13,"#cfe3ee"); R(a+5.5,y-h+d,1,13,"#fff"); }); }
+  R(x+w/2-7,y-20,14,20,"#5a3418");
+}
+function uFondo(){
+  const W=900,H=520, c=g.createLinearGradient(0,0,0,152); c.addColorStop(0,"#79c2ee"); c.addColorStop(1,"#eaf6f1"); g.fillStyle=c; g.fillRect(0,0,W,152);
+  [[110,34],[430,22],[700,40]].forEach(([x,y])=>{ elipse(x,y,30,10,"#fff"); elipse(x+22,y+4,24,8,"#fff"); elipse(x-20,y+5,20,7,"#fff"); });
+  mdeMontanas(0,W,152);
+  R(0,152,W,H-152,"#6fae5c"); for(let j=152;j<H;j+=14) R(0,j,W,7,"rgba(255,255,255,.07)");
+  for(let i=0;i<170;i++){ const x=azarFijo(i,21)*W, y=156+azarFijo(21,i)*(H-160); elipse(x,y,1.6,1.2,i%4?"#fdf6e9":i%3?"#f2c230":"#e0457b"); }
+  uBloque(36,172,150,58,"#35537a"); uBloque(714,172,150,58,"#6f8f7a");
+  /* caminos del campus */
+  R(0,440,W,30,"#e3d6bd"); R(0,440,W,2,"#fff8"); R(0,468,W,2,"#b8a888");
+  forma([[418,372],[482,372],[506,H],[394,H]],"#e3d6bd"); trazo([[418,372],[394,H]],1.5,"#b8a888"); trazo([[482,372],[506,H]],1.5,"#b8a888");
+  for(let i=0;i<34;i++){ const y=376+azarFijo(i,5)*140, x=420+azarFijo(5,i)*60+(y-372)*(azarFijo(i,6)-.5)*.5; R(x,y,3,1.5,"#cdbf9f"); }
+  /* la colinita */
+  elipse(450,276,284,114,"rgba(0,0,0,.16)");
+  elipse(450,262,270,110,"#3f8f55"); elipse(450,256,254,100,"#4aa063"); elipse(450,248,236,86,"#58b06a");
+  elipse(450,214,172,38,"#6cc07a"); elipse(450,212,160,30,"#7dcc87");
+  for(let i=0;i<90;i++){ const a=azarFijo(i,31)*6.28, r=Math.sqrt(azarFijo(31,i)), x=450+Math.cos(a)*r*240, y=250+Math.sin(a)*r*92; if(y>160&&Math.abs(x-450)>56) elipse(x,y,1.5,1.1,i%3?"#fdf6e9":"#f2c230"); }
+  /* escaleritas: bastantitas, de la calle a la casa */
+  const N=20; R(402,194,96,12,"#e6dfd0"); R(402,205,96,2,"#bfb39a");
+  for(let k=0;k<N;k++){ const yt=207+k*8, w=60+k/(N-1)*26, x=450-w/2;
+    R(x-8,yt-3,7,11,"#f4efe4"); R(x-8,yt-4,7,2,"#b9b9b9"); R(x+w+1,yt-3,7,11,"#f4efe4"); R(x+w+1,yt-4,7,2,"#b9b9b9"); R(x-8,yt+6,7,2,"rgba(0,0,0,.14)"); R(x+w+1,yt+6,7,2,"rgba(0,0,0,.14)");
+    R(x,yt,w,5,k%2?"#ebe4d4":"#f2ecdf"); R(x,yt,w,1,"#fff"); R(x,yt+5,w,3,"#b6aa90"); }
+  [[-1,0],[1,0],[-1,N-1],[1,N-1]].forEach(([s,k])=>{ const w=60+k/(N-1)*26; elipse(450+s*(w/2+4.5),207+k*8-6,4,4,"#fdf6e9"); });
+  [3,7,11,15].forEach((k,i)=>{ const w=60+k/(N-1)*26, y=207+k*8+4; [-1,1].forEach(s=>{ const x=450+s*(w/2+22); elipse(x,y,10,7,"#2f7a46"); elipse(x-3,y-3,6,4,"#4aa063"); [-5,1,6].forEach((d,j)=>elipse(x+d,y-1+(j%2)*3,2,2,MDE_C[(i*3+j+(s>0?4:0))%8])); }); });
+}
+function uCasa(x,y){
+  const w=220,h=62,l=x-w/2;
+  sombra(x,y,w*.52,9);
+  R(l,y-h,w,h,"#f7f3ea"); R(l,y-h,w,2,"#fff"); R(l+w-5,y-h,5,h,"rgba(0,0,0,.10)");
+  R(l,y-24,w,24,"#9fc5b8"); R(l,y-24,w,2,"#7aa89a"); R(l,y-3,w,3,"rgba(0,0,0,.15)");
+  forma([[l-5,y-h-8],[l+5,y-h-15],[l+w-5,y-h-15],[l+w+5,y-h-8]],"#c8663a"); R(l-5,y-h-8,w+10,8,"#b0603c"); R(l-5,y-h-8,w+10,2,"#d98f6a"); R(l-3,y-h,w+6,2,"rgba(0,0,0,.2)");
+  [l+16,l+56,l+w-44,l+w-84].forEach(wx=>{ R(wx-2,y-54,32,28,"#5a3418"); R(wx,y-52,28,24,"#cfe3ee"); R(wx+13,y-52,2,24,"#fdf6e9"); R(wx,y-41,28,1.5,"#fdf6e9"); R(wx+3,y-50,8,3,"#fff9"); R(wx-3,y-27,34,3,"#e4ddce"); });
+  R(x-16,y-42,32,42,"#5a3418"); R(x-13,y-39,26,39,"#8a5a2b"); R(x-13,y-39,12,16,"#0002"); R(x+1,y-39,12,16,"#0002"); R(x-13,y-19,12,19,"#0002"); R(x+1,y-19,12,19,"#0002"); elipse(x+9,y-20,1.8,1.8,"#ffd866");
+  R(x-34,y-50,68,5,"#e4ddce"); R(x-34,y-50,68,1.5,"#fff"); [-33,29].forEach(a=>{ R(x+a,y-45,4,45,"#fdf6e9"); R(x+a+3,y-45,1,45,"rgba(0,0,0,.14)"); });
+  R(x-38,y-2,76,4,"#e6dfd0");
+}
+const uArb=(id,x,y)=>cosa({id,x,y,w:44,h:62,s:[12,6],n:"Árbol",at:[x,y+10],d(){ uArbol(x,y); },a(){ aviso("🌳 Qué sombrita más rica"); }});
+ESCENAS.unac={n:"🎓 UNAC",W:900,H:520,piso:178,ini:[450,482],saludo:"¡Llegamos a la UNAC! 🎓 Allá arriba se ve la casita blanca.",
+ fondo(){ pisoFijo("unac",0,0,900,520,uFondo); },
+ cosas:()=>[
+  cosa({id:"casaU",x:450,y:192,w:232,h:84,s:[220,16],n:"Mirar la casita",at:[450,216],d(){ uCasa(450,192); },
+   a(){ elegir("Ahí está, blanquita, en lo alto de la colina 🏠 ¡Y ya subimos todas esas escaleritas! 😮‍💨",[],[450,92]); }}),
+  mdeFoto("unac","la casita blanca",548,238),
+  uArb("ua1",92,262), uArb("ua2",52,410), uArb("ua3",196,488), uArb("ua4",812,266), uArb("ua5",852,414), uArb("ua6",716,490), uArb("ua7",150,205), uArb("ua8",760,205),
+  banco("bu1",300,436), banco("bu2",600,436),
+  cosa({id:"uSign",x:596,y:402,w:104,h:44,s:[96,8],n:"Leer el letrero",at:[596,418],
+   d(){ const x=596,y=402; sombra(x,y,50); R(x-44,y-8,5,8,"#5a3418"); R(x+39,y-8,5,8,"#5a3418"); R(x-48,y-32,96,26,"#f4efe4"); R(x-48,y-32,96,3,"#35537a"); R(x-48,y-9,96,3,"#35537a"); txt("UNAC",x,y-17,13,"#1d3557"); txt("Universidad Adventista",x,y-10,6,"#4a2d14"); },
+   a(){ elegir("Aquí es la UNAC 💙 La casita blanca está allá arriba, ¿la ven?",[],[596,350]); }}),
+  npc("estudiante",372,412,NPCP("#3a9ad0","#2b1a10"),"una estudiante",["¡Bienvenidos al campus! La casita blanca queda arriba, en la colina.","Son bastantitas escaleras, pero la vista desde arriba vale la pena.","¿Ya se tomaron una foto frente a la casita?"]),
+  salida(450,500,"medellin",[1220,470],"Volver")]};
 ESCENAS.metrocable={n:"🚡 Metrocable",W:480,H:300,piso:999,ini:[240,238],saludo:"Miren por la ventana: todo Medellín abajo 💚",
  tick(){ if(!YO.sit){ const x=MP.host?212:268; sentarEn(x,238); } },
  fondo(){ const t=performance.now();
