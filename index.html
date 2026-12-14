@@ -193,6 +193,43 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 #rc-lista .t b{font-weight:700;overflow-wrap:anywhere}
 #rc-lista .t small{color:#6b5a45;font-size:.85rem}
 #rc-lista .ic{flex:none;color:var(--rojo)}
+#rc-lista .rc-ed{gap:4px;justify-content:flex-end;padding:0 8px 6px;border-bottom:2px dashed #d9c9a8;background:#fbf2dc}
+.editando #rc-lista .rc-ed{display:flex}
+body:not(.editando) #rc-lista .rc-ed{display:none}
+#rc-lista .rc-ed button{width:auto;display:inline-flex;padding:2px 10px;border:2px solid #8a5a2b;background:var(--crema);font-size:.95rem}
+#rc-lista .rc-ed button:disabled{opacity:.35}
+#rc-barra button{margin:2px}
+#estante{margin:24px 0 0}
+#estante[hidden]{display:none}
+#vinilos{display:flex;gap:14px;overflow-x:auto;padding:14px 10px 16px;background:#4a2d14;border:6px solid #8a5a2b;outline:3px solid #2e1a0a;box-shadow:inset 0 -10px 0 #2e1a0a;text-align:center}
+.vin{flex:none;width:92px;background:none;border:0;box-shadow:none;padding:0;color:var(--crema);cursor:pointer}
+.vin:hover,.vin:active{background:none;transform:none;box-shadow:none}
+.vin:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.vin small{display:block;margin-top:6px;font-size:.8rem;line-height:1.15;overflow-wrap:anywhere}
+.vd{display:block;width:84px;height:84px;margin:auto;border-radius:50%;position:relative;border:3px solid #000;background:repeating-radial-gradient(circle,#101010 0 2px,#1f1f1f 2px 4px);box-shadow:0 4px 0 #000a;transition:transform .2s}
+.vd i{position:absolute;inset:30%;border-radius:50%;background:var(--c);border:2px solid var(--oro)}
+.vd i::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#0b1830}
+.vin:hover .vd,.vin:focus-visible .vd{transform:translateY(-6px)}
+.vin[aria-pressed=true] .vd{opacity:.3;transform:none}
+.vin[aria-pressed=true] small::before{content:"▶ "}
+.td{flex:none;position:relative;box-sizing:border-box;width:152px;height:142px;background:linear-gradient(#8a5a2b,#6b4226);border:4px solid #3a2410;box-shadow:0 5px 0 #000a,inset 0 0 0 3px #a8753d;z-index:1}
+.td-plato{position:absolute;box-sizing:border-box;left:8px;top:8px;width:116px;height:116px;border-radius:50%;background:#2a2a2e;border:3px solid #111;box-shadow:0 0 0 3px #555}
+.td-vinilo{position:absolute;inset:4px;border-radius:50%;background:repeating-radial-gradient(circle,#101010 0 2px,#1f1f1f 2px 4px);animation:rc-giro 2.4s steps(16) infinite;animation-play-state:paused}
+.td-vinilo::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 18%,#fff3 22% 28%,transparent 32% 68%,#fff3 72% 78%,transparent 82%)}
+.td-vinilo i{position:absolute;inset:32%;border-radius:50%;background:var(--vinil,var(--rojo));border:3px solid var(--oro)}
+.td-vinilo i::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#0b1830}
+.sonando .td-vinilo{animation-play-state:running}
+.td-brazo{position:absolute;right:12px;top:10px;width:6px;height:90px;background:#d9d9de;border:1px solid #555;transform-origin:3px 6px;transition:transform .7s ease}
+.td-brazo::before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#c8d0d8;border:3px solid #555}
+.td-brazo::after{content:"";position:absolute;left:-3px;bottom:-8px;width:11px;height:14px;background:#222;border:1px solid #000}
+.sonando .td-brazo{transform:rotate(24deg)}
+#rc-aviso{min-height:1.2em}
+#vin-dlg input[type=text]{width:100%;margin:8px 0;padding:8px;background:#fffaf0;color:#2b2b2b;box-sizing:border-box}
+#vin-colores{display:flex;gap:8px;justify-content:center;margin:8px 0}
+#vin-colores button{width:34px;height:34px;padding:0;border:3px solid #4a2d14;border-radius:50%;box-shadow:none}
+#vin-colores button[aria-pressed=true]{outline:4px solid var(--oro);outline-offset:2px}
+#vin-canciones{max-height:38vh;overflow:auto;text-align:left;background:#fffaf0;color:#2b2b2b;padding:6px 8px;border:3px solid #8a5a2b}
+#vin-canciones label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed #d9c9a8}
 #rc-lista button[aria-current=true]{background:var(--oro)}
 #rc-lista button[aria-current=true] .n,#rc-lista button[aria-current=true] .t small{color:#4a2d14}
 .sonando #rc-lista button[aria-current=true] .ic{animation:rc-nota .6s steps(2) infinite}
@@ -200,7 +237,7 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 #spotify:not(:empty){margin-top:32px}
 #spotify iframe{border:6px solid #8a5a2b;outline:3px solid #4a2d14;border-radius:0;background:var(--crema)}
 @media (max-width:480px){.rc-info{text-align:center;align-items:center}#rc-titulo{font-size:1.25rem}.rc-techo{letter-spacing:.05em;font-size:14px}}
-@media (prefers-reduced-motion:reduce){.rc-disco,.rc-luces i,.rc-eq i,#rc-lista .ic{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.td-vinilo,.td-brazo,.rc-disco,.rc-luces i,.rc-eq i,#rc-lista .ic{animation:none!important}}
 
 /* ===== correos: cartas, sellos, buzones y archivo ===== */
 .cr{text-align:left}
@@ -281,11 +318,12 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
 <p id="mi-codigo-linea" class="tarjeta"></p>
 </div></div>
 <div id="playlist-p" class="pagina" hidden><h1>Playlist</h1><p>Canciones para escucharnos de lejos.</p><div id="playlist">
+<div id="estante" hidden><h2 class="rc-h">Viniles <small>toca uno para ponerlo en el tocadiscos</small></h2><div id="vinilos"></div></div>
 <div id="rocola" hidden>
-  <div class="rc-techo"><span>♪ ROCOLA CAMO ♪</span><span class="rc-luces" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="rc-techo"><span>♪ TOCADISCOS CAMO ♪</span><span class="rc-luces" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="rc-cuerpo">
     <div class="rc-pantalla">
-      <div class="rc-disco" aria-hidden="true"><i></i></div>
+      <div class="td" aria-hidden="true"><div class="td-plato" id="td-plato"><div class="td-vinilo"><i></i></div></div><div class="td-brazo"></div></div>
       <div class="rc-info" aria-live="polite">
         <small id="rc-estado">EN ESPERA</small>
         <strong id="rc-titulo">Elige una canción</strong>
@@ -296,14 +334,21 @@ nav button{box-shadow:none;background:none;border:2px solid var(--oro);padding:6
     <div class="rc-barra"><span id="rc-t0">0:00</span><div class="rc-riel" id="rc-riel" role="progressbar" aria-label="Progreso de la canción"><div id="rc-prog"></div></div><span id="rc-t1">0:00</span></div>
     <div class="rc-mando"><button id="rc-ant" aria-label="Anterior">⏮</button><button id="rc-play" aria-label="Reproducir o pausar">▶</button><button id="rc-sig" aria-label="Siguiente">⏭</button><button id="rc-azar" aria-label="Orden aleatorio" aria-pressed="false">🔀</button><button id="rc-mute" aria-label="Silenciar solo para mí">🔊</button></div>
     <p class="rc-nota" id="rc-modo"></p>
+    <p class="rc-nota" id="rc-aviso" aria-live="polite"></p>
     <p class="rc-nota">Si están juntos en la villa, suena igual para los dos 💌</p>
   </div>
 </div>
-<h2 class="rc-h" id="rc-h" hidden>Nuestra lista<small id="rc-cuenta"></small></h2>
+<h2 class="rc-h" id="rc-h" hidden><span id="rc-vnombre">Todas las canciones</span><small id="rc-cuenta"></small></h2>
+<p class="solo-editora" id="rc-barra"><button id="rc-vnuevo" type="button">💿 Nuevo vinilo</button> <button id="rc-vedit" type="button">✏️ Editar este vinilo</button> <button id="rc-subir" type="button">🎵 Agregar canciones</button> <button id="rc-rest" type="button">↩️ Restaurar quitadas</button> <button id="rc-bajar" type="button">⬇️ Descargar para compartir</button> <button id="rc-copiar" type="button">📋 Copiar para GitHub</button><input id="rc-subir-in" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden></p><p id="rc-msg" class="solo-editora"></p>
 <ol id="rc-lista" hidden></ol>
 <div id="spotify"></div>
 </div></div>
 <div id="galeria-p" class="pagina" hidden><h1>Nuestro álbum</h1><p>Nosotros, en fotitos.</p><p class="solo-editora"><button id="foto-add" type="button">📷 Agregar foto</button> <button id="gal-bajar" type="button">⬇️ Descargar para compartir</button> <button id="gal-copiar" type="button">📋 Copiar para GitHub</button></p><p id="gal-msg" class="solo-editora"></p><div id="libro"><div id="hojas"></div><div id="lib-nav"><button id="lib-ant" type="button" aria-label="Página anterior">◀</button><span id="pag-txt"></span><button id="lib-sig" type="button" aria-label="Página siguiente">▶</button></div></div></div>
+<dialog id="vin-dlg"><h2 id="vin-h">💿 Nuevo vinilo</h2>
+<input id="vin-nombre" type="text" maxlength="30" placeholder="Nombre del vinilo" aria-label="Nombre del vinilo">
+<div id="vin-colores" role="group" aria-label="Color del vinilo"></div>
+<p>Canciones del vinilo:</p><div id="vin-canciones"></div><p id="vin-msg"></p>
+<p><button id="vin-ok" type="button">💾 Guardar</button> <button id="vin-no" type="button">Cancelar</button> <button id="vin-borrar" type="button">🗑 Borrar vinilo</button></p></dialog>
 <dialog id="foto-grande"><img id="fg-img" alt=""><p id="fg-pie"></p><p><button id="fg-x" type="button">Cerrar</button></p></dialog>
 <dialog id="foto-dlg"><h2>📷 Nueva foto</h2><input id="foto-file" type="file" accept="image/*" aria-label="Elegir foto"><img id="foto-prev" alt="" hidden><input id="foto-pie" type="text" maxlength="120" placeholder="Descripción de la foto" aria-label="Descripción"><p id="foto-msg"></p><p><button id="foto-ok" type="button" disabled>💾 Guardar</button> <button id="foto-no" type="button">Cancelar</button></p></dialog>
 </main>
@@ -376,6 +421,42 @@ const MUSICA = [
   {titulo:"Words - Original Version 1983 - F.R. David.", archivo:"./Words - Original Version 1983 - F.R. David.mp3"},
   {titulo:"You Taste Like Wine - David Wimbish & The Collection", archivo:"./You Taste Like Wine - David Wimbish & The Collection.mp3"}
 ];
+/* Orden, títulos, canciones quitadas y canciones extra: se guardan en este dispositivo (camo_musica)
+   o vienen en cartas.js (MUSICA_CFG) para que lo vea quien abra la página. Cada canción se identifica por su archivo. */
+const MUSICA_BASE=[...MUSICA];
+let MUS_CFG=null; try{ MUS_CFG=JSON.parse(localStorage.getItem("camo_musica")); }catch(e){}
+if(!MUS_CFG) MUS_CFG=typeof MUSICA_CFG!=="undefined"?JSON.parse(JSON.stringify(MUSICA_CFG)):{};
+MUS_CFG={orden:[],titulos:{},ocultas:[],extras:[],viniles:[],...MUS_CFG};
+MUS_CFG.viniles=(Array.isArray(MUS_CFG.viniles)?MUS_CFG.viniles:[]).filter(v=>v&&v.id&&Array.isArray(v.ids)).map(v=>({id:String(v.id),nombre:String(v.nombre||"Vinilo").slice(0,30),color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:"#a52a35",ids:v.ids.map(String)}));
+MUSICA.forEach(m=>{ m.id=m.archivo; });
+[...(MUS_CFG.extras||[]),...(typeof MUSICA_CFG!=="undefined"&&MUSICA_CFG.extras||[])].forEach(x=>{ if(x&&x.archivo&&!MUSICA.some(m=>m.id===x.archivo)) MUSICA.push({titulo:String(x.titulo||x.archivo),archivo:x.archivo,id:x.archivo,extra:true}); });
+function ordenarMusica(arr=MUSICA){
+  const pos=id=>{ const k=MUS_CFG.orden.indexOf(id); return k<0?1e6:k; };
+  const b=arr.map((m,i)=>[m,i]).filter(([m])=>!MUS_CFG.ocultas.includes(m.id));
+  b.sort((x,y)=>pos(x[0].id)-pos(y[0].id)||x[1]-y[1]);
+  arr.splice(0,arr.length,...b.map(x=>x[0]));
+  arr.forEach(m=>{ if(MUS_CFG.titulos[m.id]) m.titulo=MUS_CFG.titulos[m.id]; });
+}
+ordenarMusica();
+if(!MUSICA.length){ MUS_CFG.ocultas=[]; MUSICA.push(...MUSICA_BASE); }
+/* LIB = todas las canciones (la biblioteca). MUSICA = la cola que suena: las canciones del vinilo puesto en el tocadiscos. */
+const LIB=[...MUSICA]; let VINIL_ACTUAL="todas";
+function guardarMusica(){
+  MUS_CFG.orden=LIB.map(m=>m.id); LIB.forEach(m=>{ MUS_CFG.titulos[m.id]=m.titulo; });
+  MUS_CFG.extras=LIB.filter(m=>m.extra).map(m=>({titulo:m.titulo,archivo:m.id}));
+  try{ localStorage.setItem("camo_musica",JSON.stringify(MUS_CFG)); }catch(e){}
+}
+const VIN_TODAS={id:"todas",nombre:"Todas las canciones",color:"#a52a35"};
+function vinilActual(){ return VINIL_ACTUAL==="todas"?VIN_TODAS:(MUS_CFG.viniles.find(v=>v.id===VINIL_ACTUAL)||VIN_TODAS); }
+function colaDe(id){ if(id==="todas") return [...LIB]; const v=MUS_CFG.viniles.find(x=>x.id===id); return v?v.ids.map(i=>LIB.find(m=>m.id===i)).filter(Boolean):[]; }
+function cargarVinil(id){
+  const cola=colaDe(id); if(!cola.length) return false;
+  const act=RADIO.i>=0&&MUSICA[RADIO.i]?MUSICA[RADIO.i].id:null;
+  VINIL_ACTUAL=id; MUSICA.splice(0,MUSICA.length,...cola);
+  RADIO.i=act===null?-1:MUSICA.findIndex(m=>m.id===act);
+  if(window.rocolaRefrescar) window.rocolaRefrescar();
+  return true;
+}
 
 /* Lo que se dice en la intro */
 const INTRO = [
@@ -426,9 +507,10 @@ function el(tag, texto, clase){ const e=document.createElement(tag); if(texto!==
 
 /* ---- Fotos propias (galería y cartas): se guardan en este dispositivo con IndexedDB, ya reducidas ---- */
 const FOTOS_DB=(()=>{ let p;
-  const abrir=()=>p||(p=new Promise((ok,no)=>{ try{ const r=indexedDB.open("camo_fotos",1); r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"id"}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }));
-  const tx=(modo,fn)=>abrir().then(db=>new Promise((ok,no)=>{ const t=db.transaction("f",modo), q=fn(t.objectStore("f")); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }));
-  return { poner:r=>tx("readwrite",s=>s.put(r)), dar:k=>tx("readonly",s=>s.get(k)), borrar:k=>tx("readwrite",s=>s.delete(k)), todas:()=>tx("readonly",s=>s.getAll()) };
+  const abrir=()=>p||(p=new Promise((ok,no)=>{ try{ const r=indexedDB.open("camo_fotos",2); r.onupgradeneeded=()=>{ ["f","m"].forEach(n=>{ if(!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n,{keyPath:"id"}); }); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }));
+  const tx=(modo,fn,st="f")=>abrir().then(db=>new Promise((ok,no)=>{ const t=db.transaction(st,modo), q=fn(t.objectStore(st)); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }));
+  return { poner:r=>tx("readwrite",s=>s.put(r)), dar:k=>tx("readonly",s=>s.get(k)), borrar:k=>tx("readwrite",s=>s.delete(k)), todas:()=>tx("readonly",s=>s.getAll()),
+    mponer:r=>tx("readwrite",s=>s.put(r),"m"), mdar:k=>tx("readonly",s=>s.get(k),"m"), mborrar:k=>tx("readwrite",s=>s.delete(k),"m"), mtodas:()=>tx("readonly",s=>s.getAll(),"m") };
 })();
 const nuevoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function reducirFoto(file,max=1280){ return new Promise((ok,no)=>{
@@ -481,13 +563,14 @@ function cartasJS(extra){
   });
   L.push("};","","const FOTOS_POSTALES = "+JSON.stringify(typeof FOTOS_POSTALES!=="undefined"?FOTOS_POSTALES:{},null,2)+";","");
   if(extra) L.push("/* Fotos subidas (galería y cartas) y sus pies */","const FOTOS_DATA = "+JSON.stringify(extra.data)+";","const GALERIA_EXTRA = "+JSON.stringify(extra.galeria)+";","const PIES_FOTOS = "+JSON.stringify(extra.pies,null,1)+";","");
+  if(extra&&extra.musica) L.push("/* Orden, títulos y canciones de la playlist (los mp3 extra se suben junto a index.html) */","const MUSICA_CFG = "+JSON.stringify(extra.musica,null,1)+";","");
   return L.join("\n");
 }
 async function cartasJSFull(){
   const g=await idsGaleria(), ids=new Set(g);
   CAPITULOS.forEach(c=>(c.fotos||[]).forEach(s=>{ if(typeof s==="string"&&s.startsWith("idb:")) ids.add(s.slice(4)); }));
   const data={}; for(const i of ids){ const d=await fotoSrc("idb:"+i); if(d) data[i]=d; }
-  return cartasJS({data,galeria:g.filter(i=>data[i]),pies:PIES}); }
+  return cartasJS({data,galeria:g.filter(i=>data[i]),pies:PIES,musica:{orden:LIB.map(m=>m.id),titulos:Object.fromEntries(LIB.map(m=>[m.id,m.titulo])),ocultas:MUS_CFG.ocultas,extras:LIB.filter(m=>m.extra).map(m=>({titulo:m.titulo,archivo:m.id})),viniles:MUS_CFG.viniles}}); }
 function editarCarta(c,caja){
   const btn=(t,fn)=>{ const k=el("button",t); k.type="button"; k.onclick=fn; return k; };
   const caja1=(e)=>{ e.style.cssText="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px;font:inherit;border:2px solid #e8c474;background:#fffaf0;color:#2b2b2b;text-align:left"; return e; };
@@ -2701,7 +2784,7 @@ function mpCrear(intento=0){
   p.on("connection",c=>{
     if(MP.conns.size>=MAXJ-1){ c.on("open",()=>{ mpEnviar(c,{t:"lleno"}); setTimeout(()=>c.close(),400); }); return; }
     const fuera=()=>{ if(MP.conns.get(c.peer)===c){ MP.conns.delete(c.peer); mpQuitar(c.peer); } };
-    c.on("open",()=>{ MP.conns.set(c.peer,c); MP.prog=null; mpEnviar(c,{t:"E",m:MUNDO}); if(RADIO.i>=0) mpEnviar(c,{t:"m",i:RADIO.i,play:!$("radio-audio").paused,pos:$("radio-audio").currentTime}); });
+    c.on("open",()=>{ MP.conns.set(c.peer,c); MP.prog=null; mpEnviar(c,{t:"E",m:MUNDO}); if(RADIO.i>=0) mpEnviar(c,{t:"m",i:RADIO.i,s:MUSICA[RADIO.i].id,v:VINIL_ACTUAL,play:!$("radio-audio").paused,pos:$("radio-audio").currentTime}); });
     c.on("data",d=>mpRecibir(c.peer,d)); c.on("close",fuera); c.on("error",fuera);
   });
   p.on("error",e=>{ if(MP.peer!==p) return; if(e.type==="unavailable-id"&&intento<4) mpCrear(intento+1); else mpFallo(e); });
@@ -2759,6 +2842,8 @@ addEventListener("pagehide",()=>{ try{ if(MP.peer) MP.peer.destroy(); }catch(e){
 const RADIO={i:-1};
 function radioUI(){ const a=$("radio-audio"); $("r-play").textContent=a.paused?"▶":"⏸"; $("r-tit").textContent="🎵 "+(MUSICA[RADIO.i]?MUSICA[RADIO.i].titulo:"Radio"); }
 function radioAplicar(d){
+  if(d.v!==undefined&&d.v!==VINIL_ACTUAL){ if(!cargarVinil(String(d.v))){ if(d.n) mpAviso(`🎵 ${String(d.n).slice(0,14)} puso un vinilo que no tienes aquí`); return; } }
+  if(d.s!==undefined){ const k=MUSICA.findIndex(m=>m.id===d.s); if(k<0){ if(d.n) mpAviso(`🎵 ${String(d.n).slice(0,14)} puso una canción que no tienes aquí`); return; } d={...d,i:k}; }
   const a=$("radio-audio"), n=MUSICA.length, i=(((d.i|0)%n)+n)%n, cambio=RADIO.i!==i;
   if(cambio){ RADIO.i=i; a.src=MUSICA[i].archivo; }
   const go=()=>{ try{ a.currentTime=+d.pos||0; }catch(e){} if(d.play) a.play().catch(()=>mpAviso("Toca ▶ para oír la música")); else a.pause(); radioUI(); };
@@ -2766,7 +2851,7 @@ function radioAplicar(d){
   if(d.n) mpAviso(d.play?`🎵 ${String(d.n).slice(0,14)} puso «${MUSICA[i].titulo}»`:`🎵 ${String(d.n).slice(0,14)} pausó la música`);
   radioUI();
 }
-function radioMandar(o){ radioAplicar(o); mpDifundir({t:"m",...o,n:mpNombre()}); }
+function radioMandar(o){ const n=MUSICA.length, i=(((o.i|0)%n)+n)%n; o={...o,i}; radioAplicar(o); mpDifundir({t:"m",...o,s:MUSICA[i].id,v:VINIL_ACTUAL,n:mpNombre()}); }
 if(MUSICA.length){
   const a=$("radio-audio"); $("radio").hidden=false;
   $("r-play").onclick=()=>radioMandar({i:Math.max(RADIO.i,0),play:RADIO.i<0||a.paused,pos:RADIO.i<0?0:a.currentTime});
@@ -2799,14 +2884,24 @@ if(MUSICA.length){
   const mmss=x=>{ x=isFinite(x)&&x>0?Math.floor(x):0; return Math.floor(x/60)+":"+String(x%60).padStart(2,"0"); };
   $("rocola").hidden=false; $("rc-h").hidden=false; lista.hidden=false;
   $("rc-cuenta").textContent=MUSICA.length+" canciones";
-  const botones=MUSICA.map((m,i)=>{
-    const [t,ar]=partir(m.titulo), li=el("li"), b=el("button"); b.type="button";
-    const n=el("span",String(i+1).padStart(2,"0"),"n"), tx=el("span",undefined,"t"), ic=el("span","▶","ic");
-    tx.append(el("b",t)); if(ar) tx.append(el("small",ar));
-    b.append(n,tx,ic); b.setAttribute("aria-label",`Reproducir ${m.titulo}`);
-    b.onclick=()=>{ if(i===RADIO.i) $("r-play").click(); else radioMandar({i,play:true,pos:0}); };
-    li.append(b); lista.append(li); return b;
-  });
+  let botones=[];
+  function pintarLista(){
+    lista.replaceChildren(); $("rc-cuenta").textContent=MUSICA.length+" canciones"; $("rc-vnombre").textContent=vinilActual().nombre;
+    botones=MUSICA.map((m,i)=>{
+      const [t,ar]=partir(m.titulo), li=el("li"), b=el("button"); b.type="button";
+      const n=el("span",String(i+1).padStart(2,"0"),"n"), tx=el("span",undefined,"t"), ic=el("span","▶","ic");
+      tx.append(el("b",t)); if(ar) tx.append(el("small",ar));
+      b.append(n,tx,ic); b.setAttribute("aria-label",`Reproducir ${m.titulo}`);
+      b.onclick=()=>{ if(i===RADIO.i) $("r-play").click(); else radioMandar({i,play:true,pos:0}); };
+      li.append(b);
+      const ed=el("div",undefined,"rc-ed"), mk=(txt,lab,fn,off)=>{ const x=el("button",txt); x.type="button"; x.setAttribute("aria-label",lab); x.disabled=!!off; x.onclick=fn; ed.append(x); };
+      mk("↑","Subir",()=>mover(i,-1),i===0); mk("↓","Bajar",()=>mover(i,1),i===MUSICA.length-1);
+      mk("✏️","Cambiar título",()=>renombrar(i)); mk("🗑","Quitar de la lista",()=>quitar(i));
+      if(m.local) mk("⬇️","Descargar el mp3",()=>descargarMp3(m));
+      li.append(ed); lista.append(li); return b;
+    });
+  }
+  pintarLista();
   let ultimo=-2;
   function rcUI(){
     const m=MUSICA[RADIO.i], sonando=RADIO.i>=0&&!a.paused;
@@ -2857,8 +2952,94 @@ if(MUSICA.length){
   };
   ["play","pause","timeupdate","loadedmetadata","durationchange","ended"].forEach(ev=>a.addEventListener(ev,rcUI));
   new MutationObserver(rcUI).observe($("r-tit"),{childList:true,characterData:true,subtree:true});
+  /* ---- Organizar la playlist (los botones solo se ven en modo editora) ---- */
+  const cambiar=fn=>{
+    const id=RADIO.i>=0&&MUSICA[RADIO.i]?MUSICA[RADIO.i].id:null; fn();
+    RADIO.i=id===null?-1:MUSICA.findIndex(m=>m.id===id);
+    if(id!==null&&RADIO.i<0){ a.pause(); a.removeAttribute("src"); a.load(); }
+    if(VINIL_ACTUAL==="todas") LIB.splice(0,LIB.length,...MUSICA); else { const v=MUS_CFG.viniles.find(x=>x.id===VINIL_ACTUAL); if(v) v.ids=MUSICA.map(m=>m.id); }
+    guardarMusica(); window.rocolaRefrescar();
+  };
+  window.rocolaCambio=cambiar;
+  function mover(i,d){ cambiar(()=>{ const j=i+d; if(j<0||j>=MUSICA.length) return; [MUSICA[i],MUSICA[j]]=[MUSICA[j],MUSICA[i]]; }); }
+  function renombrar(i){ const n=prompt("Título (mejor «Canción - Artista»):",MUSICA[i].titulo); if(n===null||!n.trim()) return; cambiar(()=>{ MUSICA[i].titulo=n.trim(); }); }
+  function quitar(i){ const m=MUSICA[i], enVinil=VINIL_ACTUAL!=="todas"; if(MUSICA.length<2) return rcMsg(enVinil?"Deja al menos una canción en el vinilo (o bórralo desde ✏️ Editar este vinilo) 🙂":"Deja al menos una canción 🙂");
+    if(!confirm(enVinil?"¿Quitar «"+m.titulo+"» de este vinilo?":"¿Quitar «"+m.titulo+"» de la lista?")) return;
+    cambiar(()=>{ MUSICA.splice(i,1); if(enVinil) return; MUS_CFG.viniles.forEach(v=>{ v.ids=v.ids.filter(x=>x!==m.id); }); if(m.local){ FOTOS_DB.mborrar(m.id).catch(()=>{}); try{ URL.revokeObjectURL(m.archivo); }catch(e){} } else if(!MUS_CFG.ocultas.includes(m.id)) MUS_CFG.ocultas.push(m.id); }); }
+  async function descargarMp3(m){ try{ const r=await FOTOS_DB.mdar(m.id); if(!r) return; const u=document.createElement("a"); u.href=URL.createObjectURL(r.blob); u.download=m.id.slice(2); document.body.append(u); u.click(); u.remove(); }catch(e){ rcMsg("No pude descargar ese mp3."); } }
+  function rcMsg(t){ $("rc-msg").textContent=t; }
+  $("rc-subir").onclick=()=>$("rc-subir-in").click();
+  $("rc-subir-in").onchange=async()=>{ const F=[...$("rc-subir-in").files]; $("rc-subir-in").value=""; if(!F.length) return; const mal=[]; let ok=0;
+    for(const f of F){ const id="./"+f.name.replace(/[\\/]/g,"_"), titulo=f.name.replace(/\.[^.]+$/,"");
+      if(LIB.some(m=>m.id===id)){ mal.push(f.name+" (ya estaba)"); continue; }
+      try{ await FOTOS_DB.mponer({id,blob:f,titulo,t:Date.now()}); }catch(e){ mal.push(f.name+" (no se pudo guardar)"); continue; }
+      MUS_CFG.ocultas=MUS_CFG.ocultas.filter(x=>x!==id);
+      cambiar(()=>{ const s={titulo,archivo:URL.createObjectURL(f),id,extra:true,local:true}; LIB.push(s); MUSICA.push(s); }); ok++; }
+    rcMsg((ok?`🎵 Agregaste ${ok} canción(es). `:"")+(mal.length?"No entraron: "+mal.join(", ")+".":"")); };
+  $("rc-rest").onclick=()=>{ if(!MUS_CFG.ocultas.length) return rcMsg("No hay canciones quitadas."); MUS_CFG.ocultas=[]; guardarMusica(); location.reload(); };
+  const exportar=async copiar=>{ rcMsg("Preparando…"); const js=await cartasJSFull(), mp3=MUSICA.filter(m=>m.local).map(m=>m.id.slice(2));
+    const aviso=mp3.length?` Sube también a GitHub, junto a index.html, estos mp3 (botón ⬇️ de cada canción): ${mp3.join(", ")}.`:"";
+    if(copiar){ try{ await navigator.clipboard.writeText(js); rcMsg("📋 Copiado. En GitHub abre cartas.js, borra todo, pega y dale «Commit changes»."+aviso); }catch(e){ rcMsg("No pude copiar (el archivo es grande). Usa «Descargar para compartir»."); } }
+    else{ const u=document.createElement("a"); u.href=URL.createObjectURL(new Blob([js],{type:"text/javascript"})); u.download="cartas.js"; document.body.append(u); u.click(); u.remove(); rcMsg("⬇️ Se descargó cartas.js. Súbelo a GitHub reemplazando el anterior."+aviso); } };
+  $("rc-bajar").onclick=()=>exportar(false); $("rc-copiar").onclick=()=>exportar(true);
+  /* ---- Viniles (playlists) y tocadiscos ---- */
+  const TODAS=VIN_TODAS, COLORES=["#a52a35","#245c45","#35779a","#8a4fb0","#c8832a","#3a3a3a"];
+  let avisoT; const avisoRc=t=>{ $("rc-aviso").textContent=t; clearTimeout(avisoT); avisoT=setTimeout(()=>{ $("rc-aviso").textContent=""; },4000); };
+  let mostrado=VINIL_ACTUAL;
+  function pintarEstante(){
+    const caja=$("vinilos"); caja.replaceChildren();
+    [TODAS,...MUS_CFG.viniles].forEach(v=>{
+      const b=el("button",undefined,"vin"), d=el("span",undefined,"vd"), i=el("i"), puesto=v.id===VINIL_ACTUAL;
+      d.style.setProperty("--c",v.color); d.append(i); b.type="button"; b.append(d,el("small",v.nombre));
+      b.setAttribute("aria-pressed",puesto); b.setAttribute("aria-label",`Poner el vinilo ${v.nombre}`+(puesto?" (ya está en el tocadiscos)":""));
+      b.onclick=()=>ponerVinil(v.id); caja.append(b); });
+  }
+  function ponerVinil(id){
+    if(id===VINIL_ACTUAL){ $("r-play").click(); return; }
+    if(!colaDe(id).length){ const v=MUS_CFG.viniles.find(x=>x.id===id); if(document.body.classList.contains("editando")&&v) editarVinil(v); else avisoRc("Ese vinilo todavía está vacío 💿"); return; }
+    cargarVinil(id); radioMandar({i:0,play:true,pos:0});
+  }
+  window.rocolaRefrescar=()=>{
+    ultimo=RADIO.i; bolsa=[]; hist.length=0; pintarLista(); pintarEstante();
+    $("rocola").style.setProperty("--vinil",vinilActual().color);
+    if(mostrado!==VINIL_ACTUAL){ mostrado=VINIL_ACTUAL; if(!matchMedia("(prefers-reduced-motion:reduce)").matches) $("td-plato").animate([{transform:"translateY(-70px) scale(1.15)",opacity:0},{transform:"none",opacity:1}],{duration:450,easing:"ease-out"}); }
+    radioUI(); rcUI();
+  };
+  let editVin=null, colorSel=COLORES[0];
+  const pintarColores=()=>{ const c=$("vin-colores"); c.replaceChildren(); COLORES.forEach(k=>{ const b=el("button"); b.type="button"; b.style.background=k; b.setAttribute("aria-label","Color "+k); b.setAttribute("aria-pressed",k===colorSel); b.onclick=()=>{ colorSel=k; pintarColores(); }; c.append(b); }); };
+  function editarVinil(v){
+    editVin=v||null; $("vin-h").textContent=v?"💿 Editar vinilo":"💿 Nuevo vinilo"; $("vin-nombre").value=v?v.nombre:"";
+    colorSel=v?v.color:COLORES[MUS_CFG.viniles.length%COLORES.length]; pintarColores();
+    const cont=$("vin-canciones"); cont.replaceChildren();
+    LIB.forEach(m=>{ const l=el("label"), c=el("input"); c.type="checkbox"; c.value=m.id; c.checked=!!v&&v.ids.includes(m.id); l.append(c,el("span",m.titulo)); cont.append(l); });
+    $("vin-borrar").hidden=!v; $("vin-msg").textContent=""; $("vin-dlg").showModal();
+  }
+  $("vin-no").onclick=()=>$("vin-dlg").close();
+  $("vin-ok").onclick=()=>{
+    const nombre=$("vin-nombre").value.trim(), marcadas=[...$("vin-canciones").querySelectorAll("input:checked")].map(c=>c.value);
+    if(!nombre) return $("vin-msg").textContent="Ponle un nombre al vinilo."; if(!marcadas.length) return $("vin-msg").textContent="Elige al menos una canción.";
+    let id;
+    if(editVin){ const previas=editVin.ids.filter(x=>marcadas.includes(x)); editVin.ids=[...previas,...marcadas.filter(x=>!previas.includes(x))]; editVin.nombre=nombre; editVin.color=colorSel; id=editVin.id; }
+    else{ id="v-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); MUS_CFG.viniles.push({id,nombre,color:colorSel,ids:marcadas}); }
+    guardarMusica(); $("vin-dlg").close();
+    if(VINIL_ACTUAL===id) cargarVinil(id); else window.rocolaRefrescar();
+    avisoRc(editVin?"💿 Vinilo guardado.":"💿 Vinilo nuevo en la repisa. Tócalo para ponerlo.");
+  };
+  $("vin-borrar").onclick=()=>{ if(!editVin||!confirm("¿Borrar el vinilo «"+editVin.nombre+"»? Las canciones se quedan en la lista.")) return;
+    const id=editVin.id; MUS_CFG.viniles=MUS_CFG.viniles.filter(v=>v.id!==id); guardarMusica(); $("vin-dlg").close(); if(VINIL_ACTUAL===id) cargarVinil("todas"); else window.rocolaRefrescar(); };
+  $("rc-vnuevo").onclick=()=>editarVinil();
+  $("rc-vedit").onclick=()=>{ if(VINIL_ACTUAL==="todas") return rcMsg("«Todas las canciones» no se edita aquí. Crea un vinilo nuevo con 💿 Nuevo vinilo."); editarVinil(vinilActual()); };
+  $("estante").hidden=false; window.rocolaRefrescar();
   rcUI();
 }
+/* Canciones subidas desde este dispositivo: se cargan al abrir y se suman a la biblioteca */
+(async()=>{
+  if(!window.rocolaRefrescar) return; let L=[]; try{ L=await FOTOS_DB.mtodas(); }catch(e){} if(!L.length) return;
+  L.sort((x,y)=>x.t-y.t).forEach(r=>{ const url=URL.createObjectURL(r.blob), m=LIB.find(x=>x.id===r.id);
+    if(m){ m.archivo=url; m.local=true; m.extra=true; }
+    else if(!MUS_CFG.ocultas.includes(r.id)) LIB.push({titulo:MUS_CFG.titulos[r.id]||r.titulo,archivo:url,id:r.id,extra:true,local:true}); });
+  ordenarMusica(LIB); cargarVinil(VINIL_ACTUAL);
+})();
 /* ================= INVENTARIO Y ACTIVIDADES DE LAS ZONAS ================= */
 /* Los objetos se guardan en este navegador (camo_inv). Se pueden comer y regalar a quien esté en la villa. */
 let INV=[]; try{ INV=JSON.parse(localStorage.getItem("camo_inv"))||[]; }catch(e){}
