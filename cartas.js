@@ -142,7 +142,11 @@ const PIES_FOTOS = {
  "idb:c-mxnvrz98yf2c": "Enerooooo",
  "idb:c-mxnvrzawhd35": "QUE PICIOSOOS",
  "idb:c-mxnvq23j7h4z": "Febrero y su festivaaal",
- "idb:g-mxnh6fn2hrye": "Aún recuerdo la vez que intencionalmente te esperé por primera vez arreglada jajaj"
+ "idb:g-mxnh6fn2hrye": "Aún recuerdo la vez que intencionalmente te esperé por primera vez arreglada jajaj",
+ "idb:c-mxo3ldg7z3pp": "VIVAN LOS NOVIOOOS",
+ "idb:c-mxo3li09ybwk": "Noviazgo oficial oficial",
+ "idb:c-mxo3lkjwvn8g": "orales",
+ "idb:c-mxo3lnd2bkxl": "Puro chicken bowl"
 };
 
 /* Orden, títulos y canciones de la playlist (los mp3 extra se suben junto a index.html) */
