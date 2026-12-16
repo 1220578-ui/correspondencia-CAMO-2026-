@@ -46,17 +46,19 @@ Medellín, Colombia.`,
   /* 15 · Parque */
   "novios": {
     nombre: "El primer sí",
-    texto: `Mi amor bonito
-¿Recuerdas aquella venta de febrero? Claramente si, recuerdo que quería que nos casaramos, pero tenia demasiada pena, afortunadamente mi queridisimo novio no novio de ese entonces salió al rescate. Con el poderosisimo Yafté de juez, muchas gracias amor.
-Entre pasillos, exámenes y estrés compartido prometimos acompañarnos durante el semtres, de buenas que existe la inercia, por que como que nos gustó eso de hacernos compañía y ser el apoyo del otro. Llevamos más allá ese certificado, pero de eso no hablaré hoy, sino en lo curioso que fue ese momento, volvería a casarme contigo una y mil veces. Espero que aún después de graduarnos de vez en cuando vayamos a la uni a actualizar esos votos tan singulares.
-¡PUEDE BESAR A LA NOVIA! Bésame una y otra vez porque soy enteramente tuya, soy enteramente tu compañera, tu cómplice, tu fan número uno y tu hater también, ese puesto nadie me lo quita. Bueno, también hay otras razones para besarme. Aquella boda fue nuestro pequeño ensayo de algo que sé que algún día viviremos de verdad. Y cuando llegue ese día, espero que me mires con las mismas ganas de elegirme y yo pueda volver a decirte que sí, pero esta vez no por un semestre, sino por todos los que nos queden por compartir.
+    texto: `Diciembre 15, 2026
+Mi novio bello
+Todavía recuerdo aquellas veces que caminaba pensando en si teniamos futuro, si iba a ser capaz de anteponerme a mis miedos, de tener la madurez suficiente, de discernir si mis sentimientos eran reales o pasajeros, tenia tantas dudas y tantos miedos, miedo de lastimarte, de fracturar la relación que teniamos.
+Para mi buena suerte, uno de esos días en los que más dudas tenía decidiste abrir tu corazoncito conmigo. Me contaste tus inseguridades, tus miedos y nos dimos un besito salado. Te recostaste en mi pecho y pude reconfortarte. Sentir que no solo podía cuidarte, sino que realmente quería hacerlo, y saber que ese deseo era mutuo, me dio un vuelco al corazón. De pronto, toda duda terminó, todo cobró sentido y tenía el sí en la punta de mi lengua, listo para cuando llegara el momento.
+Mi abogado tan bello que me hizo firmar un contrato, como te amo, cada detalle de ese día lo tengo, los martinellis, tu peluche, la biblia que no usamos, la mantita, el labial que se ma habia quitado, la camisa de cuadro que llevabas y el recien corte de pelo que te hiciste. Y no fue solo eso, sino que tuve el priviledio de tener pedida civil y ceremonia, aquella por mensaje en un momento muy intimo y en persona. Y yo que tantas veces había pensando en ms dudas terminé teniendo el sí más seguro de mi vida. TE AMO <3
 
-Con todos mis besos salados
+Con todo mi compromiso
+
 
 MILITZA M. JACINTO,
 Sra, de Campuzano
-Tu Mili Linda.
 
+Tu Mili Linda.
 
 Sr. Fabio Andrés C. Herrera, 
 Medellín, Colombia.`,
