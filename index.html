@@ -1372,7 +1372,7 @@ const PIERNAS=espejo([
  "..wwww."]);
 const VESTIDOS={"vestido-azul":{c:"#2f6fb5",o:"#235592",l:"#5b93d0",saco:true},"vestido-rojo":{c:"#c8232f",o:"#9a1a24",l:"#e2525c",saco:false}};
 let RUB=false, ROJO=0;   /* RUB: dibuja el rubor de quien recibió un besito */
-function muneco(X=yo.x,Y=yo.y,p=CONFIG.personaje,pa=paso,ns,bes=0){
+function muneco(X=yo.x,Y=yo.y,p=CONFIG.personaje,pa=paso,ns,bes=0,abr=0){
   const s=Math.floor(pa/8)%2, cua=p.ropa==="cuadros", vest=VESTIDOS[p.ropa];
   const col={H:p.pelo,h:tono(p.pelo,-.3),I:tono(p.pelo,.28),S:p.piel,s:tono(p.piel,-.18),r:"#e8928a",b:tono(p.pelo,-.35),
     W:"#ffffff",E:p.ojos||"#6b3b1f",m:"#a5524a",C:cua?"#f4f4f2":vest?vest.c:p.ropa,c:cua?"#c4c4c2":vest?vest.o:tono(p.ropa,-.28),Y:"#e8c438",B:"#f4d94a",P:vest?p.piel:p.pantalon,p:vest?tono(p.piel,-.18):tono(p.pantalon,-.3),w:"#c9c4bc"};
@@ -1397,6 +1397,7 @@ function muneco(X=yo.x,Y=yo.y,p=CONFIG.personaje,pa=paso,ns,bes=0){
   /* al caminar se levanta una pierna y luego la otra */
   filas(PIERNAS,22,(i,j)=>j>1&&(s?i<7:i>=7)&&pa>0);
   if(vest) vestido(vest); else filas(TORSO,14);
+  if(abr){ if(abr>0){ px(11,14,col.C,3,3); px(11,14,col.c,3,1); px(14,14,col.S,2,2); } else { px(0,14,col.C,3,3); px(0,14,col.c,3,1); px(-2,14,col.S,2,2); } }   /* abrazo: brazo abierto hacia la otra persona */
   if(bes){ g.save(); g.translate(7,13); g.rotate(bes*.2); g.scale(.84,1); g.translate(-7+bes*.9,-13); }   /* besito: voltea la carita hacia quien recibe */
   filas(CABEZA,0);
   if(p.estilo==="largo"){ [0,12].forEach(a=>{ px(a,7,col.H,2,10); px(a,15,col.h,2,3); }); }
@@ -3382,6 +3383,13 @@ function mpRecibir(de,d){
     if(d.a===MP.id){ mpAviso(`😘 ${nom} te dio un besito en la mejilla`); if(ESC) flota("💗",YO.x,YO.y-44); MP.yo={bur:"🥰",hasta:performance.now()+3000}; }
     if(MP.host) mpDifundir({...d},de);
   }
+  else if(d.t==="h"){   /* abrazo */
+    if(MP.host) d={...d,de};
+    const o=MP.otros.get(d.de), nom=String(d.n||"Alguien").slice(0,14), ahora=performance.now();
+    if(o){ o.bur="🤗"; o.hasta=ahora+3000; const tx=d.a===MP.id?YO.x:((MP.otros.get(d.a)||{}).x??o.x+1); o.abr={hasta:ahora+2800,dir:tx>=o.x?1:-1}; if(ESC&&o.esc===ESC.id) flota("💞",o.x,o.y-42); }
+    if(d.a===MP.id){ mpAviso(`🤗 ${nom} te dio un abrazo`); if(o) ABRAZO={hasta:ahora+2800,dir:o.x>=YO.x?1:-1}; if(ESC) flota("💗",YO.x,YO.y-44); MP.yo={bur:"🫂",hasta:ahora+3000}; }
+    if(MP.host) mpDifundir({...d},de);
+  }
   else if(d.t==="m"&&MUSICA.length){ radioAplicar(d); if(MP.host) mpDifundir({...d},de); }
   else if(d.t==="a"&&COMPARTIR_PROGRESO&&Array.isArray(d.a)){
     const nuevos=d.a.filter(x=>CAPITULOS.some(c=>c.dia===x)&&!abiertos.includes(x));
@@ -3685,6 +3693,16 @@ function darBesito(q){
   mpDifundir({t:"b",de:MP.id,a:q.id,n:mpNombre()});
   aviso(`😘 Le diste un besito en la mejilla a ${String(q.p.nombre||"alguien").slice(0,14)}`);
 }
+let ABRAZO=null;
+function darAbrazo(q){
+  if(!MP.listo||!ESC) return;
+  if(Math.hypot(q.x-YO.x,q.y-YO.y)>70) return aviso("Acércate un poquito para darle su abrazo 🤗");
+  const ahora=performance.now(), dir=q.x>=YO.x?1:-1;
+  MP.yo={bur:"🤗",hasta:ahora+3000}; ABRAZO={hasta:ahora+2800,dir};
+  flota("💞",(q.x+YO.x)/2,Math.min(q.y,YO.y)-42); setTimeout(()=>flota("💗",(q.x+YO.x)/2,Math.min(q.y,YO.y)-46),350);
+  mpDifundir({t:"h",de:MP.id,a:q.id,n:mpNombre()});
+  aviso(`🤗 Le diste un abrazo a ${String(q.p.nombre||"alguien").slice(0,14)}`);
+}
 function decir(t){ MP.yo={bur:t,hasta:performance.now()+4000}; if(MP.listo) mpDifundir({t:"c",id:MP.id,n:mpNombre(),x:t}); }
 function abrirMochila(){
   const caja=$("cuerpo"); caja.replaceChildren(); $("titulo").textContent="🎒 Mochila";
@@ -3919,7 +3937,7 @@ function persona(x,y,p,pa=0,pose=""){
   p={...BASE,...p,...(p===CONFIG.personaje&&GAFAS3D?{gafas3d:true}:{})};
   if(pose==="sit"){ g.save(); g.beginPath(); g.rect(x-30,y-90,60,84); g.clip(); escala(x,y,2,()=>muneco(x,y-6+2.5,p,0)); g.restore(); R(x-6,y-9,5,5,p.pantalon); R(x+1,y-9,5,5,p.pantalon); R(x-6,y-4,5,3,"#3a2415"); R(x+1,y-4,5,3,"#3a2415"); }
   else if(pose==="lieL"||pose==="lieU") tumbado(x,y,p,pose==="lieL");
-  else escala(x,y,2,()=>muneco(x,y-6,p,pa,false,pose==="besoR"?1:pose==="besoL"?-1:0));
+  else escala(x,y,2,()=>muneco(x,y-6,p,pa,false,pose==="besoR"?1:pose==="besoL"?-1:0,pose==="abrR"?1:pose==="abrL"?-1:0));
 }
 /* Acostado: (x,y) es donde descansa la cabeza. Se dibuja el muñeco de espaldas, con la cobija hasta la cintura */
 function tumbado(x,y,p,izq){
@@ -4170,10 +4188,10 @@ function dibujarEscena(t,zoomExtra=1){
   if(!YO.ride){
     const py=YO.y;
     const pz=YO.sit?(YO.sit.pose||1):0;
-    o.push([YO.sit&&YO.sit.ord!=null?YO.sit.ord:py+.2,()=>{ if(!YO.sit) sombra(YO.x,py,11); if(pz<2) cargaDib(YO.x,py,miCarga(),0); RUB=AN()<ROJO; persona(YO.x,py,CONFIG.personaje,paso,(BESO&&AN()<BESO.hasta&&!YO.sit)?(BESO.dir>0?"besoR":"besoL"):POSES[pz]); RUB=false; if(pz<2) cargaDib(YO.x,py,miCarga(),1,paso); if(pz<2) nombreSobre(YO.x,py-48,CONFIG.personaje.nombre); const m=YO.mano&&tengo(YO.mano); if(m&&pz>1){} else if(m) sostener(m.e,YO.x+13,py-12,CONFIG.personaje.piel); else if(YO.mano) YO.mano=null; }]);
+    o.push([YO.sit&&YO.sit.ord!=null?YO.sit.ord:py+.2,()=>{ if(!YO.sit) sombra(YO.x,py,11); if(pz<2) cargaDib(YO.x,py,miCarga(),0); RUB=AN()<ROJO; persona(YO.x,py,CONFIG.personaje,paso,(BESO&&AN()<BESO.hasta&&!YO.sit)?(BESO.dir>0?"besoR":"besoL"):(ABRAZO&&AN()<ABRAZO.hasta&&!YO.sit)?(ABRAZO.dir>0?"abrR":"abrL"):POSES[pz]); RUB=false; if(pz<2) cargaDib(YO.x,py,miCarga(),1,paso); if(pz<2) nombreSobre(YO.x,py-48,CONFIG.personaje.nombre); const m=YO.mano&&tengo(YO.mano); if(m&&pz>1){} else if(m) sostener(m.e,YO.x+13,py-12,CONFIG.personaje.piel); else if(YO.mano) YO.mano=null; }]);
   }
   MP.otros.forEach(q=>{ if(q.esc!==ESC.id) return; const dd=Math.hypot(q.tx-q.x,q.ty-q.y); if(dd>80||dd<.3){ q.x=q.tx; q.y=q.ty; } else { q.x+=(q.tx-q.x)*.3; q.y+=(q.ty-q.y)*.3; }
-    if(!q.r) o.push([q.s?(ordenCama(lista,q.tx,q.ty)??q.y+.1):q.y+.1,()=>{ if(!q.s) cargaDib(q.x,q.y,q.cg,0); RUB=!!q.rojo&&AN()<q.rojo; persona(q.x,q.y,q.p,q.paso,(q.beso&&AN()<q.beso.hasta&&!q.s)?(q.beso.dir>0?"besoR":"besoL"):(POSES[q.s]||"")); RUB=false; if(!q.s) cargaDib(q.x,q.y,q.cg,1,q.paso||0); if(!(q.s>1)) nombreSobre(q.x,q.y-48,q.p.nombre); const m=q.mano; if(m&&q.s>1){} else if(m) sostener(m,q.x+13,q.y-12,q.p.piel); if(q.bur&&AN()<q.hasta) globo(q.x,q.y-60,q.bur); }]); });
+    if(!q.r) o.push([q.s?(ordenCama(lista,q.tx,q.ty)??q.y+.1):q.y+.1,()=>{ if(!q.s) cargaDib(q.x,q.y,q.cg,0); RUB=!!q.rojo&&AN()<q.rojo; persona(q.x,q.y,q.p,q.paso,(q.beso&&AN()<q.beso.hasta&&!q.s)?(q.beso.dir>0?"besoR":"besoL"):(q.abr&&AN()<q.abr.hasta&&!q.s)?(q.abr.dir>0?"abrR":"abrL"):(POSES[q.s]||"")); RUB=false; if(!q.s) cargaDib(q.x,q.y,q.cg,1,q.paso||0); if(!(q.s>1)) nombreSobre(q.x,q.y-48,q.p.nombre); const m=q.mano; if(m&&q.s>1){} else if(m) sostener(m,q.x+13,q.y-12,q.p.piel); if(q.bur&&AN()<q.hasta) globo(q.x,q.y-60,q.bur); }]); });
   o.sort((a,b)=>a[0]-b[0]).forEach(p=>p[1]());
   if(ESC.encima) ESC.encima(t);
   if(MP.yo&&t<MP.yo.hasta){ const p=asiento||[YO.x,YO.y]; globo(p[0],p[1]-60,MP.yo.bur); }
@@ -4214,7 +4232,7 @@ lienzo.onclick=e=>{
   const cb=cajaCarga(); if(cb&&x>=cb[0]&&x<=cb[2]&&y>=cb[1]&&y<=cb[3]){ cerrarB(); const n=CARGADORES[CARGADOR][1].toLowerCase();
     return void elegir(`Tu ${n}: ¿qué quieres hacer?`,[["📍 Dejar aquí",()=>dejarBulto(CARGADOR)],...[["📥 Guardar en inventario",()=>guardarBulto()]],...(esArt(CARGADOR,claveBulto(CARGADOR))?[]:[["➕ Agregar a artículos de carga",()=>agregarArt(CARGADOR,claveBulto(CARGADOR))]]),["🗂️ Acomodarla (ver qué lleva)",()=>{ MC_CAR=null; abrirMochila("eq"); }]],[YO.x,YO.y-46]); }
   if(MP.listo){ const q=[...MP.otros.values()].find(o=>o.esc===ESC.id&&Math.abs(x-o.x)<=11&&y>=o.y-40&&y<=o.y+4);
-    if(q){ cerrarB(); return void elegir(String(q.p.nombre||"Alguien").slice(0,14),[["😘 Dar besito en la mejilla",()=>darBesito(q)]],[q.x,q.y-50]); } }
+    if(q){ cerrarB(); return void elegir(String(q.p.nombre||"Alguien").slice(0,14),[["🤗 Dar un abrazo",()=>darAbrazo(q)],["😘 Dar besito en la mejilla",()=>darBesito(q)]],[q.x,q.y-50]); } }
   const l=todas().filter(c=>x>=c.x-c.w/2&&x<=c.x+c.w/2&&y>=c.y-c.h&&y<=c.y+4).sort((a,b)=>(a.piso?1:0)-(b.piso?1:0)||(b.orden??b.y)-(a.orden??a.y));
   if(ESC.clic&&ESC.clic(x,y)) return;
   if(l.length) return irCosa(l[0]);
@@ -5644,9 +5662,9 @@ ESCENAS.papas_papas=cuartoPapas("Cuarto de papás","#d9c2a0","#c6ab84",236,"El c
 ESCENAS.papas_cuarto=cuartoPapas("Mi cuarto","#bcd0e0","#a6bfd4",350,"Tu cuarto de siempre 💙 Aquí está tu armario para cambiarte.",()=>[
   cosa({id:"vanity",x:27,y:290,w:54,h:84,n:"Vanity",s:[50,80],at:[70,268],d(){ g.save(); g.translate(0,18); vanityVertical(); g.restore(); },a(){ aviso(`Qué bien te ves, ${mpNombre()} ✨`); }}),
   cosa({id:"cama",x:60,y:202,w:112,h:66,n:"Subir a la cama",s:[112,48],at:[134,184],plazas:PLAZAS_H(4,202),cabecera:"L",d(){ camaHorizontal(4,202); },a(){ camaElegir(this,"Tu camita de siempre."); }}),
-  cosa({id:"biblia",x:12,y:136,w:FUERA.biblia?0:20,h:FUERA.biblia?0:34,orden:200,n:"Biblia",s:FUERA.biblia?undefined:[14,8],at:[40,126],
-    d(){ if(FUERA.biblia) return; g.save(); g.translate(-12,0); R(28,108,5,26,"#0002"); R(14,106,14,24,"#a86a35"); R(14,106,2,24,"#d99a5c"); R(24,106,4,24,"#8a5a2b"); R(25,116,1.6,2.4,"#e8c474"); R(14,130,14,5,"#6b4226"); R(15,135,3,3,"#3a2415"); R(24,135,3,3,"#3a2415");
-      /* la Biblia encima, vista de lado */ R(16,110,9,13,"#3a2415"); R(16,110,2,13,"#1f1209"); R(20,112,1,6,"#e8c474"); R(18.5,114,4,1,"#e8c474"); R(16,123,9,1.6,"#f1e6c8"); R(16,124.6,9,.8,"#2b1a10"); g.restore(); },
+  cosa({id:"biblia",x:12,y:136,w:20,h:34,orden:200,n:"Biblia",s:[14,8],at:[40,126],
+    d(){ g.save(); g.translate(-12,0); R(28,108,5,26,"#0002"); R(14,106,14,24,"#a86a35"); R(14,106,2,24,"#d99a5c"); R(24,106,4,24,"#8a5a2b"); R(25,116,1.6,2.4,"#e8c474"); R(14,130,14,5,"#6b4226"); R(15,135,3,3,"#3a2415"); R(24,135,3,3,"#3a2415");
+      /* la Biblia encima, vista de lado */ if(!FUERA.biblia){ R(16,110,9,13,"#3a2415"); R(16,110,2,13,"#1f1209"); R(20,112,1,6,"#e8c474"); R(18.5,114,4,1,"#e8c474"); R(16,123,9,1.6,"#f1e6c8"); R(16,124.6,9,.8,"#2b1a10"); } g.restore(); },
     a(){ if(FUERA.biblia) return; const v=[["Salmos 23:1","El Señor es mi pastor; nada me faltará."],["Filipenses 4:13","Todo lo puedo en Cristo que me fortalece."],["Proverbios 3:5","Confía en el Señor con todo tu corazón."],["1 Corintios 13:13","Permanecen la fe, la esperanza y el amor; pero el mayor de ellos es el amor."]]; const leer=()=>{ this.i=((this.i??-1)+1)%v.length; aviso(`📖 ${v[this.i][0]}: «${v[this.i][1]}»`); };
     elegir("Tu Biblia",[["📖 Leer un versículo",leer],["🎒 Guardar en el inventario",()=>{ FUERA.biblia=true; fueraGuardar(); dar("biblia","📖","Biblia",false); }]],[30,100]); }}),
   cosa({id:"librero",x:394,y:132,w:52,h:66,n:"Librero",s:[52,14],at:[362,152],d(){ MUEBLE.librero[3](394,132); },a(){ aviso("Tus cosas de siempre 📚"); }}),
